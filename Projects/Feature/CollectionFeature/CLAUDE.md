@@ -244,7 +244,7 @@
 ### 전체 컬렉션뷰(`PublicCollectionListView`, #283 — 사용자 확정 2026-09-28)
 
 - 홈 "컬렉션 모음.zip" 섹션 제목 탭에서만 진입한다. 모든 사용자의 **공개** 컬렉션을 최신순(위가 최신)으로 20개씩 무한 스크롤.
-- 카드는 컬렉션 목록 카드와 같은 틀(`CollectionCardHeader` + 표지 5칸)에 비공개 태그 대신 **작성자 라벨**
+- 카드는 컬렉션 목록 카드와 같은 틀(공용 `WSSCollectionCard` — #317에서 `CollectionCardHeader`를 승격, 표지 5칸)에 비공개 태그 대신 **작성자 라벨**
   (`WSSCollectionOwnerLabel`, 탭 없음)을 단다 — 표지와 라벨 사이 8(목록 카드의 비공개 태그는 16). 카드 탭 → 컬렉션 상세.
   카드 타입은 목록 카드와 같은 `CollectionCard`라 `owner`가 옵셔널이다 — 공개 목록은 항상 owner가 오지만, 없으면 라벨과 그 위 간격을 함께 생략한다.
 - **당겨서 새로고침 + 햅틱(`HapticManager.impact(.light)`)** — 목록을 비우지 않고 첫 페이지로 교체한다.
