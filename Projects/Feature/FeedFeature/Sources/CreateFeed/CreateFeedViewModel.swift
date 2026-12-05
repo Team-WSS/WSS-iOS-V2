@@ -95,6 +95,12 @@ final class CreateFeedViewModel {
         case removeConnectedNovel
         case alreadyLinkedNovel
 
+        /// 컬렉션 불러오기 화면에서 고른 컬렉션을 연결한다(#317).
+        case setConnectedCollection(ConnectedCollection)
+        case removeConnectedCollection
+        /// 이미 컬렉션이 연결된 채로 '컬렉션 불러오기'를 눌렀을 때 — 작품과 같은 1개 제한 토스트.
+        case alreadyLinkedCollection
+
         case addImage(id: AttachedImageID, data: Data)
         case removeImage(AttachedImageID)
 
@@ -214,6 +220,15 @@ final class CreateFeedViewModel {
 
         case .alreadyLinkedNovel:
             newState.validationError = .connectedNovelOverLimit
+
+        case .setConnectedCollection(let collection):
+            mutate(&newState) { try $0.setConnectedCollection(collection) }
+
+        case .removeConnectedCollection:
+            newState.draft.removeConnectedCollection()
+
+        case .alreadyLinkedCollection:
+            newState.validationError = .connectedCollectionOverLimit
 
         case .addImage(let id, let data):
             mutate(&newState) { try $0.addImage(id) }
@@ -367,6 +382,9 @@ private extension CreateFeedViewModel {
             isSpoiler: detail.isSpoiler,
             isPrivate: !detail.isPublic,
             connectedNovel: detail.connectedNovel?.basicInfo,
+            // 사용 불가(삭제·비공개·차단) 컬렉션은 연결 해제된 채로 시작한다 — 저장하면 서버도 해제된다
+            // (사용자 확정 #317, `FeedDomain/CLAUDE.md`). `connectedCollection`을 직접 풀지 말 것.
+            connectedCollection: detail.reconnectableCollection,
             attachedImages: []
         )
 
@@ -469,7 +487,7 @@ private extension CreateFeedViewModel {
         switch error {
         case .contentOverLimit, .emptyContent:
             state.showToast = false
-        case .imageOverLimit, .connectedNovelOverLimit:
+        case .imageOverLimit, .connectedNovelOverLimit, .connectedCollectionOverLimit:
             state.showToast = true
         }
     }

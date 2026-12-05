@@ -25,6 +25,10 @@ public enum WSSToastType {
     case alreadyReportedComment
 
     case novelAlreadyConnected
+    /// 피드 작성 — 이미 컬렉션이 연결된 글에서 '컬렉션 불러오기'를 눌렀을 때(#317, 작품과 같은 1개 제한).
+    case collectionAlreadyConnected
+    /// 피드 작성의 컬렉션 불러오기 — 내 비공개('나만 보는') 컬렉션을 골랐을 때. 선택되지 않는다(#317).
+    case privateCollectionNotConnectable
     case selectionOverLimit(count: Int)
     case limitAddImage(limitCount: Int)
     case novelReviewed

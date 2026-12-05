@@ -25,6 +25,7 @@ struct CreateFeedView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showPhotosPicker: Bool = false
     @State private var showLinkNovelSheet: Bool = false
+    @State private var showCollectionPicker: Bool = false
     @State private var showDismissAlert: Bool = false
     
     @FocusState private var isKeyboardFocused: Bool
@@ -37,10 +38,17 @@ struct CreateFeedView: View {
     /// 작성/수정 제출 **성공**으로 닫힐 때 dismiss 직전 발화(#236, 취소로 닫힐 땐 안 부른다) — 이 화면은
     /// dismiss되므로 "작성 완료" 토스트는 복귀 스택(App 크로스스크린 피드백 채널)이 띄운다(V1 `feedEdited` parity).
     private let onSubmitted: () -> Void
+    /// 컬렉션 불러오기 화면을 띄울 때 넘기는 조회 UseCase 묶음(#317) — 이 화면은 쓰지 않고 전달만 한다.
+    private let collectionPickerDependencies: CollectionPickerDependencies
 
-    init(viewModel: CreateFeedViewModel, onSubmitted: @escaping () -> Void = {}) {
+    init(
+        viewModel: CreateFeedViewModel,
+        collectionPickerDependencies: CollectionPickerDependencies,
+        onSubmitted: @escaping () -> Void = {}
+    ) {
         self._viewModel = State(initialValue: viewModel)
         self._contentFieldText = State(initialValue: viewModel.state.draft.content)
+        self.collectionPickerDependencies = collectionPickerDependencies
         self.onSubmitted = onSubmitted
     }
     
@@ -88,6 +96,10 @@ struct CreateFeedView: View {
                             Spacer().frame(height: 30)
                             
                             connectedNovelSection
+
+                            Spacer().frame(height: 30)
+
+                            connectedCollectionSection
                         }
                         .padding(.horizontal, 20)
                         .padding(.bottom, 40)
@@ -178,6 +190,15 @@ struct CreateFeedView: View {
                     .presentationBackgroundInteraction(.disabled)
                     .presentationCornerRadius(16)
                 }
+                .navigationDestination(isPresented: $showCollectionPicker) {
+                    CollectionPickerView(
+                        viewModel: CollectionPickerViewModel(dependencies: collectionPickerDependencies),
+                        onComplete: { collection in
+                            viewModel.handle(.setConnectedCollection(collection))
+                            showCollectionPicker = false
+                        }
+                    )
+                }
                 .showWSSToast(
                     isPresented: Binding(
                         get: { viewModel.state.showToast },
@@ -225,6 +246,8 @@ struct CreateFeedView: View {
             return .limitAddImage(limitCount: max)
         case .connectedNovelOverLimit:
             return .novelAlreadyConnected
+        case .connectedCollectionOverLimit:
+            return .collectionAlreadyConnected
         case .contentOverLimit, .emptyContent, nil:
             return .networkDelay
         }
@@ -452,6 +475,85 @@ struct CreateFeedView: View {
 }
 
 
+// MARK: - Connected Collection
+
+private extension CreateFeedView {
+
+    var connectedCollectionSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("컬렉션 연결")
+                .applyWSSFont(.title2, color: .wssBlack)
+
+            Spacer().frame(height: 17)
+
+            loadCollectionButton
+
+            if let collection = viewModel.state.draft.connectedCollection {
+                Spacer().frame(height: 17)
+
+                connectedCollectionChip(collection)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var loadCollectionButton: some View {
+        Button {
+            // 작품과 같은 1개 제한 — 이미 있으면 화면을 열지 않고 토스트(사용자 확정 #317).
+            if viewModel.state.draft.connectedCollection == nil {
+                showCollectionPicker = true
+            } else {
+                viewModel.handle(.alreadyLinkedCollection)
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Text("컬렉션 불러오기")
+                    .applyWSSFont(.title3, color: .wssPrimary100)
+
+                WSSImage.icPlusMyPage.swiftUIImage
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 45)
+            .background(Color.wssGray20)
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(Color.wssPrimary50)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    func connectedCollectionChip(_ collection: ConnectedCollection) -> some View {
+        HStack(spacing: 0) {
+            Text("컬렉션")
+                .applyWSSFont(.title3, color: .wssPrimary100)
+
+            Spacer().frame(width: 6)
+
+            Text(collection.name)
+                .applyWSSFont(.title3, color: .wssBlack)
+                .lineLimit(1)
+
+            Spacer(minLength: 12)
+
+            Button {
+                viewModel.handle(.removeConnectedCollection)
+            } label: {
+                WSSImage.icCancel.swiftUIImage
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 48)
+        .background(Color.wssPrimary20)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
 //MARK: - Preview
 
 #Preview {
@@ -467,7 +569,8 @@ struct CreateFeedView: View {
                     isPrivate: false,
                     attachedImages: []
                 )
-            )
+            ),
+            collectionPickerDependencies: .stub
         )
     }
 }

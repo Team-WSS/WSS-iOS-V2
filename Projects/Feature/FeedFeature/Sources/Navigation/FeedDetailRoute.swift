@@ -16,4 +16,6 @@ public enum FeedDetailRoute {
     case editFeed(FeedID)
     /// 유저 프로필 — 작성자·댓글 프로필 탭(내 글/댓글이면 호출되지 않음).
     case userProfile(UserID)
+    /// 컬렉션 상세 — 연결 컬렉션 카드 탭(사용 불가 배너는 탭 동작 없음, #317).
+    case collectionDetail(CollectionID)
 }

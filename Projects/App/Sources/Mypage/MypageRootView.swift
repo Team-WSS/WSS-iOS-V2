@@ -720,6 +720,8 @@ private extension MypageRootView {
                     // 다른 탭의 프로필 탭 이중 가드(#196)와 동일 — 내 프로필로는 절대 안 간다.
                     guard userID.value != currentUserID else { return }
                     path.append(Destination.userPage(userID))
+                case .collectionDetail(let collectionID):
+                    path.append(Destination.collectionDetail(collectionID))
                 }
             },
             onAuthenticationRequired: onAuthenticationRequired
@@ -736,6 +738,10 @@ private extension MypageRootView {
             createFeedUseCase: DefaultCreateFeedUseCase(repository: dependencies.feedRepository),
             searchNovelUseCase: DefaultSearchNovelUseCase(searchNovelRepository: dependencies.searchRepository),
             appReviewUseCase: DefaultAppReviewRequestUseCase(repository: dependencies.appReviewRequestRepository),
+            currentUserID: FeedDetailAssembly.currentUserID.map { UserID($0) },
+            loadCollectionsUseCase: DefaultLoadCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
+            loadLikedCollectionsUseCase: DefaultLoadLikedCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
+            loadPublicCollectionsUseCase: DefaultLoadPublicCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
             connectedNovel: connectedNovel,
             analyticsTracker: dependencies.analyticsTracker,
             onSubmitted: {

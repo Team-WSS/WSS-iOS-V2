@@ -12,7 +12,7 @@ import DesignSystem
 public extension WSSToastType {
     var image: Image {
         switch self {
-        case .deleteBlockUser, .novelAlreadyConnected,
+        case .deleteBlockUser, .novelAlreadyConnected, .collectionAlreadyConnected, .privateCollectionNotConnectable,
                 .selectionOverLimit, .unknownUser, .noCollections, .networkDelay,
                 .alreadyReportedFeed, .alreadyReportedComment:
             return WSSImage.icAlertSuccess.swiftUIImage
@@ -33,6 +33,8 @@ public extension WSSToastType {
         case .alreadyReportedComment:            "이미 신고한 댓글이에요"
         case .deleteBlockUser(let nickname):    "\(nickname)님을 차단 해제했어요"
         case .novelAlreadyConnected:            "하나의 작품만 연결할 수 있어요"
+        case .collectionAlreadyConnected:       "하나의 컬렉션만 연결할 수 있어요"
+        case .privateCollectionNotConnectable:  "나만 보는 컬렉션은 연결할 수 없어요"
         case .selectionOverLimit(let count):    "\(count)개까지 선택이 가능해요"
         case .limitAddImage(let limitCount):    "\(limitCount)장까지 업로드 가능해요"
         case .novelReviewed:                    "평가 완료!"

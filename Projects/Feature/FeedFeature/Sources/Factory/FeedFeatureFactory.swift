@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 
 import BaseDomain
+import CollectionDomain
 import FeedDomain
 import SearchDomain
 import CommentDomain
@@ -21,6 +22,7 @@ import Analytics
 public enum FeedFeatureFactory {
 
     /// 실제 UseCase를 주입해 CreateFeedView를 생성한다.
+    /// - Parameter currentUserID: 컬렉션 불러오기의 "내 컬렉션" 조회 대상(로그인 사용자, #317). 컬렉션 UseCase 3종도 그 화면용.
     /// - Parameter connectedNovel: 이미 연결된 상태로 화면을 열고 싶을 때(예: 작품 상세의 "나도 한마디" —
     ///   `NovelDetailFeature/CLAUDE.md`의 `.createFeed` 라우트 참고) 넘긴다. `nil`(기본값)이면 평소처럼
     ///   연결 작품 없이 빈 draft로 시작한다.
@@ -29,6 +31,10 @@ public enum FeedFeatureFactory {
         createFeedUseCase: CreateFeedUseCase,
         searchNovelUseCase: SearchNovelUseCase,
         appReviewUseCase: AppReviewRequestUseCase,
+        currentUserID: UserID?,
+        loadCollectionsUseCase: LoadCollectionsUseCase,
+        loadLikedCollectionsUseCase: LoadLikedCollectionsUseCase,
+        loadPublicCollectionsUseCase: LoadPublicCollectionsUseCase,
         connectedNovel: ConnectedNovel? = nil,
         analyticsTracker: AnalyticsTracker? = nil,
         // 기본값을 일부러 두지 않는다 — 작성 조립은 탭 Root 4곳에 복제돼 있어(App/CLAUDE.md "5곳" 경고),
@@ -42,6 +48,12 @@ public enum FeedFeatureFactory {
                 appReviewUseCase: appReviewUseCase,
                 initialDraft: emptyDraft(connectedNovel: connectedNovel),
                 analyticsTracker: analyticsTracker
+            ),
+            collectionPickerDependencies: CollectionPickerDependencies(
+                currentUserID: currentUserID,
+                loadCollectionsUseCase: loadCollectionsUseCase,
+                loadLikedCollectionsUseCase: loadLikedCollectionsUseCase,
+                loadPublicCollectionsUseCase: loadPublicCollectionsUseCase
             ),
             onSubmitted: onSubmitted
         )
@@ -57,6 +69,10 @@ public enum FeedFeatureFactory {
         searchNovelUseCase: SearchNovelUseCase,
         loadFeedDetailUseCase: LoadFeedDetailUseCase,
         appReviewUseCase: AppReviewRequestUseCase,
+        currentUserID: UserID?,
+        loadCollectionsUseCase: LoadCollectionsUseCase,
+        loadLikedCollectionsUseCase: LoadLikedCollectionsUseCase,
+        loadPublicCollectionsUseCase: LoadPublicCollectionsUseCase,
         analyticsTracker: AnalyticsTracker? = nil,
         onSubmitted: @escaping () -> Void
     ) -> some View {
@@ -70,6 +86,12 @@ public enum FeedFeatureFactory {
                 initialDraft: emptyDraft(),
                 analyticsTracker: analyticsTracker
             ),
+            collectionPickerDependencies: CollectionPickerDependencies(
+                currentUserID: currentUserID,
+                loadCollectionsUseCase: loadCollectionsUseCase,
+                loadLikedCollectionsUseCase: loadLikedCollectionsUseCase,
+                loadPublicCollectionsUseCase: loadPublicCollectionsUseCase
+            ),
             onSubmitted: onSubmitted
         )
     }
@@ -78,10 +100,16 @@ public enum FeedFeatureFactory {
     /// 제출 시 1초 후 성공으로 처리한다.
     @MainActor
     public static func makeCreateFeedPreviewView() -> some View {
-        makeCreateFeedView(createFeedUseCase: StubCreateFeedUseCase(),
-                           searchNovelUseCase: StubSearchNovelUseCase(),
-                           appReviewUseCase: StubAppReviewRequestUseCase(),
-                           onSubmitted: {})
+        CreateFeedView(
+            viewModel: CreateFeedViewModel(
+                createFeedUseCase: StubCreateFeedUseCase(),
+                searchNovelUseCase: StubSearchNovelUseCase(),
+                appReviewUseCase: StubAppReviewRequestUseCase(),
+                initialDraft: emptyDraft()
+            ),
+            collectionPickerDependencies: .stub,
+            onSubmitted: {}
+        )
     }
 
     /// 실제 UseCase를 주입해 FeedDetailView를 생성한다.
