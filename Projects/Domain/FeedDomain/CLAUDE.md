@@ -14,6 +14,10 @@
 
 ## 주의사항 (작업 중 발견 시 누적)
 
+- **연결 컬렉션은 세 가지 상태다(#317)**: `nil`(연결 안 함) / `.available(정보)` / `.unavailable`(삭제·비공개·차단 — 서버가 정보 없이 `isAvailable=false`만 준다). 사용 불가 원인은 구분하지 않는다(화면이 같은 배너 하나). 목록(`TotalFeed`)은 `ConnectedCollection`, 상세(`FeedDetail`)는 설명·표지를 더한 `ConnectedCollectionDetail`을 담는다.
+  - **작품과 같은 경험으로 컬렉션도 1개만 연결된다**(사용자 확정, 2026-12-05) — 이미 있으면 `setConnectedCollection`이 `.connectedCollectionOverLimit`을 던지고, 바꾸려면 칩 X로 먼저 해제한다. 한때 "다시 고르면 교체" 안이었다가 작품과 경험을 맞추기로 뒤집혔다. 작품·컬렉션은 서로 막지 않아 동시에 연결할 수 있다.
+  - **수정 진입 시 사용 불가 컬렉션은 연결 해제된 채 시작한다** — `FeedDetail.reconnectableCollection`이 그 규칙이다. 수정 화면이 `connectedCollection`을 직접 풀어 쓰면 이 규칙을 우회하게 된다.
+  - "나만 보는 컬렉션은 연결 불가"는 이 도메인에 없다 — 불러오기 목록 항목(`CollectionCard.isPrivate`)을 FeedDomain이 모르기 때문에 Feature의 불러오기 화면이 판단한다.
 - 커서가 `lastFeedID`라, 첫 페이지 호출 시 어떤 ID를 넣는지 호출 측 규약 확인 (Data 구현/매핑 참고).
 - ⚠️ **`TotalFeed`의 `==`는 `feedId`만 비교하는 identity 등가다**(커스텀 구현, `TotalFeed.swift`) — **내용 변경 감지에 쓰지 말 것**. 같은 ID 목록이면 본문·좋아요·댓글수가 달라도 "같음"이 된다. #236에서 재조회의 "무변화면 대입 스킵" 최적화가 이 `==` 위에 올라가 수정·좋아요 반영을 통째로 삼킬 뻔했다(리뷰에서 발견·제거). 내용 비교가 필요하면 표시 필드를 명시 비교하는 별도 수단을 만들 것.
 - **`TotalFeed.updated(from: FeedDetail)`**(2026-09-03) — 피드 탭 목록이 재진입에 목록 대신 **다녀온 셀만** 상세로 갱신할 때 쓴다(`FeedFeature/CLAUDE.md` 화면 동작 계약). 본문·좋아요·댓글수·스포일러/공개/수정 여부·연결 작품·이미지(썸네일=첫 장, 개수)는 상세 값을 따르고 **`feedId`·`createdDate`·`author`·`isMyFeed`는 로컬을 유지**한다 — `isMyFeed`는 상세 응답에 없고, `author`는 내 피드 목록이 프로필 조회로 덧씌운 값이라 상세의 author로 되돌리면 그 조립이 풀린다. 상세의 `feedImageURLs`가 `[URL?]`라 썸네일은 `first ?? nil`(이중 옵셔널 평탄화).
