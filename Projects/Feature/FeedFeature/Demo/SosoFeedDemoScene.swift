@@ -108,6 +108,7 @@ struct SosoFeedDemoScene: View {
                     case .editFeed(let feedID): print("피드 수정 진입: \(feedID)")
                     case .userProfile(let userID): print("유저 프로필 진입: \(userID)")
                     case .novelDetail(let novelID): print("작품 상세 진입: \(novelID)")
+                    case .collectionDetail(let collectionID): print("컬렉션 상세 진입: \(collectionID)")
                     }
                 }
             )

@@ -200,6 +200,18 @@ struct FeedDetailView: View {
                             onRoute(.novelDetail(novel.basicInfo.id))
                         }
 
+                        // 바로 아래 컬렉션이 붙으면 둘 사이는 16(Figma), 아니면 리액션까지 30.
+                        Spacer().frame(height: detail.connectedCollection == nil ? 30 : 16)
+                    }
+
+                    // 피드 연결 컬렉션(#317)
+                    if let connection = detail.connectedCollection {
+                        FeedDetailLinkCollectionBlock(
+                            connection: connection,
+                            onCollectionTapped: { onRoute(.collectionDetail($0)) }
+                        )
+                        .padding(.horizontal, 16)
+
                         Spacer().frame(height: 30)
                     }
 

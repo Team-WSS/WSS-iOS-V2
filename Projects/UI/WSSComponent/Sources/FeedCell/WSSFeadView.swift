@@ -29,6 +29,9 @@ public struct WSSFeadView: View {
     // 연결 작품
     let linkNovel: WSSLinkNovel?
 
+    // 연결 컬렉션(#317) — 작품 행 아래. nil이면 행을 그리지 않는다.
+    let linkCollection: WSSLinkCollection?
+
     // 피드 리액션
     let react: WSSFeedReact
     let isLiked: Bool
@@ -54,6 +57,7 @@ public struct WSSFeadView: View {
         content: String,
         feedImage: WSSFeedImage? = nil,
         linkNovel: WSSLinkNovel? = nil,
+        linkCollection: WSSLinkCollection? = nil,
         react: WSSFeedReact,
         isLiked: Bool,
         likeButtonTapped: @escaping () -> Void,
@@ -68,6 +72,7 @@ public struct WSSFeadView: View {
         self.content = content
         self.feedImage = feedImage
         self.linkNovel = linkNovel
+        self.linkCollection = linkCollection
         self.react = react
         self.isLiked = isLiked
         self.likeButtonTapped = likeButtonTapped
@@ -125,6 +130,18 @@ public struct WSSFeadView: View {
                     novelTitle: linkNovel.novelTitle,
                     novelRating: linkNovel.novelRating,
                     linkNovelTapped: linkNovel.linkNovelTapped
+                )
+                .padding(.horizontal, 16)
+
+                Spacer().frame(height: 10)
+            }
+
+            // 피드 연결 컬렉션
+            if let linkCollection {
+                WSSLinkCollectionView(
+                    collectionName: linkCollection.collectionName,
+                    novelCount: linkCollection.novelCount,
+                    linkCollectionTapped: linkCollection.linkCollectionTapped
                 )
                 .padding(.horizontal, 16)
 

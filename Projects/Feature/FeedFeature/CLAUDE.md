@@ -3,7 +3,7 @@
 
 피드 작성/수정, 상세, 목록(내 피드/소소피드) 화면.
 
-- 식별자: `ModuleType.feature(.feed)` / 의존: `FeedDomain`, `SearchDomain`(작품 태깅 검색 — `CreateFeed`가 `SearchNovelUseCase` 사용), `ProfileDomain`, `SocialDomain`(피드 신고), `BaseDomain`, `Logger`(`SosoFeedViewModel`이 `logger: Logger? = nil` 주입받음)
+- 식별자: `ModuleType.feature(.feed)` / 의존: `FeedDomain`, `CollectionDomain`(컬렉션 불러오기 목록 조회, #317), `SearchDomain`(작품 태깅 검색 — `CreateFeed`가 `SearchNovelUseCase` 사용), `ProfileDomain`, `SocialDomain`(피드 신고), `BaseDomain`, `Logger`(`SosoFeedViewModel`이 `logger: Logger? = nil` 주입받음)
 
 ## 화면 동작 계약 — 피드 목록(`SosoFeedView`, 내 피드/소소피드)
 
@@ -55,6 +55,19 @@
 
 ## 주의사항 (작업 중 발견 시 누적)
 
+- **컬렉션 연결(#317)** — 작성 화면의 '컬렉션 불러오기'는 `CollectionPickerView`를 **`navigationDestination(isPresented:)`로
+  작성 화면 위에 push**한다(Figma 그대로, 사용자 확정 — 작품 연결은 시트라 경험이 다르다). App 배선이 필요 없는 대신 작성 화면은
+  항상 `NavigationStack` 안에 있어야 한다(4탭 Root·데모 모두 그렇다). 불러오기 화면이 쓰는 컬렉션 조회 UseCase 3종 + 로그인 사용자
+  ID는 Factory → `CreateFeedView`(`CollectionPickerDependencies`, internal)로 전달만 되고 작성 VM은 모른다 — 그래서
+  `makeCreateFeedView`/`makeEditFeedView` 둘 다 이 4개를 필수로 받는다(작성 조립 4곳 + `FeedDetailAssembly.makeEditFeedView`).
+  - 이미 연결돼 있으면 화면을 열지 않고 `collectionAlreadyConnected` 토스트(작품과 같은 1개 제한), 내 비공개 컬렉션은 불러오기
+    화면이 `CollectionCard.isPrivate`로 막고 `privateCollectionNotConnectable` 토스트를 띄운다(FeedDomain이 `CollectionCard`를 몰라서
+    Feature 몫). 차단 관계는 서버가 거른다 — 클라이언트 필터링 금지.
+  - 수정 진입 프리필은 `FeedDetail.reconnectableCollection`만 쓴다 — 사용 불가 컬렉션은 연결 해제된 채 시작한다(사용자 확정).
+  - **목록 셀은 사용 불가 컬렉션 행을 그리지 않는다**(`availableInfo`만 넘김) — 시안이 없어 기획 문의 중인 임시 처리(사용자 확정).
+    상세만 "해당 컬렉션을 찾을 수 없어요" 배너(`FeedDetailLinkCollectionBlock`, 탭 동작 없음)를 보여준다. 답이 오면 이 두 곳을 맞출 것.
+  - 작품 상세 피드 탭·유저 페이지 카드엔 아직 `linkCollection`을 넘기지 않는다(기획 문의 중, 이슈 #317 문의 사항).
+  - 상세에서 연결 작품 바로 아래 컬렉션이 붙으면 둘 사이 16, 아니면 리액션까지 30(Figma).
 - **`FeedAnalyticsEvent`에 기획측 CSV엔 없는 V2 신규 이벤트 12종이 추가돼 있다** — 이미지 추가/삭제
   (`write_image_add`/`_remove`), 글 작성 공개/비공개 전환(`write_private_on`/`_off`), 작품 연결 확정/해제
   (`write_connect_novel_confirm`/`_remove` — CSV의 `write_connect_noevel`은 오탈자로 추정되는 별개

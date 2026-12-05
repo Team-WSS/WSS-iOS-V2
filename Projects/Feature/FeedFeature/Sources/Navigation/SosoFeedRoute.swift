@@ -20,4 +20,6 @@ public enum SosoFeedRoute {
     case userProfile(UserID)
     /// 작품 상세 — 연결 작품 배너 탭.
     case novelDetail(NovelID)
+    /// 컬렉션 상세 — 연결 컬렉션 행 탭(#317).
+    case collectionDetail(CollectionID)
 }
