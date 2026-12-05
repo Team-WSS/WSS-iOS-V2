@@ -17,15 +17,26 @@ import DesignSystem
 /// 순수 표시 전용이라 탭 제스처를 갖지 않는다 — 호출부가 `Button`/`onTapGesture`로 감싼다. 크기도
 /// 정하지 않는다(원본 SVG 크기 그대로 렌더) — 호출부가 필요하면 `.frame(width:height:)`을 얹는다.
 public struct WSSSelectionCheckIcon: View {
-    private let isSelected: Bool
+    /// 미선택 원의 색 — 놓이는 배경에 따라 Figma가 `icSelectNovel`의 변형을 달리 쓴다.
+    public enum Background {
+        /// 흰 배경(기본) — `icSelectNovelDefault`(원 `#F4F5F8`).
+        case white
+        /// 연한 색 카드 위(`wssPrimary20` 등) — `icSelectNovelDefault2`(원 `#DDDDE3`). 흰 배경용 원은
+        /// 카드 색과 거의 같아 안 보인다(#317 컬렉션 불러오기 카드).
+        case tinted
+    }
 
-    public init(isSelected: Bool) {
+    private let isSelected: Bool
+    private let background: Background
+
+    public init(isSelected: Bool, background: Background = .white) {
         self.isSelected = isSelected
+        self.background = background
     }
 
     public var body: some View {
         ZStack {
-            WSSImage.icSelectNovelDefault.swiftUIImage
+            unselectedImage
                 .opacity(isSelected ? 0 : 1)
                 .scaleEffect(isSelected ? 0.85 : 1)
 
@@ -34,6 +45,13 @@ public struct WSSSelectionCheckIcon: View {
                 .scaleEffect(isSelected ? 1 : 0.6)
         }
         .animation(.spring(response: 0.32, dampingFraction: 0.6), value: isSelected)
+    }
+
+    private var unselectedImage: Image {
+        switch background {
+        case .white: WSSImage.icSelectNovelDefault.swiftUIImage
+        case .tinted: WSSImage.icSelectNovelDefault2.swiftUIImage
+        }
     }
 }
 
