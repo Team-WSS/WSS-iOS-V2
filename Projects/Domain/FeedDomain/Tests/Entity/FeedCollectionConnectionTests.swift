@@ -180,6 +180,17 @@ struct FeedCollectionConnectionTests {
 
             #expect(merged.connectedCollection == .available(horrorCollection))
         }
+
+        @Test("작성자 정보를 채워 넣어도 연결 컬렉션은 그대로 남는다")
+        func replacingAuthorKeepsCollection() {
+            let feed = makeTotalFeed(connectedCollection: .available(horrorCollection))
+            let me = Author(userId: UserID(10), nickname: "웹소소", profileImage: URL(string: "https://image.websoso/avatar/1.png"))
+
+            let filled = feed.replacingAuthor(me)
+
+            #expect(filled.author.nickname == "웹소소")
+            #expect(filled.connectedCollection == .available(horrorCollection))
+        }
     }
 }
 
