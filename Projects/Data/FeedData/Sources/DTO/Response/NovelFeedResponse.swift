@@ -30,4 +30,6 @@ struct NovelFeedResponse: Decodable {
     let genreName: String?
     let userNovelRating: Float?
     let feedWriterNovelRating: Float?
+    /// 연결한 컬렉션. 연결하지 않았으면 `null`(#317).
+    let collection: FeedCollectionResponse?
 }

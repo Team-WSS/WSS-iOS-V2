@@ -26,4 +26,6 @@ struct UserFeedResponse: Decodable {
     let thumbnailUrl: String?
     let imageCount: Int
     let feedWriterNovelRating: Float?
+    /// 연결한 컬렉션. 연결하지 않았으면 `null`(#317).
+    let collection: FeedCollectionResponse?
 }
