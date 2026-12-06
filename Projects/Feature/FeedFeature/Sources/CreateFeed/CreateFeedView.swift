@@ -445,7 +445,7 @@ struct CreateFeedView: View {
             }
             
             if (viewModel.state.draft.connectedNovel != nil) {
-                Spacer().frame(height: 12)
+                Spacer().frame(height: 17)
                 
                 HStack(spacing: 0) {
                     WSSImage.icGenreLink.swiftUIImage
