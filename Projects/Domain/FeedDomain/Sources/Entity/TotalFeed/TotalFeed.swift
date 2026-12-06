@@ -81,6 +81,30 @@ public struct TotalFeed: Equatable, Sendable {
         )
     }
 
+    /// 작성자만 바꾼 사본 — 응답에 작성자 닉네임·프로필 이미지가 없는 내 피드 목록이 내 프로필로 채울 때 쓴다.
+    ///
+    /// 호출 측에서 생성자로 다시 조립하지 말 것 — 연결 작품·컬렉션처럼 기본값이 `nil`인 인자를 빠뜨려도
+    /// 컴파일러가 못 잡아 값이 조용히 사라진다(#317에서 내 피드 셀의 컬렉션 행이 실제로 사라졌다).
+    public func replacingAuthor(_ author: Author) -> TotalFeed {
+        TotalFeed(
+            feedId: feedId,
+            createdDate: createdDate,
+            content: content,
+            author: author,
+            likeCount: likeCount,
+            isLiked: isLiked,
+            commentCount: commentCount,
+            connectedNovel: connectedNovel,
+            connectedCollection: connectedCollection,
+            isSpoiler: isSpoiler,
+            isModified: isModified,
+            isPublic: isPublic,
+            isMyFeed: isMyFeed,
+            thumbnailImageURL: thumbnailImageURL,
+            imageCount: imageCount
+        )
+    }
+
     /// 피드 상세(`FeedDetail`) 응답으로 이 목록 항목을 갱신한 사본 — 목록에서 **다녀온 셀만** 상세 API로
     /// 맞추는 데 쓴다(재진입 목록 재조회의 대체 — 목록 전체를 다시 받지 않아 스크롤·길이가 유지된다).
     ///
