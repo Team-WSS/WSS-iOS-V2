@@ -40,6 +40,10 @@ final class CreateFeedViewModel {
         // 토스트
         var showToast: Bool = false
 
+        /// 작품 연결 시트·컬렉션 불러오기 화면이 떠 있는지 — 열지(1개 제한 토스트로 막을지)는 VM이 정한다.
+        var isLinkNovelSheetPresented: Bool = false
+        var isCollectionPickerPresented: Bool = false
+
         // 작품 연결 시트
         var connectedNovelSearchText: String = ""
         var searchedNovels: [Novel] = []
@@ -96,13 +100,16 @@ final class CreateFeedViewModel {
 
         case setConnectedNovel(ConnectedNovel)
         case removeConnectedNovel
-        case alreadyLinkedNovel
+        /// '작품 연결' 칸을 눌렀을 때 — 이미 연결돼 있으면 1개 제한 토스트, 아니면 검색 시트를 연다.
+        case connectNovelTapped
 
         /// 컬렉션 불러오기 화면에서 고른 컬렉션을 연결한다(#317).
         case setConnectedCollection(ConnectedCollection)
         case removeConnectedCollection
-        /// 이미 컬렉션이 연결된 채로 '컬렉션 불러오기'를 눌렀을 때 — 작품과 같은 1개 제한 토스트.
-        case alreadyLinkedCollection
+        /// '컬렉션 불러오기'를 눌렀을 때 — 이미 연결돼 있으면 작품과 같은 1개 제한 토스트, 아니면 불러오기 화면을 연다.
+        case loadCollectionTapped
+        /// 불러오기 화면이 완료 없이 닫혔을 때(뒤로 가기).
+        case dismissCollectionPicker
 
         case addImage(id: AttachedImageID, data: Data)
         case removeImage(AttachedImageID)
@@ -224,17 +231,30 @@ final class CreateFeedViewModel {
             newState.draft.removeConnectedNovel()
             track(.novelDisconnected)
 
-        case .alreadyLinkedNovel:
-            newState.validationError = .connectedNovelOverLimit
+        case .connectNovelTapped:
+            if newState.draft.connectedNovel == nil {
+                newState.isLinkNovelSheetPresented = true
+                track(.connectNovelSheetOpened)
+            } else {
+                newState.validationError = .connectedNovelOverLimit
+            }
 
         case .setConnectedCollection(let collection):
+            newState.isCollectionPickerPresented = false
             mutate(&newState) { try $0.setConnectedCollection(collection) }
 
         case .removeConnectedCollection:
             newState.draft.removeConnectedCollection()
 
-        case .alreadyLinkedCollection:
-            newState.validationError = .connectedCollectionOverLimit
+        case .loadCollectionTapped:
+            if newState.draft.connectedCollection == nil {
+                newState.isCollectionPickerPresented = true
+            } else {
+                newState.validationError = .connectedCollectionOverLimit
+            }
+
+        case .dismissCollectionPicker:
+            newState.isCollectionPickerPresented = false
 
         case .addImage(let id, let data):
             mutate(&newState) { try $0.addImage(id) }
@@ -286,6 +306,7 @@ final class CreateFeedViewModel {
             newState.selectedSearchedNovelID = id
 
         case .confirmSelectedNovel:
+            newState.isLinkNovelSheetPresented = false
             guard let id = newState.selectedSearchedNovelID,
                   let selected = newState.searchedNovels.first(where: { $0.id == id }) else { break }
 
@@ -307,6 +328,7 @@ final class CreateFeedViewModel {
             newState.isLoadingMoreNovels = false
 
         case .dismissLinkNovelSheet:
+            newState.isLinkNovelSheetPresented = false
             searchNovelTask?.cancel()
             loadMoreNovelsTask?.cancel()
             newState.selectedSearchedNovelID = nil

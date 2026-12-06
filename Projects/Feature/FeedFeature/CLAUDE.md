@@ -60,6 +60,7 @@
   항상 `NavigationStack` 안에 있어야 한다(4탭 Root·데모 모두 그렇다). 불러오기 화면이 쓰는 컬렉션 조회 UseCase 3종 + 로그인 사용자
   ID는 Factory → `CreateFeedView`(`CollectionPickerDependencies`, internal)로 전달만 되고 작성 VM은 모른다 — 그래서
   `makeCreateFeedView`/`makeEditFeedView` 둘 다 이 4개를 필수로 받는다(작성 조립 4곳 + `FeedDetailAssembly.makeEditFeedView`).
+  - **열지 막을지는 VM이 정한다**(`connectNovelTapped`·`loadCollectionTapped`) — 예전엔 작품 칸이 View에서 `connectedNovel == nil`을 직접 보고 시트를 열었다(`//TODO: ViewModel로 로직빼기`가 #135부터 남아 있었고 컬렉션 버튼도 이를 따라 만들었다가 #317 리뷰에서 함께 옮김). 시트·불러오기 화면의 열림 상태(`isLinkNovelSheetPresented`/`isCollectionPickerPresented`)도 VM이 들고, View는 `Binding(get:set:)`으로 읽고 닫힘만 `dismissLinkNovelSheet`/`dismissCollectionPicker`로 알린다 — 확정 액션(`confirmSelectedNovel`·`setConnectedCollection`)도 스스로 닫는다. View에서 열림 bool을 다시 만들지 말 것.
   - 이미 연결돼 있으면 화면을 열지 않고 `collectionAlreadyConnected` 토스트(작품과 같은 1개 제한), 내 비공개 컬렉션은 불러오기
     화면이 `CollectionCard.isPrivate`로 막고 `privateCollectionNotConnectable` 토스트를 띄운다(FeedDomain이 `CollectionCard`를 몰라서
     Feature 몫). 차단 관계는 서버가 거른다 — 클라이언트 필터링 금지.

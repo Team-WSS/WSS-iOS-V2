@@ -24,8 +24,6 @@ struct CreateFeedView: View {
     
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showPhotosPicker: Bool = false
-    @State private var showLinkNovelSheet: Bool = false
-    @State private var showCollectionPicker: Bool = false
     /// "글 작성 뷰 진입"을 한 번만 남기는 가드 — 컬렉션 불러오기(push)에서 돌아올 때마다 `onAppear`가 다시 불린다
     /// (#317 리뷰, `CollectionFeature`의 `CreateCollectionView.hasTrackedWriteViewed`와 같은 이유).
     @State private var hasTrackedWriteViewed = false
@@ -159,7 +157,10 @@ struct CreateFeedView: View {
                     guard !items.isEmpty else { return }
                     Task { await dispatchPickedItems(items) }
                 }
-                .sheet(isPresented: $showLinkNovelSheet) {
+                .sheet(isPresented: Binding(
+                    get: { viewModel.state.isLinkNovelSheetPresented },
+                    set: { if !$0 { viewModel.handle(.dismissLinkNovelSheet) } }
+                )) {
                     CreateFeedConnectNovelSheet(
                         searchText: Binding(
                             get: { viewModel.state.connectedNovelSearchText },
@@ -181,7 +182,6 @@ struct CreateFeedView: View {
                         },
                         onConfirm: {
                             viewModel.handle(.confirmSelectedNovel)
-                            showLinkNovelSheet = false
                         },
                         inquiryNovelAction: {
                             viewModel.track(.connectNovelContactTapped)
@@ -189,19 +189,20 @@ struct CreateFeedView: View {
                         },
                         dismissSheet: {
                             viewModel.handle(.dismissLinkNovelSheet)
-                            showLinkNovelSheet = false
                         }
                     )
                     .interactiveDismissDisabled()
                     .presentationBackgroundInteraction(.disabled)
                     .presentationCornerRadius(16)
                 }
-                .navigationDestination(isPresented: $showCollectionPicker) {
+                .navigationDestination(isPresented: Binding(
+                    get: { viewModel.state.isCollectionPickerPresented },
+                    set: { if !$0 { viewModel.handle(.dismissCollectionPicker) } }
+                )) {
                     CollectionPickerView(
                         viewModel: CollectionPickerViewModel(dependencies: collectionPickerDependencies),
                         onComplete: { collection in
                             viewModel.handle(.setConnectedCollection(collection))
-                            showCollectionPicker = false
                         }
                     )
                 }
@@ -440,13 +441,7 @@ struct CreateFeedView: View {
             .background(WSSColor.wssGray50.swiftUIColor)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .onTapGesture {
-                //TODO: - ViewModel로 로직빼기 + 알럿 띄우는 bool변수도 viewModel에 포함될 수 있도록 한다.
-                if viewModel.state.draft.connectedNovel == nil {
-                    viewModel.track(.connectNovelSheetOpened)
-                    showLinkNovelSheet.toggle()
-                } else {
-                    viewModel.handle(.alreadyLinkedNovel)
-                }
+                viewModel.handle(.connectNovelTapped)
             }
             
             if (viewModel.state.draft.connectedNovel != nil) {
@@ -505,12 +500,7 @@ private extension CreateFeedView {
 
     var loadCollectionButton: some View {
         Button {
-            // 작품과 같은 1개 제한 — 이미 있으면 화면을 열지 않고 토스트(사용자 확정 #317).
-            if viewModel.state.draft.connectedCollection == nil {
-                showCollectionPicker = true
-            } else {
-                viewModel.handle(.alreadyLinkedCollection)
-            }
+            viewModel.handle(.loadCollectionTapped)
         } label: {
             HStack(spacing: 10) {
                 Text("컬렉션 불러오기")
