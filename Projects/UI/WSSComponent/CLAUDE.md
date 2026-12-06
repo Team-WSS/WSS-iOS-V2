@@ -29,7 +29,9 @@
   연결 컬렉션이 공유 — 패딩 17/16, 헤더↔표지 16, `primary20` 배경). 제목 오른쪽은 `Accessory`(`.chevron` 상세 진입 /
   `.selection` 고르는 화면 — `WSSSelectionCheckIcon` 재사용)로, 표지 아래 꼬리(비공개 `WSSCollectionPrivateLabel`·작성자
   `WSSCollectionOwnerLabel`)는 `@ViewBuilder footer`로 받는다. 꼬리 위 간격은 화면마다 시안이 달라(목록 16·나머지 8)
-  `footerSpacing`으로 연다. **홈 카드는 여전히 이걸 쓰지 않는다** — 폭 284·패딩 16·헤더↔표지 12로 수치부터 달라 묶으면 파라미터만 늘어난다. 스택은 도메인 타입 대신 URL만 받는다(이 모듈은 BaseDomain까지만 안다).
+  `footerSpacing`으로 연다. ⚠️ **꼬리 유무를 타입(`Footer.self != EmptyView.self`)으로 판단하지 말 것** — 호출부가 `if`로 꼬리를 넘기면
+  타입이 `Optional`이라 꼬리가 비어도 간격이 남는다(#317 승격 직후 컬렉션 목록 카드 여백이 늘어난 회귀). 지금은 표지와 꼬리를
+  `VStack(spacing: footerSpacing)`에 넣어, 꼬리가 비면 스택이 간격도 생략하게 한다. **홈 카드는 여전히 이걸 쓰지 않는다** — 폭 284·패딩 16·헤더↔표지 12로 수치부터 달라 묶으면 파라미터만 늘어난다. 스택은 도메인 타입 대신 URL만 받는다(이 모듈은 BaseDomain까지만 안다).
   슬롯 수와 무관하게 **스택 전체가 카드 폭을 꽉 채운다**(원래 `CollectionFeature`에서 실기기 리포트로 고친 동작).
   ⚠️ **표지 크기를 고정(74×108)한 채 간격만 역산하지 말 것** — 카드가 넓은 기기(17 Pro Max의 5칸 목록 카드)에서 간격이
   양수가 돼 표지가 서로 떨어졌다(#283 실측). 지금은 Figma 겹침 비율(등차 58 ÷ 표지 74)을 고정하고 **표지 크기를 카드 폭에

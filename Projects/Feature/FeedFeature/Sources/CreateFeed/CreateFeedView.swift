@@ -26,6 +26,9 @@ struct CreateFeedView: View {
     @State private var showPhotosPicker: Bool = false
     @State private var showLinkNovelSheet: Bool = false
     @State private var showCollectionPicker: Bool = false
+    /// "글 작성 뷰 진입"을 한 번만 남기는 가드 — 컬렉션 불러오기(push)에서 돌아올 때마다 `onAppear`가 다시 불린다
+    /// (#317 리뷰, `CollectionFeature`의 `CreateCollectionView.hasTrackedWriteViewed`와 같은 이유).
+    @State private var hasTrackedWriteViewed = false
     @State private var showDismissAlert: Bool = false
     
     @FocusState private var isKeyboardFocused: Bool
@@ -126,7 +129,10 @@ struct CreateFeedView: View {
                 .onAppear {
                     viewModel.handle(.load)
                     // CSV 이벤트는 "글 작성 뷰 진입"(신규 작성)만 가리킨다 — 수정 화면 진입은 대상 없음.
-                    if !viewModel.isEditing { viewModel.track(.writeViewed) }
+                    if !viewModel.isEditing && !hasTrackedWriteViewed {
+                        hasTrackedWriteViewed = true
+                        viewModel.track(.writeViewed)
+                    }
                 }
                 // 글자수 clamp 2단계: prefix로 자른 값이 다르면 로컬 버퍼에 재대입(네이티브 필드가
                 // 강제로 되돌아감) → 같으면 VM에 전달. VM에 직접 물리면 초과분이 화면에 남는다.

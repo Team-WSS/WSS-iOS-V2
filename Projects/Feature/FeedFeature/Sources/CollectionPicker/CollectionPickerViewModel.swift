@@ -12,19 +12,11 @@ import BaseDomain
 import CollectionDomain
 import FeedDomain
 
-/// 컬렉션 불러오기 화면의 탭. Figma 기준 탭 이름은 '전체 컬렉션'(기획 PDF의 '모든 컬렉션' 아님, #317).
+/// 컬렉션 불러오기 화면의 탭. 탭 이름 문구는 View(`CollectionPickerView.title(for:)`)가 정한다.
 enum CollectionPickerTab: CaseIterable, Hashable {
     case mine
     case liked
     case all
-
-    var title: String {
-        switch self {
-        case .mine: "내 컬렉션"
-        case .liked: "좋아요한 컬렉션"
-        case .all: "전체 컬렉션"
-        }
-    }
 }
 
 /// 불러오기 화면이 쓰는 컬렉션 목록 조회 3종 + 로그인 사용자 ID — Factory가 받아 작성 화면을 거쳐 내려준다.
@@ -76,6 +68,12 @@ final class CollectionPickerViewModel {
         state.tabs[tab] ?? TabContent()
     }
 
+    /// 완료 시 작성 화면에 넘길 값 — 선택이 없으면 nil.
+    var selectedConnectedCollection: ConnectedCollection? {
+        guard let card = state.selectedCollection else { return nil }
+        return ConnectedCollection(id: card.id, name: card.name, novelCount: card.novelCount)
+    }
+
     // MARK: - Action
 
     enum Action {
@@ -85,6 +83,9 @@ final class CollectionPickerViewModel {
         case retry(CollectionPickerTab)
         case select(CollectionCard)
         case dismissPrivateToast
+        /// 화면을 떠날 때 — 진행 중인 로드를 모두 취소한다. 이 화면 위로 push되는 화면이 없는 리프라
+        /// `onDisappear`에서 불러도 안전하다(`CollectionFeature/CLAUDE.md`).
+        case close
     }
 
     // MARK: - Output
@@ -140,13 +141,12 @@ final class CollectionPickerViewModel {
 
         case .dismissPrivateToast:
             state.isPrivateToastPresented = false
-        }
-    }
 
-    /// 완료 시 작성 화면에 넘길 값 — 선택이 없으면 nil.
-    func selectedConnectedCollection() -> ConnectedCollection? {
-        guard let card = state.selectedCollection else { return nil }
-        return ConnectedCollection(id: card.id, name: card.name, novelCount: card.novelCount)
+        case .close:
+            for tab in CollectionPickerTab.allCases {
+                bookkeeping[tab]?.task?.cancel()
+            }
+        }
     }
 }
 
@@ -169,7 +169,7 @@ private extension CollectionPickerViewModel {
             $0.isLoadingMore = false
             $0.loadError = nil
         }
-        bookkeeping[tab]?.task = Task { await loadPage(tab: tab, cursor: nil) }
+        bookkeeping[tab]?.task = Task { [weak self] in await self?.loadPage(tab: tab, cursor: nil) }
     }
 
     func loadMore(_ tab: CollectionPickerTab) {
@@ -178,7 +178,7 @@ private extension CollectionPickerViewModel {
               let cursor = book.nextCursor,
               content(for: tab).loadError == nil else { return }
         updateContent(tab) { $0.isLoadingMore = true }
-        bookkeeping[tab]?.task = Task { await loadPage(tab: tab, cursor: cursor) }
+        bookkeeping[tab]?.task = Task { [weak self] in await self?.loadPage(tab: tab, cursor: cursor) }
     }
 
     func updateContent(_ tab: CollectionPickerTab, _ change: (inout TabContent) -> Void) {
@@ -212,6 +212,8 @@ private extension CollectionPickerViewModel {
             bookkeeping[tab]?.task = nil
         } catch {
             guard !Task.isCancelled else { return }
+            // 세션 종료(authenticationRequired)도 실패 뷰로 간다 — 작성 흐름 전체에 아직 로그인 이동 배선이 없어서다
+            // (소소피드와 같은 예외, #319에서 함께 배선). 배선이 들어오면 여기서 먼저 걸러낼 것.
             updateContent(tab) {
                 $0.isLoading = false
                 $0.isLoadingMore = false

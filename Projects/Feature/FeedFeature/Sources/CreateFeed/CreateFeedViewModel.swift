@@ -65,8 +65,11 @@ final class CreateFeedViewModel {
     /// 수정 모드 진입 시 불러온(또는 작성 모드의 빈) 초기 draft와 지금 draft가 다른지 — 수정 모드에서
     /// 아무것도 안 바꾼 채로는 "완료"가 활성화되면 안 된다(사용자 확정). 작성 모드는 `originalDraft`가
     /// 빈 draft라 내용을 입력하는 순간 자연히 true가 되므로 별도 분기가 필요 없다.
+    ///
+    /// 사용 불가 컬렉션을 비운 채 시작한 수정도 변경으로 친다 — 화면상 바뀐 게 없어 보여도 서버엔 아직 연결이 남아 있어,
+    /// 저장해야 연결이 해제되고 상세의 "찾을 수 없어요" 배너가 사라진다(사용자 확정 #317).
     private var hasChanges: Bool {
-        state.draft != originalDraft
+        state.draft != originalDraft || droppedUnavailableCollection
     }
 
     public var isSubmitting: Bool {
@@ -147,6 +150,9 @@ final class CreateFeedViewModel {
     /// "변경 없음" 판단 기준 — 작성 모드는 빈 draft로 고정, 수정 모드는 `loadForEdit` 완료 시 갱신된다
     /// (그 전까진 placeholder 빈 draft라 `state.draft`와 항상 같음 → 로드 중엔 자연히 `hasChanges == false`).
     private var originalDraft: FeedDraft
+
+    /// 수정 진입 시 사용 불가 컬렉션을 비우고 시작했는지 — `hasChanges` 참고.
+    private var droppedUnavailableCollection = false
 
     // MARK: - Init
 
@@ -399,6 +405,7 @@ private extension CreateFeedViewModel {
         state.draft = draft
         state.attachedImageDatas = attachedImageDatas
         originalDraft = draft
+        droppedUnavailableCollection = detail.connectedCollection == .unavailable
     }
 
     func fetchSearchedNovels(_ query: String) async {

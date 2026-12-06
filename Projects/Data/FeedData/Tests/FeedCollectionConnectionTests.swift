@@ -69,6 +69,19 @@ struct FeedCollectionConnectionTests {
         #expect(json?["collectionId"] as? Int == 31)
     }
 
+    @Test("연결 컬렉션이 없으면 글 본문 JSON에 collectionId 키를 아예 싣지 않는다")
+    func requestJSON_omitsCollectionIDKeyWhenNotConnected() throws {
+        let request = SubmitFeedRequest(
+            feedContent: "피드 본문", novelId: nil, collectionId: nil,
+            isSpoiler: false, isPublic: true, imageDatas: []
+        )
+
+        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any]
+
+        // 서버는 키 생략을 "연결 안 함"(수정이면 연결 해제)으로 본다 — `null`을 싣는 구현으로 바뀌어도 이 계약은 지켜야 한다.
+        #expect(json?.keys.contains("collectionId") == false)
+    }
+
     // MARK: - 소소피드 목록
 
     @Test("소소피드에서 컬렉션을 연결하지 않은 글은 연결 컬렉션이 없다")

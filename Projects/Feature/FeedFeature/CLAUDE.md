@@ -64,10 +64,14 @@
     화면이 `CollectionCard.isPrivate`로 막고 `privateCollectionNotConnectable` 토스트를 띄운다(FeedDomain이 `CollectionCard`를 몰라서
     Feature 몫). 차단 관계는 서버가 거른다 — 클라이언트 필터링 금지.
   - 수정 진입 프리필은 `FeedDetail.reconnectableCollection`만 쓴다 — 사용 불가 컬렉션은 연결 해제된 채 시작한다(사용자 확정).
+    이때 화면상 바뀐 게 없어도 '완료'를 켠다(`droppedUnavailableCollection`) — 서버엔 연결이 남아 있어 저장해야 해제된다(사용자 확정, #317 리뷰).
   - **목록 셀은 사용 불가 컬렉션 행을 그리지 않는다**(`availableInfo`만 넘김) — 시안이 없어 기획 문의 중인 임시 처리(사용자 확정).
     상세만 "해당 컬렉션을 찾을 수 없어요" 배너(`FeedDetailLinkCollectionBlock`, 탭 동작 없음)를 보여준다. 답이 오면 이 두 곳을 맞출 것.
   - 작품 상세 피드 탭·유저 페이지 카드엔 아직 `linkCollection`을 넘기지 않는다(기획 문의 중, 이슈 #317 문의 사항).
   - 상세에서 연결 작품 바로 아래 컬렉션이 붙으면 둘 사이 16, 아니면 리액션까지 30(Figma).
+  - **이 push로 작성 화면의 `onAppear`가 돌아올 때마다 다시 불린다** — 그 전엔 시트만 띄워 1회였다. 진입 트래킹(`writeViewed`)은
+    `hasTrackedWriteViewed`로 1회 가드한다(#317 리뷰). 수정 모드 로드는 원래 `hasLoadedForEdit`로 막혀 있다. `onAppear`에 새 일을 붙일 땐 1회 가드부터.
+  - 불러오기는 리프 화면이라 `onDisappear → .close`로 탭별 로드 Task를 취소한다(Task는 `[weak self]`).
 - **`FeedAnalyticsEvent`에 기획측 CSV엔 없는 V2 신규 이벤트 12종이 추가돼 있다** — 이미지 추가/삭제
   (`write_image_add`/`_remove`), 글 작성 공개/비공개 전환(`write_private_on`/`_off`), 작품 연결 확정/해제
   (`write_connect_novel_confirm`/`_remove` — CSV의 `write_connect_noevel`은 오탈자로 추정되는 별개
