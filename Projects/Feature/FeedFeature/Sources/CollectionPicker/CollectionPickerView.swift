@@ -139,7 +139,7 @@ private extension CollectionPickerView {
         let content = viewModel.content(for: tab)
         if let error = content.loadError {
             NetworkErrorView(error: error) { viewModel.handle(.retry(tab)) }
-        } else if content.isLoading {
+        } else if content.showsInitialLoading {
             LoadingView()
         } else if content.items.isEmpty {
             emptyView(tab)
@@ -170,7 +170,7 @@ private extension CollectionPickerView {
                         }
                 }
 
-                if content.isLoadingMore {
+                if content.showsLoadingMore {
                     ProgressView()
                         .padding(.vertical, 16)
                 }

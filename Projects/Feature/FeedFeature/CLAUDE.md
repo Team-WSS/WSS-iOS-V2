@@ -72,7 +72,8 @@
   - 상세에서 연결 작품 바로 아래 컬렉션이 붙으면 둘 사이 16, 아니면 리액션까지 30(Figma).
   - **이 push로 작성 화면의 `onAppear`가 돌아올 때마다 다시 불린다** — 그 전엔 시트만 띄워 1회였다. 진입 트래킹(`writeViewed`)은
     `hasTrackedWriteViewed`로 1회 가드한다(#317 리뷰). 수정 모드 로드는 원래 `hasLoadedForEdit`로 막혀 있다. `onAppear`에 새 일을 붙일 땐 1회 가드부터.
-  - 불러오기는 `onDisappear → .close`로 탭별 로드 Task를 취소한다. ⚠️ **취소만 하지 말고 슬롯(`task`)까지 비울 것** — 이 화면은 스스로 push하지 않지만 App이 딥링크 화면을 같은 스택 위에 push할 수 있어, pop 뒤 **같은 VM으로 다시 나타난다**. 취소된 `loadPage`는 정리 없이 빠지므로 슬롯이 남으면 `task == nil` 가드에 막혀 영영 로딩에 갇힌다(#317 2라운드 리뷰). `CollectionFeature`의 "리프라 onDisappear 취소가 안전" 전제(위로 push될 일 없는 시트)와 다르다. `[weak self]`만으로는 VM이 풀리지 않는다 — `loadPage`의 await 동안은 강하게 잡히고, 실제로 놓아주는 건 이 취소다.
+  - **불러오기 화면의 로딩 표시는 저장하지 않고 계산한다**(#317 리뷰, "상태가 곧 화면 표현") — 탭마다 걸린 작업 `inFlight`(종류+`Task` 한 값)와 결과(`hasLoaded`·`loadError`)만 두고, 첫 로딩 화면(`showsInitialLoading` = 첫 페이지 전이고 실패 아님)·더보기 스피너(`showsLoadingMore` = 걸린 작업이 더보기)는 거기서 파생한다. 끝·실패·취소 모두 `inFlight = nil` 하나로 표시가 따라온다. 예전엔 `isLoading`/`isLoadingMore`를 따로 켜고 껐는데, `onDisappear → .close`가 Task만 취소하고 표시·슬롯을 안 맞춰 "작업은 없는데 로딩 중"에 갇힐 수 있었다. 취소는 `cancelLoad` 한 곳에서만 하고(취소된 `loadPage`는 아무것도 안 건드림), 로딩 Bool을 State에 다시 만들지 말 것.
+    - 실측(시뮬레이터, 로드에 임시 지연): 불러오기 로딩 중 딥링크로 같은 탭 스택에 화면이 쌓이면 **SwiftUI가 `navigationDestination(isPresented:)`인 불러오기 화면을 닫아 버려** 돌아오면 작성 화면이다(VM이 버려지므로 같은 VM 재등장은 이 경로에선 안 생김). 로딩 중 탭 전환·뒤로 갔다 다시 열기도 정상. `[weak self]`만으론 await 동안 VM이 잡혀 있어 실제로 놓아주는 건 `.close`의 취소다.
 - **`FeedAnalyticsEvent`에 기획측 CSV엔 없는 V2 신규 이벤트 12종이 추가돼 있다** — 이미지 추가/삭제
   (`write_image_add`/`_remove`), 글 작성 공개/비공개 전환(`write_private_on`/`_off`), 작품 연결 확정/해제
   (`write_connect_novel_confirm`/`_remove` — CSV의 `write_connect_noevel`은 오탈자로 추정되는 별개
