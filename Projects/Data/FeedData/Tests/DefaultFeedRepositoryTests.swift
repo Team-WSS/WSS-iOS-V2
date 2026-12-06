@@ -283,7 +283,8 @@ private extension DefaultFeedRepositoryTests {
             novelGenre: genre,
             novelAuthor: nil,
             feedWriterNovelRating: nil,
-            novelDescription: genre.map { _ in "소설 설명" }
+            novelDescription: genre.map { _ in "소설 설명" },
+            collection: nil
         )
     }
 
@@ -311,7 +312,8 @@ private extension DefaultFeedRepositoryTests {
             imageCount: 0,
             genreName: nil,
             userNovelRating: nil,
-            feedWriterNovelRating: nil
+            feedWriterNovelRating: nil,
+            collection: nil
         )
     }
 
@@ -344,7 +346,8 @@ private extension DefaultFeedRepositoryTests {
             userNovelRating: nil,
             thumbnailUrl: nil,
             imageCount: 0,
-            feedWriterNovelRating: nil
+            feedWriterNovelRating: nil,
+            collection: nil
         )
     }
 
@@ -381,7 +384,8 @@ private extension DefaultFeedRepositoryTests {
             imageCount: 0,
             genreName: nil,
             userNovelRating: nil,
-            feedWriterNovelRating: nil
+            feedWriterNovelRating: nil,
+            collection: nil
         )
     }
 

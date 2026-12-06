@@ -38,6 +38,7 @@ struct DefaultFeedRepository: FeedRepository {
         let request = SubmitFeedRequest(
             feedContent: draft.content,
             novelId: draft.connectedNovel?.id.value,
+            collectionId: draft.connectedCollection?.id.value,
             isSpoiler: draft.isSpoiler,
             isPublic: !draft.isPrivate,
             imageDatas: compressedImageDatas
@@ -61,6 +62,7 @@ struct DefaultFeedRepository: FeedRepository {
         let request = SubmitFeedRequest(
             feedContent: draft.content,
             novelId: draft.connectedNovel?.id.value,
+            collectionId: draft.connectedCollection?.id.value,
             isSpoiler: draft.isSpoiler,
             isPublic: !draft.isPrivate,
             imageDatas: compressedImageDatas
