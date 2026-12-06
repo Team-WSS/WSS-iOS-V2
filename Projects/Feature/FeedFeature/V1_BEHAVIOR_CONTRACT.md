@@ -76,7 +76,7 @@
 **추가 확정 (2026-08-28 사용자) → 전부 구현 완료**
 
 16. ✅ **구현 완료** — **내 피드 개수 표시 출처 → 서버 `feedsCount` 사용** — `SosoFeedViewModel.myFeedsTotalCount`가 `page.totalCount`(서버 전체 개수)를 반영하고 View가 이를 우선 표시한다(없으면 배열 길이 폴백). → [1.3](#13-정렬내-피드-카운트)
-17. ✅ **구현 완료(#197)** — **수정 "변경 감지" 게이트 복원** — `canSubmit`이 내용 비어있지 않음 + `originalDraft` 대비 `hasChanges`를 함께 본다(내용·스포일러·공개·연결작품·이미지 어느 것이든 바뀌어야 활성 — `FeedDraft: Equatable` 합성 비교). → [4.3](#43-작성수정-완료저장)
+17. ✅ **구현 완료(#197)** — **수정 "변경 감지" 게이트 복원** — `canSubmit`이 내용 비어있지 않음 + 기준 draft 대비 `hasChanges`(#317부터 도메인 `FeedDraftBaseline`)를 함께 본다(내용·스포일러·공개·연결작품·이미지 어느 것이든 바뀌어야 활성 — `FeedDraft: Equatable` 합성 비교). → [4.3](#43-작성수정-완료저장)
 18. ✅ **구현 완료(#222 복원)** — **댓글 전송 버튼 무변경 재전송 가드 복원** — `FeedDetailView.isCommentSendEnabled`가 "비어있지 않고 수정 모드면 원본과 다름"을 계산해 `FeedDetailCommentInputBar`에 넘긴다. → [3.4](#34-댓글-작성수정삭제)
 
 (나머지는 대부분 ✅ Keep 또는 문서화된 🔧 Improve.)

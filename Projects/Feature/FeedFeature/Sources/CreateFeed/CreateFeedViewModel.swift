@@ -66,14 +66,11 @@ final class CreateFeedViewModel {
         && hasChanges
     }
 
-    /// 수정 모드 진입 시 불러온(또는 작성 모드의 빈) 초기 draft와 지금 draft가 다른지 — 수정 모드에서
-    /// 아무것도 안 바꾼 채로는 "완료"가 활성화되면 안 된다(사용자 확정). 작성 모드는 `originalDraft`가
-    /// 빈 draft라 내용을 입력하는 순간 자연히 true가 되므로 별도 분기가 필요 없다.
-    ///
-    /// 사용 불가 컬렉션을 비운 채 시작한 수정도 변경으로 친다 — 화면상 바뀐 게 없어 보여도 서버엔 아직 연결이 남아 있어,
-    /// 저장해야 연결이 해제되고 상세의 "찾을 수 없어요" 배너가 사라진다(사용자 확정 #317).
+    /// 저장할 변경이 있는지 — 수정 모드에서 아무것도 안 바꾼 채로는 "완료"가 활성화되면 안 된다(사용자 확정).
+    /// 판단은 도메인(`FeedDraftBaseline`)이 한다 — 사용 불가 컬렉션을 비우고 시작한 수정은 화면상 그대로여도
+    /// 변경으로 치는 규칙까지 거기 있고 테스트로 지켜진다(#317).
     private var hasChanges: Bool {
-        state.draft != originalDraft || droppedUnavailableCollection
+        baseline.hasChanges(state.draft)
     }
 
     public var isSubmitting: Bool {
@@ -133,6 +130,11 @@ final class CreateFeedViewModel {
 
     // MARK: - Property
 
+    /// "저장할 변경" 판단 기준 — 작성 모드는 빈 draft로 고정, 수정 모드는 `loadForEdit` 완료 시 갱신된다
+    /// (그 전까진 placeholder 빈 draft라 `state.draft`와 항상 같음 → 로드 중엔 자연히 `hasChanges == false`).
+    /// View가 읽는 `canSubmit`이 이 값에 의존하므로 `@ObservationIgnored`를 붙이지 말 것.
+    private var baseline: FeedDraftBaseline
+
     @ObservationIgnored private var searchNovelTask: Task<Void, Never>?
     @ObservationIgnored private var loadMoreNovelsTask: Task<Void, Never>?
     /// 다음에 요청할 페이지 번호(0부터) — 첫 검색 성공 시 1로, 다음 페이지 성공마다 +1
@@ -154,12 +156,6 @@ final class CreateFeedViewModel {
     /// 수정 모드 로드는 한 번만 — `.onAppear`가 재진입마다 불려도 재요청하지 않는다.
     private var hasLoadedForEdit = false
 
-    /// "변경 없음" 판단 기준 — 작성 모드는 빈 draft로 고정, 수정 모드는 `loadForEdit` 완료 시 갱신된다
-    /// (그 전까진 placeholder 빈 draft라 `state.draft`와 항상 같음 → 로드 중엔 자연히 `hasChanges == false`).
-    private var originalDraft: FeedDraft
-
-    /// 수정 진입 시 사용 불가 컬렉션을 비우고 시작했는지 — `hasChanges` 참고.
-    private var droppedUnavailableCollection = false
 
     // MARK: - Init
 
@@ -179,7 +175,7 @@ final class CreateFeedViewModel {
         self.searchNovelUseCase = searchNovelUseCase
         self.loadFeedDetailUseCase = loadFeedDetailUseCase
         self.appReviewUseCase = appReviewUseCase
-        self.originalDraft = initialDraft
+        self.baseline = FeedDraftBaseline(original: initialDraft)
         self.state = State(draft: initialDraft)
         self.analyticsTracker = analyticsTracker
     }
@@ -426,8 +422,7 @@ private extension CreateFeedViewModel {
 
         state.draft = draft
         state.attachedImageDatas = attachedImageDatas
-        originalDraft = draft
-        droppedUnavailableCollection = detail.connectedCollection == .unavailable
+        baseline = FeedDraftBaseline(editing: detail, original: draft)
     }
 
     func fetchSearchedNovels(_ query: String) async {
