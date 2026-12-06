@@ -9,8 +9,8 @@ import SwiftUI
 
 import BaseDomain
 import CollectionDomain
-import DesignSystem
 import FeedDomain
+import DesignSystem
 import WSSComponent
 
 /// 피드 작성 › 컬렉션 불러오기(#317). 작성 화면 위에 push된다(Figma 그대로, 사용자 확정).
@@ -43,6 +43,7 @@ struct CollectionPickerView: View {
         }
         .wssCustomNavigationBar()
         .onAppear { viewModel.handle(.load) }
+        .onDisappear { viewModel.handle(.close) }
         .showWSSToast(
             isPresented: Binding(
                 get: { viewModel.state.isPrivateToastPresented },
@@ -59,7 +60,7 @@ private extension CollectionPickerView {
 
     var completeButton: some View {
         Button {
-            guard let collection = viewModel.selectedConnectedCollection() else { return }
+            guard let collection = viewModel.selectedConnectedCollection else { return }
             onComplete(collection)
         } label: {
             Text("완료")
@@ -93,7 +94,7 @@ private extension CollectionPickerView {
             viewModel.handle(.selectTab(tab))
         } label: {
             VStack(spacing: 0) {
-                Text(tab.title)
+                Text(title(for: tab))
                     .applyWSSFont(.title2, color: isSelected ? .wssBlack : .wssGray100)
                     .lineLimit(1)
                     .padding(.vertical, 12)
@@ -104,8 +105,18 @@ private extension CollectionPickerView {
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
+            .animation(.easeInOut(duration: 0.1), value: isSelected)
         }
         .buttonStyle(.plain)
+    }
+
+    /// 탭 이름 — Figma 기준 '전체 컬렉션'(기획 PDF의 '모든 컬렉션' 아님, #317).
+    func title(for tab: CollectionPickerTab) -> String {
+        switch tab {
+        case .mine: "내 컬렉션"
+        case .liked: "좋아요한 컬렉션"
+        case .all: "전체 컬렉션"
+        }
     }
 
     // 세 탭을 동시에 띄워 두고 보이는 쪽만 켠다 — 한 스크롤 뷰에서 내용만 갈아끼우면 스크롤 위치가 탭끼리
@@ -187,5 +198,16 @@ private extension CollectionPickerView {
             }
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+    NavigationStack {
+        CollectionPickerView(
+            viewModel: CollectionPickerViewModel(dependencies: .stub),
+            onComplete: { _ in }
+        )
     }
 }

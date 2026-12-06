@@ -8,8 +8,8 @@
 import SwiftUI
 
 import BaseDomain
-import DesignSystem
 import FeedDomain
+import DesignSystem
 import WSSComponent
 
 /// 피드 상세의 연결 컬렉션(#317) — 사용 가능하면 컬렉션 카드(탭 → 컬렉션 상세), 사용 불가(삭제·비공개·차단)면

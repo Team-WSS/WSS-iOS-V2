@@ -63,10 +63,10 @@ public struct WSSCollectionCard<Footer: View>: View {
 
             Spacer().frame(height: 16)
 
-            WSSCollectionCoverStack(coverURLs: coverURLs, slotCount: coverSlotCount)
-
-            if Footer.self != EmptyView.self {
-                Spacer().frame(height: footerSpacing)
+            // 꼬리 위 간격은 스택 spacing으로만 준다 — 꼬리가 `if`로 비면(`Optional` nil) 스택이 간격도 함께
+            // 생략한다. 타입(`Footer.self != EmptyView.self`)으로 판단하면 조건부 꼬리가 비어도 간격이 남는다(#317 리뷰).
+            VStack(alignment: .leading, spacing: footerSpacing) {
+                WSSCollectionCoverStack(coverURLs: coverURLs, slotCount: coverSlotCount)
 
                 footer
             }
