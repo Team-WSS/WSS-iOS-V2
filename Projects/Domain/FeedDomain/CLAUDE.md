@@ -17,7 +17,7 @@
 - **연결 컬렉션은 세 가지 상태다(#317)**: `nil`(연결 안 함) / `.available(정보)` / `.unavailable`(삭제·비공개·차단 — 서버가 정보 없이 `isAvailable=false`만 준다). 사용 불가 원인은 구분하지 않는다(화면이 같은 배너 하나). 목록(`TotalFeed`)은 `ConnectedCollection`, 상세(`FeedDetail`)는 설명·표지를 더한 `ConnectedCollectionDetail`을 담는다.
   - **작품과 같은 경험으로 컬렉션도 1개만 연결된다**(사용자 확정, 2026-12-05) — 이미 있으면 `setConnectedCollection`이 `.connectedCollectionOverLimit`을 던지고, 바꾸려면 칩 X로 먼저 해제한다. 한때 "다시 고르면 교체" 안이었다가 작품과 경험을 맞추기로 뒤집혔다. 작품·컬렉션은 서로 막지 않아 동시에 연결할 수 있다.
   - **수정 진입 시 사용 불가 컬렉션은 연결 해제된 채 시작한다** — `FeedDetail.reconnectableCollection`이 그 규칙이다. 수정 화면이 `connectedCollection`을 직접 풀어 쓰면 이 규칙을 우회하게 된다.
-  - 그렇게 비운 수정은 **화면상 그대로여도 '저장할 변경'으로 친다** — 저장해야 서버 연결이 풀리기 때문. 작성 화면 '완료' 활성 판단 전체가 `FeedDraftBaseline.hasChanges(_:)`에 있다(#317 리뷰로 VM에서 옮김 — VM의 `||` 한 줄은 테스트가 못 지켜서). 비교 기준을 VM에서 다시 조립하지 말 것.
+  - 그렇게 비운 수정은 **화면상 그대로여도 '저장할 변경'으로 친다** — 저장해야 서버 연결이 풀리기 때문. 작성 화면 '완료' 활성 판단 전체가 `FeedDraftBaseline.hasChanges(_:)`에 있다(#317 리뷰로 VM에서 옮김 — VM의 `||` 한 줄은 테스트가 못 지켜서). 판단 규칙(`||` 포함)은 도메인에 두고 VM에서 다시 짜지 말 것. 기준 draft 자체는 이미지 다운로드 때문에 VM(`loadForEdit`)이 조립하지만, **그 draft의 컬렉션은 반드시 `reconnectableCollection`으로 채운다** — `init(editing:original:)`은 이를 검사하지 않고 믿는다.
   - "나만 보는 컬렉션은 연결 불가"는 이 도메인에 없다 — 불러오기 목록 항목(`CollectionCard.isPrivate`)을 FeedDomain이 모르기 때문에 Feature의 불러오기 화면이 판단한다.
 - **`TotalFeed` 사본은 반드시 도메인 메서드로 만든다**(`replacingAuthor`·`preservingLikeState`·`updated(from:)`) — 공개 `init`의 `connectedNovel`·`connectedCollection`·`thumbnailImageURL`이 기본값 `nil`이라, 밖에서 다시 조립하며 빠뜨려도 컴파일이 된다. #317에서 내 피드 작성자 채우기가 이렇게 컬렉션을 지웠다. 필드를 새로 늘리면 이 세 메서드에도 넣을 것.
 - 커서가 `lastFeedID`라, 첫 페이지 호출 시 어떤 ID를 넣는지 호출 측 규약 확인 (Data 구현/매핑 참고).

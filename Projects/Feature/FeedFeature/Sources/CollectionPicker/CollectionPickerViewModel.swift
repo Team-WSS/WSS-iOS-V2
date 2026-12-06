@@ -100,7 +100,9 @@ final class CollectionPickerViewModel {
         case select(CollectionCard)
         case dismissPrivateToast
         /// 화면을 떠날 때 — 진행 중인 로드를 모두 끊는다(VM을 붙잡고 있는 Task를 놓아준다). 끊긴 탭은 계산상
-        /// 다시 받을 수 있는 상태라, 같은 VM으로 다시 나타나더라도 다음 `.load`/`.selectTab`/더보기가 이어서 받는다.
+        /// 다시 받을 수 있는 상태라, 같은 VM으로 다시 나타나더라도 첫 페이지는 다음 `.load`/`.selectTab`이 받고
+        /// 끊긴 더보기는 마지막 카드가 다시 실현될 때(스크롤) 이어진다. 실측상 이 화면은 탭바가 숨고 위로 화면이
+        /// 쌓이면 SwiftUI가 닫아 버려, 같은 VM 재등장 경로 자체가 아직 없다.
         case close
     }
 
