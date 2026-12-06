@@ -72,7 +72,7 @@
   - 상세에서 연결 작품 바로 아래 컬렉션이 붙으면 둘 사이 16, 아니면 리액션까지 30(Figma).
   - **이 push로 작성 화면의 `onAppear`가 돌아올 때마다 다시 불린다** — 그 전엔 시트만 띄워 1회였다. 진입 트래킹(`writeViewed`)은
     `hasTrackedWriteViewed`로 1회 가드한다(#317 리뷰). 수정 모드 로드는 원래 `hasLoadedForEdit`로 막혀 있다. `onAppear`에 새 일을 붙일 땐 1회 가드부터.
-  - 불러오기는 리프 화면이라 `onDisappear → .close`로 탭별 로드 Task를 취소한다(Task는 `[weak self]`).
+  - 불러오기는 `onDisappear → .close`로 탭별 로드 Task를 취소한다. ⚠️ **취소만 하지 말고 슬롯(`task`)까지 비울 것** — 이 화면은 스스로 push하지 않지만 App이 딥링크 화면을 같은 스택 위에 push할 수 있어, pop 뒤 **같은 VM으로 다시 나타난다**. 취소된 `loadPage`는 정리 없이 빠지므로 슬롯이 남으면 `task == nil` 가드에 막혀 영영 로딩에 갇힌다(#317 2라운드 리뷰). `CollectionFeature`의 "리프라 onDisappear 취소가 안전" 전제(위로 push될 일 없는 시트)와 다르다. `[weak self]`만으로는 VM이 풀리지 않는다 — `loadPage`의 await 동안은 강하게 잡히고, 실제로 놓아주는 건 이 취소다.
 - **`FeedAnalyticsEvent`에 기획측 CSV엔 없는 V2 신규 이벤트 12종이 추가돼 있다** — 이미지 추가/삭제
   (`write_image_add`/`_remove`), 글 작성 공개/비공개 전환(`write_private_on`/`_off`), 작품 연결 확정/해제
   (`write_connect_novel_confirm`/`_remove` — CSV의 `write_connect_noevel`은 오탈자로 추정되는 별개

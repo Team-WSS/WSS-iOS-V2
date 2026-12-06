@@ -83,8 +83,9 @@ final class CollectionPickerViewModel {
         case retry(CollectionPickerTab)
         case select(CollectionCard)
         case dismissPrivateToast
-        /// 화면을 떠날 때 — 진행 중인 로드를 모두 취소한다. 이 화면 위로 push되는 화면이 없는 리프라
-        /// `onDisappear`에서 불러도 안전하다(`CollectionFeature/CLAUDE.md`).
+        /// 화면을 떠날 때 — 진행 중인 로드를 모두 취소하고 슬롯을 비운다. 이 화면 자신은 아무것도 push하지 않지만
+        /// App이 딥링크 화면을 같은 스택 위에 push할 수 있어 `onDisappear` 뒤에 **같은 VM으로 다시 나타날 수 있다** —
+        /// 그래서 취소만 하지 않고 다시 로드할 수 있는 상태로 되돌린다.
         case close
     }
 
@@ -143,8 +144,14 @@ final class CollectionPickerViewModel {
             state.isPrivateToastPresented = false
 
         case .close:
-            for tab in CollectionPickerTab.allCases {
+            // 취소한 쪽이 슬롯까지 비운다 — 취소된 `loadPage`는 아무것도 정리하지 않고 빠지므로, 여기서 안 비우면
+            // 같은 VM으로 화면이 다시 나타날 때(위에 딥링크 화면이 push됐다 pop된 경우 등) `task == nil` 가드에 막혀
+            // 로딩에서 못 빠져나온다(#317 2라운드 리뷰). 첫 페이지가 끝나지 않은 탭은 `hasLoaded == false`라
+            // 다음 `.load`/`.selectTab`이 처음부터 다시 받고, 더보기는 마지막 카드가 다시 보일 때 이어진다.
+            for tab in CollectionPickerTab.allCases where bookkeeping[tab]?.task != nil {
                 bookkeeping[tab]?.task?.cancel()
+                bookkeeping[tab]?.task = nil
+                updateContent(tab) { $0.isLoadingMore = false }
             }
         }
     }
