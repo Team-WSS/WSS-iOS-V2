@@ -308,7 +308,7 @@
   - 근거: V1 `FeedEditViewModel.swift:199-215` · V2 `CreateFeedView.swift:203-238`, `CreateFeedViewModel.swift:146-150`
 - ✅ **Keep** — **작품 연결**: 이미 연결돼 있으면 검색을 다시 열지 않고 "이미 연결됨" 토스트, 연결/해제 가능.
   - V2: `connectNovelTapped`에서 VM이 판단 — 연결 있으면 `connectedNovelOverLimit` 토스트, 없으면 검색 시트(#317에서 View 분기를 VM으로 이동). `removeConnectedNovel`로 해제.
-  - 근거: V1 `FeedEditViewModel.swift:247-274` · V2 `CreateFeedView.swift:388-395`, `CreateFeedViewModel.swift:152-159`
+  - 근거: V1 `FeedEditViewModel.swift:247-274` · V2 `CreateFeedView.swift:443-445`, `CreateFeedViewModel.swift:234-240`
 - ✅ **Keep** — 사진 선택 시 남은 장수만큼만 고를 수 있게 제한(5장 - 현재 장수).
   - V2: `photosPicker(maxSelectionCount: max(1, maxImageCount - 현재장수))`.
   - 근거: V1 `FeedEditViewController.swift:230-236`(초과 시 토스트) · V2 `CreateFeedView.swift:85-90`
