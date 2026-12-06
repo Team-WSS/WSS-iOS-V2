@@ -65,7 +65,7 @@
     화면이 `CollectionCard.isPrivate`로 막고 `privateCollectionNotConnectable` 토스트를 띄운다(FeedDomain이 `CollectionCard`를 몰라서
     Feature 몫). 차단 관계는 서버가 거른다 — 클라이언트 필터링 금지.
   - 수정 진입 프리필은 `FeedDetail.reconnectableCollection`만 쓴다 — 사용 불가 컬렉션은 연결 해제된 채 시작한다(사용자 확정).
-    이때 화면상 바뀐 게 없어도 '완료'를 켠다(`droppedUnavailableCollection`) — 서버엔 연결이 남아 있어 저장해야 해제된다(사용자 확정, #317 리뷰).
+    이때 화면상 바뀐 게 없어도 '완료'를 켠다(도메인 `FeedDraftBaseline(editing:original:)`이 판단 — 테스트로 지켜짐) — 서버엔 연결이 남아 있어 저장해야 해제된다(사용자 확정, #317 리뷰).
   - **목록 셀은 사용 불가 컬렉션 행을 그리지 않는다**(`availableInfo`만 넘김) — 시안이 없어 기획 문의 중인 임시 처리(사용자 확정).
     상세만 "해당 컬렉션을 찾을 수 없어요" 배너(`FeedDetailLinkCollectionBlock`, 탭 동작 없음)를 보여준다. 답이 오면 이 두 곳을 맞출 것.
   - 작품 상세 피드 탭·유저 페이지 카드엔 아직 `linkCollection`을 넘기지 않는다(기획 문의 중, 이슈 #317 문의 사항).
@@ -262,7 +262,7 @@
 - ⚠️ **`CreateFeedViewModel`의 `draft.attachedImages`와 `attachedImageDatas`는 키가 어긋나도 에러 없이 조용히 이미지가 빠진다** — 제출 시 `draft.attachedImages.compactMap { state.attachedImageDatas[$0] }`(`CreateFeedViewModel.swift`)로 매핑하는데, `compactMap`이라 `attachedImages`의 `AttachedImageID`가 `attachedImageDatas`에 없으면 그 이미지만 매핑에서 빠지고 나머지는 정상 제출된다(크래시도, 로그도 없음). `loadForEdit`은 같은 루프에서 `draft.addImage(id)`와 `attachedImageDatas[id] = data`를 1:1로 채워 이 함정을 피한다 — 두 값을 채우는 새 코드를 추가할 땐 같은 방식으로 짝지어 채울 것.
 - **`CreateFeedView`는 `submitState == .submitted`가 되면 `.onChange`로 자동 `dismiss()`한다**(작성·수정 공용, #197) — 제출 완료 후 사용자가 직접 뒤로가기를 누를 필요가 없다. 작성/수정 모드를 구분하지 않는 이유는 `submitState`가 두 모드가 공유하는 단일 상태라서다.
 - **작성/수정 성공 시 앱스토어 평점 요청**(#221 재도입) — `CreateFeedViewModel.submit()` 성공(`state.submitState = .submitted`) 직후 `recordEngagementAndGateReview()`가 `AppReviewRequestUseCase`(BaseDomain, 감상평과 **공유** → 앱 전역 게이트)에 참여를 기록하고, 게이트(누적 참여 ≥ 임계치 AND 이번 버전 미요청)를 통과하면 `state.shouldRequestReview = true`. 실제 프롬프트는 `CreateFeedView`가 `import StoreKit` + `@Environment(\.requestReview)`로 띄운다 — ⚠️ **`submitState == .submitted` onChange에서 `dismiss()`보다 먼저 `requestReview()`를 부른다**(화면 pop 후에도 밑 화면 위로 정상 표시됨, 시뮬레이터 실측 확인). 작성·수정 모두 이 단일 `.submitted`를 지나므로 둘 다 카운트되지만 게이트가 버전당 1회로 수렴한다. V1은 성공마다 무조건 호출했으나 "무분별 호출 금지"로 게이트를 얹었다.
-- **"완료" 버튼(`canSubmit`)은 내용이 비어있지 않은 것과 별개로, `originalDraft`(수정 모드는 `loadForEdit` 완료 시점, 작성 모드는 빈 draft) 대비 `state.draft`가 실제로 달라야(`hasChanges`) 활성화된다**(사용자 확정, #197) — 수정 모드에서 아무것도 안 바꾸고 "완료"를 누를 수 있으면 안 된다는 요구. `FeedDraft`/`ConnectedNovel`이 이 비교를 위해 `Equatable`을 준수한다(합성 비교로 충분 — `attachedImages`는 ID 목록이라 이미지 추가/삭제도 이 비교에 자연히 걸린다). 작성 모드는 별도 분기 없이도 항상 성립한다(빈 draft와 달라지는 순간 자연히 `hasChanges == true`). 로드 중(`isLoadingForEdit == true`)엔 `state.draft`가 아직 placeholder라 `originalDraft`와 같아 자연히 비활성 상태를 유지한다.
+- **"완료" 버튼(`canSubmit`)은 내용이 비어있지 않은 것과 별개로, 기준 draft(수정 모드는 `loadForEdit` 완료 시점, 작성 모드는 빈 draft) 대비 저장할 변경이 있어야(`hasChanges`) 활성화된다**(사용자 확정, #197). #317부터 이 판단은 도메인 `FeedDraftBaseline.hasChanges(_:)`가 한다(VM은 `baseline`만 들고 위임 — 사용 불가 컬렉션을 비운 수정은 그대로여도 변경으로 치는 규칙 포함) — 수정 모드에서 아무것도 안 바꾸고 "완료"를 누를 수 있으면 안 된다는 요구. `FeedDraft`/`ConnectedNovel`이 이 비교를 위해 `Equatable`을 준수한다(합성 비교로 충분 — `attachedImages`는 ID 목록이라 이미지 추가/삭제도 이 비교에 자연히 걸린다). 작성 모드는 별도 분기 없이도 항상 성립한다(빈 draft와 달라지는 순간 자연히 `hasChanges == true`). 로드 중(`isLoadingForEdit == true`)엔 `state.draft`가 아직 placeholder라 기준 draft와 같아 자연히 비활성 상태를 유지한다.
 - **`FeedDetailLinkNovelBlock`(연결 작품 배너)의 표지는 `WSSNovelCoverImage`가 항상 `.fill`로 통일되며(#237,
   `WSSComponent/CLAUDE.md` 참고) 원본을 안 자르고 보여주던 이전 동작(`.fit`)에서 크롭 표시로 바뀌었다** —
   `aspectRatio: Metric.coverAspectRatio`(86/123, 로컬 파일 상수)로 넘겨 컴포넌트가 내부에서 크기·클립을
