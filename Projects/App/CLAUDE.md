@@ -80,7 +80,8 @@ Sources/
     │                                     # 딥링크(#228)로 어느 탭에서든 내 컬렉션이 열려 4탭 전부 사용.
     │                                     # pop 핸들러·pendingCollectionNovelSelection은 각 Root 소유.
     ├── CollectionDetailAssembly.swift  # 컬렉션 상세 조립 공용 헬퍼 — 마이페이지 "내 컬렉션" 목록뿐
-    │                                     # 아니라 4탭의 타유저 프로필 컬렉션 미리보기도 공유(#201 후속).
+    │                                     # 아니라 4탭의 타유저 프로필 컬렉션 미리보기, 피드 카드·피드
+    │                                     # 상세의 연결 컬렉션(#317)도 공유(#201 후속).
     │                                     # 수정 진입은 CollectionDetailRoute.editCollection exhaustive
     │                                     # switch(#253 — 예전 onEditTapped 기본값 no-op은 #228 죽은
     │                                     # 버튼 사고를 만들어 제거). 타유저 컬렉션은 isMine==false라
@@ -344,9 +345,10 @@ Core/Analytics는 `AnalyticsTracker` 프로토콜만 알고 이 SDK들을 모른
 - **각 탭 Root의 화면 전환 라우트는 전부 실제 push로 매핑돼 있다**(작품 상세·피드 상세·일반
   검색·프로필 편집·설정·타유저 프로필·알림 설정·알림 목록/상세·상세탐색 필터/결과 — 필터/결과는
   #236부터 4탭 전부, 검색 화면의 장르·키워드 "더보기" 헤더 포함). **`SosoFeedView`의 피드
-  셀은 연결 작품 배너(`SosoFeedRoute.novelDetail`)·작성자 프로필(`.userProfile`)까지 전부 실제 push다**
-  (#196) — `FeedRootView`가 전자는 같은 `Destination.novel`로, 후자는 `Destination.userPage` →
-  `UserPageAssembly`로 연결한다.
+  셀은 연결 작품 배너(`SosoFeedRoute.novelDetail`)·작성자 프로필(`.userProfile`)·연결 컬렉션 행
+  (`.collectionDetail`, #317)까지 전부 실제 push다**(#196) — `FeedRootView`가 작품은 `Destination.novel`로,
+  프로필은 `Destination.userPage` → `UserPageAssembly`로, 컬렉션은 `Destination.collectionDetail` →
+  `CollectionDetailAssembly`로 연결한다. 피드 상세(`FeedDetailRoute.collectionDetail`)도 4탭 전부 같은 목적지다.
   - ⚠️ **`NovelID`와 `FeedID`는 둘 다 `IDWrapper<Int>` 타입 별칭이라 실제로는 같은 타입이다** —
     `NavigationPath`에 그냥 섞어 넣거나 `.navigationDestination(for: NovelID.self)` +
     `.navigationDestination(for: FeedID.self)`를 따로 등록하면 타입이 겹쳐 의도대로 라우팅되지 않는다.

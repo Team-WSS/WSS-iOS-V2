@@ -47,6 +47,7 @@
 | 소소피드 | `SosoFeedOption` | 전체 공개 피드 흐름 |
 | 내 피드 | `MyFeedOption` | 내가 쓴 피드 |
 | 연결 작품 | `ConnectedNovel`, `ConnectedNovelDetail` | 피드에 연결된 작품 |
+| 연결 컬렉션 | `ConnectedCollection`, `ConnectedCollectionDetail`, `CollectionConnection` | 피드에 연결된 컬렉션(1개). 연결 없음 / 사용 가능 / 사용 불가(삭제·비공개·차단) 세 상태 |
 | 댓글 | `FeedComment`, `CommentDraft` | 피드 댓글 |
 | 좋아요 | `addLike`/`deleteLike` | 피드 좋아요 |
 
