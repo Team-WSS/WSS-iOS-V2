@@ -307,6 +307,7 @@ struct NovelDetailView: View {
                                 onUserProfileTapped: { onRoute(.userProfile($0)) },
                                 onUnavailableUserProfileTapped: { viewModel.handle(.userProfileUnavailable) },
                                 onNovelTapped: { onRoute(.novelDetail($0)) },
+                                onCollectionTapped: { onRoute(.collectionDetail($0)) },
                                 onThreeDotsTapped: { feed, anchorY in
                                     feedMenuContext = FeedMenuContext(feed: feed, anchorY: anchorY)
                                 },

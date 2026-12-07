@@ -579,6 +579,14 @@ struct UserPageView: View {
                     )
                 }
             },
+            // 사용 불가 컬렉션은 셀에서 행을 숨긴다 — 다른 피드 카드와 같은 임시 처리(#317, 기획 문의 중).
+            linkCollection: feed.connectedCollection?.availableInfo.map { collection in
+                WSSLinkCollection(
+                    collectionName: collection.name,
+                    novelCount: collection.novelCount,
+                    linkCollectionTapped: { onRoute(.collectionDetail(collection.id)) }
+                )
+            },
             react: WSSFeedReact(
                 likeCount: feed.likeCount,
                 commentCount: feed.commentCount

@@ -35,6 +35,8 @@ struct NovelDetailFeedTab: View {
     let onUnavailableUserProfileTapped: () -> Void
     /// 연결 작품 배너 탭 → 해당 작품 상세 진입. 화면 전환은 호출자(App 조정 계층)가 수행한다.
     let onNovelTapped: (NovelID) -> Void
+    /// 연결 컬렉션 행 탭 → 컬렉션 상세 진입(#317). 화면 전환은 호출자(App 조정 계층)가 수행한다.
+    let onCollectionTapped: (CollectionID) -> Void
     /// threedots 탭 → 셀 드롭다운 표시 요청. 두 번째 값은 드롭다운 앵커(threedots 하단의 화면 y).
     let onThreeDotsTapped: (TotalFeed, CGFloat) -> Void
     /// 좋아요 탭 → 낙관 토글 요청(반영·롤백은 VM 소관).
@@ -147,6 +149,14 @@ struct NovelDetailFeedTab: View {
                         linkNovelTapped: { onNovelTapped(connected.id) }
                     )
                 }
+            },
+            // 사용 불가 컬렉션은 셀에서 행을 숨긴다 — 다른 피드 카드와 같은 임시 처리(#317, 기획 문의 중).
+            linkCollection: feed.connectedCollection?.availableInfo.map { collection in
+                WSSLinkCollection(
+                    collectionName: collection.name,
+                    novelCount: collection.novelCount,
+                    linkCollectionTapped: { onCollectionTapped(collection.id) }
+                )
             },
             react: WSSFeedReact(
                 likeCount: feed.likeCount,
