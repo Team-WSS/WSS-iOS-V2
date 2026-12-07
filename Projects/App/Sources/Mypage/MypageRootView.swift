@@ -276,7 +276,8 @@ struct MypageRootView: View {
                             profileImage: profileImage,
                             dependencies: dependencies,
                             onFeedTapped: { path.append(Destination.feed($0)) },
-                            onNovelTapped: { path.append(Destination.novel($0)) }
+                            onNovelTapped: { path.append(Destination.novel($0)) },
+                            onCollectionTapped: { path.append(Destination.collectionDetail($0)) }
                         )
                     case .userCollectionList(let userID):
                         CollectionListAssembly.makeView(
@@ -660,6 +661,8 @@ private extension MypageRootView {
                     path.append(Destination.userPage(userID))
                 case .novelDetail(let novelID):
                     path.append(Destination.novel(novelID))
+                case .collectionDetail(let collectionID):
+                    path.append(Destination.collectionDetail(collectionID))
                 case .editFeed(let feedID):
                     path.append(Destination.editFeed(feedID))
                 case .authorSearch(let name):

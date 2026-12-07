@@ -35,15 +35,19 @@ struct UserFeedListView: View {
     private let onFeedTapped: (FeedID) -> Void
     /// 피드 셀의 연결 작품 배너 탭 → 작품 상세 진입 콜백. 실제 화면 전환은 호출자(App)가 수행한다.
     private let onNovelTapped: (NovelID) -> Void
+    /// 피드 셀의 연결 컬렉션 행 탭 → 컬렉션 상세 진입 콜백(#317). 실제 화면 전환은 호출자(App)가 수행한다.
+    private let onCollectionTapped: (CollectionID) -> Void
 
     init(
         viewModel: UserFeedListViewModel,
         onFeedTapped: @escaping (FeedID) -> Void = { _ in },
-        onNovelTapped: @escaping (NovelID) -> Void = { _ in }
+        onNovelTapped: @escaping (NovelID) -> Void = { _ in },
+        onCollectionTapped: @escaping (CollectionID) -> Void = { _ in }
     ) {
         self._viewModel = State(initialValue: viewModel)
         self.onFeedTapped = onFeedTapped
         self.onNovelTapped = onNovelTapped
+        self.onCollectionTapped = onCollectionTapped
     }
 
     var body: some View {
@@ -149,6 +153,14 @@ struct UserFeedListView: View {
                         }
                     )
                 }
+            },
+            // 사용 불가 컬렉션은 셀에서 행을 숨긴다 — 다른 피드 카드와 같은 임시 처리(#317, 기획 문의 중).
+            linkCollection: feed.connectedCollection?.availableInfo.map { collection in
+                WSSLinkCollection(
+                    collectionName: collection.name,
+                    novelCount: collection.novelCount,
+                    linkCollectionTapped: { onCollectionTapped(collection.id) }
+                )
             },
             react: WSSFeedReact(
                 likeCount: feed.likeCount,
