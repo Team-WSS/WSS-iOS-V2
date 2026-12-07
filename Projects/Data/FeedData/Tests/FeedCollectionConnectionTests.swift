@@ -11,6 +11,7 @@ import Testing
 @testable import FeedDataTesting
 import FeedDomain
 import BaseDomain
+import Networking
 
 /// 피드 글에 연결한 컬렉션을 서버와 주고받는 규칙(#317).
 ///
@@ -55,6 +56,58 @@ struct FeedCollectionConnectionTests {
         try await sut.editFeed(id: FeedID(10), draft: makeDraft(collectionID: nil), imageDatas: [])
 
         #expect(service.patchedRequests.first?.collectionId == nil)
+    }
+
+    // MARK: - 저장 거부
+
+    @Test(
+        "글을 작성할 때 서버가 연결한 컬렉션을 거부하면 연결할 수 없는 컬렉션 오류가 난다",
+        arguments: Self.collectionRejections
+    )
+    func submit_rejectedCollection_throwsUnavailableCollection(rejection: CollectionRejection) async {
+        let (sut, service) = makeRepository()
+        service.postFeedResult = .failure(rejection.error)
+
+        await #expect(throws: SubmitFeedError.unavailableCollection) {
+            try await sut.submitFeed(makeDraft(collectionID: 31), imageDatas: [])
+        }
+    }
+
+    @Test(
+        "글을 수정할 때 서버가 연결한 컬렉션을 거부하면 연결할 수 없는 컬렉션 오류가 난다",
+        arguments: Self.collectionRejections
+    )
+    func edit_rejectedCollection_throwsUnavailableCollection(rejection: CollectionRejection) async {
+        let (sut, service) = makeRepository()
+        service.patchFeedResult = .failure(rejection.error)
+
+        await #expect(throws: SubmitFeedError.unavailableCollection) {
+            try await sut.editFeed(id: FeedID(10), draft: makeDraft(collectionID: 31), imageDatas: [])
+        }
+    }
+
+    @Test("컬렉션과 무관한 이유로 접근이 거부되면 기존처럼 접근 거부 오류가 난다")
+    func submit_otherForbidden_throwsForbidden() async {
+        let (sut, service) = makeRepository()
+        service.postFeedResult = .failure(
+            NetworkingError.responseFailure(code: 403, body: ErrorResponse(code: "FEED-999", message: "다른 이유"))
+        )
+
+        await #expect(throws: SubmitFeedError.repository(.forbidden)) {
+            try await sut.submitFeed(makeDraft(collectionID: 31), imageDatas: [])
+        }
+    }
+
+    @Test("컬렉션을 연결하지 않은 글은 같은 코드로 거부돼도 컬렉션 오류로 보지 않는다")
+    func submit_withoutCollection_rejectionCode_followsCommonConversion() async {
+        let (sut, service) = makeRepository()
+        service.postFeedResult = .failure(
+            NetworkingError.responseFailure(code: 404, body: ErrorResponse(code: "COLLECTION-001", message: "없음"))
+        )
+
+        await #expect(throws: SubmitFeedError.repository(.notFound)) {
+            try await sut.submitFeed(makeDraft(collectionID: nil), imageDatas: [])
+        }
     }
 
     @Test("서버로 가는 글 본문 JSON에 컬렉션 id가 collectionId 키로 실린다")
@@ -214,7 +267,26 @@ struct FeedCollectionConnectionTests {
 
 // MARK: - Fixtures
 
+/// 서버가 저장 시점에 연결 컬렉션을 거부하는 세 경우 — 명세의 상태 코드·본문 그대로.
+struct CollectionRejection: CustomTestStringConvertible, Sendable {
+    let reason: String
+    let status: Int
+    let code: String
+
+    var error: NetworkingError {
+        .responseFailure(code: status, body: ErrorResponse(code: code, message: reason))
+    }
+
+    var testDescription: String { reason }
+}
+
 private extension FeedCollectionConnectionTests {
+
+    static let collectionRejections = [
+        CollectionRejection(reason: "컬렉션이 비공개로 바뀜", status: 400, code: "FEED-006"),
+        CollectionRejection(reason: "컬렉션 작성자와 차단 관계", status: 403, code: "BLOCK-007"),
+        CollectionRejection(reason: "컬렉션이 삭제됨", status: 404, code: "COLLECTION-001"),
+    ]
 
     static let availableCardCollection =
         #"{"isAvailable":true,"collectionId":31,"collectionName":"취향 저격 로판","novelCount":12}"#

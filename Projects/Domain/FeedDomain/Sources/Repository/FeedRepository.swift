@@ -11,8 +11,8 @@ import Foundation
 import BaseDomain
 
 public protocol FeedRepository: Sendable {
-    func submitFeed(_ draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError)
-    func editFeed(id: FeedID, draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError)
+    func submitFeed(_ draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError)
+    func editFeed(id: FeedID, draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError)
     func deleteFeed(id: FeedID) async throws(RepositoryError)
     
     func fetchFeedDetail(id: FeedID) async throws(RepositoryError) -> FeedDetail

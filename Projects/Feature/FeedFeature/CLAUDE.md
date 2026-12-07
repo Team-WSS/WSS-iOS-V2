@@ -275,3 +275,4 @@
   래퍼(`WSSAsyncImage`)로만 옮긴 것이니 **`WSSFeedImageView`로 통합하려 하지 말 것**(표지/프로필처럼
   정형 래퍼가 안 맞는 자리라 raw `WSSAsyncImage`가 맞다 — `WSSComponent/CLAUDE.md`). 첨부 블록은
   `isLoading`으로 로딩 중 `ProgressView`/실패 시 기본 썸네일을 구분하고, 확대 뷰는 구분 없이 `ProgressView`.
+- **저장 시 서버가 연결 컬렉션을 거부하면(`SubmitFeedError.unavailableCollection`) 작성 화면은 컬렉션 연결을 풀고 "연결할 수 없는 컬렉션이에요" 토스트를 띄운 뒤 `submitState`를 `.idle`로 되돌린다**(기획 확정, #317) — 바로 다시 저장할 수 있게. 이 토스트는 `isUnavailableCollectionToastPresented`로 따로 든다: 기존 `showToast`는 `validationError`에서 파생되는 값이라(`presentValidationError`가 매 액션마다 다시 계산) 저장 실패를 거기 섞으면 다음 액션에 꺼진다.

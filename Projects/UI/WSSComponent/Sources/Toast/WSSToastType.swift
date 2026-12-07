@@ -29,6 +29,8 @@ public enum WSSToastType {
     case collectionAlreadyConnected
     /// 피드 작성의 컬렉션 불러오기 — 내 비공개('나만 보는') 컬렉션을 골랐을 때. 선택되지 않는다(#317).
     case privateCollectionNotConnectable
+    /// 피드 저장 — 연결한 컬렉션을 서버가 거부했을 때(고른 뒤 비공개 전환·차단 관계·삭제). 연결은 자동 해제된다(#317).
+    case unavailableCollection
     case selectionOverLimit(count: Int)
     case limitAddImage(limitCount: Int)
     case novelReviewed

@@ -217,6 +217,13 @@ struct CreateFeedView: View {
                     ),
                     type: toastType
                 )
+                .showWSSToast(
+                    isPresented: Binding(
+                        get: { viewModel.state.isUnavailableCollectionToastPresented },
+                        set: { if !$0 { viewModel.handle(.dismissUnavailableCollectionToast) } }
+                    ),
+                    type: .unavailableCollection
+                )
                 // 작성/수정 제출 성공 → 자동으로 화면을 닫는다(작성/수정 완료 후 사용자가 직접
                 // 뒤로가기를 누를 필요 없이 원래 화면으로 돌아간다).
                 .onChange(of: viewModel.state.submitState) { _, newValue in
@@ -572,7 +579,7 @@ private extension CreateFeedView {
 }
 
 private struct PreviewCreateFeedUseCase: CreateFeedUseCase {
-    func execute(_ draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError) { }
+    func execute(_ draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError) { }
 }
 
 private struct PreviewAppReviewRequestUseCase: AppReviewRequestUseCase {

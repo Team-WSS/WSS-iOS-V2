@@ -221,7 +221,7 @@ public enum FeedFeatureFactory {
 
 /// 검증용 Stub — 항상 1초 후 성공.
 private struct StubCreateFeedUseCase: CreateFeedUseCase {
-    func execute(_ draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError) {
+    func execute(_ draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError) {
         try? await Task.sleep(for: .seconds(1))
     }
 }

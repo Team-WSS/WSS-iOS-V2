@@ -39,6 +39,9 @@ final class CreateFeedViewModel {
 
         // 토스트
         var showToast: Bool = false
+        /// 저장 시 서버가 연결 컬렉션을 거부해 자동 해제했을 때의 안내 토스트(#317). 검증 토스트(`showToast`)는
+        /// `validationError`에서 파생되는 값이라 섞지 않고 따로 든다.
+        var isUnavailableCollectionToastPresented: Bool = false
 
         /// 작품 연결 시트·컬렉션 불러오기 화면이 떠 있는지 — 열지(1개 제한 토스트로 막을지)는 VM이 정한다.
         var isLinkNovelSheetPresented: Bool = false
@@ -114,6 +117,7 @@ final class CreateFeedViewModel {
         case submitFeed
 
         case dismissToast
+        case dismissUnavailableCollectionToast
 
         // 작품 연결 시트
         case updateConnectedNovelSearchText(String)
@@ -269,6 +273,9 @@ final class CreateFeedViewModel {
         case .dismissToast:
             newState.showToast = false
 
+        case .dismissUnavailableCollectionToast:
+            newState.isUnavailableCollectionToastPresented = false
+
         case .updateConnectedNovelSearchText(let text):
             newState.connectedNovelSearchText = text
             newState.hasSearchedNovel = false
@@ -376,8 +383,17 @@ private extension CreateFeedViewModel {
             if case .create = mode { track(.submitted) }
             state.submitState = .submitted
             recordEngagementAndGateReview()
-        } catch let error {
-            state.submitState = .failed(error)
+        } catch {
+            switch error {
+            case .unavailableCollection:
+                // 고른 컬렉션이 저장 전에 비공개·차단·삭제로 쓸 수 없게 됐다 — 연결을 풀고 알린 뒤, 바로 다시
+                // 저장할 수 있게 대기로 되돌린다(기획 확정, #317).
+                state.draft.removeConnectedCollection()
+                state.isUnavailableCollectionToastPresented = true
+                state.submitState = .idle
+            case .repository(let error):
+                state.submitState = .failed(error)
+            }
         }
     }
 

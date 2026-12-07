@@ -31,7 +31,7 @@ struct DefaultFeedRepository: FeedRepository {
         self.imageCompressor = imageCompressor
     }
 
-    public func submitFeed(_ draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError) {
+    public func submitFeed(_ draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError) {
         let action = FeedAction.submitFeed
 
         let compressedImageDatas = await imageCompressor.compress(imageDatas)
@@ -48,14 +48,14 @@ struct DefaultFeedRepository: FeedRepository {
             logger?.logSuccess(action: action.name)
         } catch let error as NetworkingError {
             logger?.logNetworkError(action: action.name, error: error)
-            throw error.toRepositoryError()
+            throw Self.submitFeedError(from: error, connectsCollection: draft.connectedCollection != nil)
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
     }
 
-    public func editFeed(id: FeedID, draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError) {
+    public func editFeed(id: FeedID, draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError) {
         let action = FeedAction.editFeed
 
         let compressedImageDatas = await imageCompressor.compress(imageDatas)
@@ -72,11 +72,26 @@ struct DefaultFeedRepository: FeedRepository {
             logger?.logSuccess(action: action.name)
         } catch let error as NetworkingError {
             logger?.logNetworkError(action: action.name, error: error)
-            throw error.toRepositoryError()
+            throw Self.submitFeedError(from: error, connectsCollection: draft.connectedCollection != nil)
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
+    }
+
+    /// 저장(작성·수정) 실패 변환. 연결 컬렉션을 서버가 거부한 경우만 따로 가른다 — 상태 코드가 제각각(400·403·404)이라
+    /// 응답 바디의 비즈니스 코드로 식별한다(`docs/CONVENTIONS.md` 주의사항, #317). 컬렉션을 연결하지 않은 글이면
+    /// 같은 코드가 와도 컬렉션 탓이 아니므로 공용 변환을 따른다.
+    private static let collectionRejectionCodes: Set<String> = ["FEED-006", "BLOCK-007", "COLLECTION-001"]
+
+    private static func submitFeedError(from error: NetworkingError, connectsCollection: Bool) -> SubmitFeedError {
+        if connectsCollection,
+           case .responseFailure(_, let body) = error,
+           let code = body?.code,
+           collectionRejectionCodes.contains(code) {
+            return .unavailableCollection
+        }
+        return .repository(error.toRepositoryError())
     }
 
     public func deleteFeed(id: FeedID) async throws(RepositoryError) {
