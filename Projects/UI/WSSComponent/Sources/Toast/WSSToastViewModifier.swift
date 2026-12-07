@@ -20,10 +20,13 @@ public struct WSSToastViewModifier: ViewModifier {
                 VStack(spacing: 0) {
                     Spacer()
                     WSSToastView(type: type)
-                        .transition(.opacity)
-                        .zIndex(1)
                 }
                 .padding(.bottom, 40)
+                // 트랜지션·zIndex는 ZStack에 실제로 들어갔다 빠지는 이 VStack에 붙인다. 안쪽 토스트에 붙이면
+                // 퇴장 트랜지션 동안 ZStack이 이 VStack을 zIndex 0으로 보고 `content` 뒤로 그려, 토스트가
+                // 사라지는 0.3초 동안 화면 요소 밑으로 깔렸다(#317 실측).
+                .transition(.opacity)
+                .zIndex(1)
             }
         }
         // 자동 닫힘 타이머는 토스트 뷰가 아니라 항상 존재하는 ZStack에 붙인다.
