@@ -40,11 +40,11 @@ struct EditFeedUseCaseTests {
     @Test("피드 수정에 실패하면 에러를 던진다.")
     func editFeedFailureThrows() async {
         let mock = MockFeedRepository()
-        mock.editResult = .failure(RepositoryError.notFound)
+        mock.editResult = .failure(.repository(.notFound))
 
         let usecase = DefaultEditFeedUseCase(repository: mock)
 
-        await #expect(throws: RepositoryError.notFound) {
+        await #expect(throws: SubmitFeedError.repository(.notFound)) {
             try await usecase.execute(feedID: FeedID(1), editedFeed: makeFeedDraft(), imageDatas: [])
         }
     }

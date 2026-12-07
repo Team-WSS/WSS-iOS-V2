@@ -86,7 +86,7 @@ root `CLAUDE.md` Non-negotiable #2가 **정본**. 여기선 **throwing 규약만
 |---|---|---|
 | Core(Networking) | `NetworkingError` | 통신 실패 표현 (도메인 모름) |
 | Data | (변환) | `NetworkingError`/`MappingError` → 도메인 에러로 **변환** |
-| Domain | `RepositoryError` (로그인 `AuthError`) | 비즈니스 에러 계약 |
+| Domain | `RepositoryError` (로그인 `AuthError`, 피드 저장 `SubmitFeedError`) | 비즈니스 에러 계약 |
 
 ### 변환표 (Data 레이어가 수행)
 **일반** — `NetworkingError.toRepositoryError()` (BaseData):
