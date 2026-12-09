@@ -47,6 +47,10 @@ let appSigningConfigurations: [Configuration] = [
                "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
                // 홈 화면 표시 이름(Info.plist의 CFBundleDisplayName이 참조) — 운영 앱 정식 이름.
                "APP_DISPLAY_NAME": "웹소소",
+               // `#if RELEASE`(Amplitude·Clarity 초기화 가드, #249)가 켜지도록 컴파일 조건을 여기서 직접 정의한다.
+               // 이전엔 release.yml이 xcconfig에 `OTHER_SWIFT_FLAGS[config=RELEASE]`로 주입했는데, Tuist가 만드는
+               // configuration 이름은 `Release`라 조건이 매칭되지 않아 배포 빌드에서 두 SDK가 모두 초기화되지 않았다.
+               "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "$(inherited) RELEASE",
            ],
            xcconfig: .relativeToXCConfig(type: .prod, name: env.targetName))
 ]
