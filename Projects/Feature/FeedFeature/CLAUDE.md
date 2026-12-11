@@ -55,9 +55,15 @@
 
 ## 주의사항 (작업 중 발견 시 누적)
 
-- **컬렉션 연결(#317)** — 작성 화면의 '컬렉션 불러오기'는 `CollectionPickerView`를 **`navigationDestination(isPresented:)`로
-  작성 화면 위에 push**한다(Figma 그대로, 사용자 확정 — 작품 연결은 시트라 경험이 다르다). App 배선이 필요 없는 대신 작성 화면은
-  항상 `NavigationStack` 안에 있어야 한다(4탭 Root·데모 모두 그렇다). 불러오기 화면이 쓰는 컬렉션 조회 UseCase 3종 + 로그인 사용자
+- **컬렉션 연결(#317)** — 작성 화면의 '컬렉션 불러오기'는 `CollectionPickerView`를 작품 연결처럼 **`.sheet`로** 띄운다
+  (Figma `35037:48125`, 사용자 확정 — 처음엔 push였다가 디자인 갱신으로 시트로 바뀜). 높이는 시안 비율(`.fraction(595/812)`)이고
+  모양은 피드 필터 시트(`MyFeedFilterSheet`)와 같게 `presentationBackground`만 주고 모서리는 지정하지 않는다. ⚠️ iOS 26은
+  화면을 다 덮지 않는 시트(높이 지정)를 양옆·아래 여백이 있는 떠 있는 카드로 그린다 — 끄는 API가 없다. 작품 연결 시트가 화면에
+  붙어 보이는 건 커스텀이라서가 아니라 기본 높이(`.large`)라서다. 여기에 `presentationCornerRadius`를 주면 아래 모서리까지
+  그 값으로 깎여 기기 모서리와 어긋난다(시뮬레이터 실측). 반대로 `presentationBackground`는 빼면 안 된다 — 없으면 iOS 26 기본
+  재질(Liquid Glass)이 스크롤 끝에서 더 당길 때 시트 전체를 고무줄처럼 늘린다(배경만 뺀 빌드로 재현·확인). 시안 높이로 화면에 붙이려면 직접 만든 하단 시트밖에 없다.
+  하단 '해당 컬렉션 연결' 버튼은 작품 연결 시트처럼 **선택했을 때만** 나타난다. 비공개 토스트는 시트 전체가 아니라 목록 영역에
+  걸어야 버튼을 덮지 않는다. 불러오기 화면이 쓰는 컬렉션 조회 UseCase 3종 + 로그인 사용자
   ID는 Factory → `CreateFeedView`(`CollectionPickerDependencies`, internal)로 전달만 되고 작성 VM은 모른다 — 그래서
   `makeCreateFeedView`/`makeEditFeedView` 둘 다 이 4개를 필수로 받는다(작성 조립 4곳 + `FeedDetailAssembly.makeEditFeedView`).
   - **열지 막을지는 VM이 정한다**(`connectNovelTapped`·`loadCollectionTapped`) — 예전엔 작품 칸이 View에서 `connectedNovel == nil`을 직접 보고 시트를 열었다(`//TODO: ViewModel로 로직빼기`가 #135부터 남아 있었고 컬렉션 버튼도 이를 따라 만들었다가 #317 리뷰에서 함께 옮김). 시트·불러오기 화면의 열림 상태(`isLinkNovelSheetPresented`/`isCollectionPickerPresented`)도 VM이 들고, View는 `Binding(get:set:)`으로 읽고 닫힘만 `dismissLinkNovelSheet`/`dismissCollectionPicker`로 알린다 — 확정 액션(`confirmSelectedNovel`·`setConnectedCollection`)도 스스로 닫는다. View에서 열림 bool을 다시 만들지 말 것.
@@ -73,7 +79,7 @@
   - **이 push로 작성 화면의 `onAppear`가 돌아올 때마다 다시 불린다** — 그 전엔 시트만 띄워 1회였다. 진입 트래킹(`writeViewed`)은
     `hasTrackedWriteViewed`로 1회 가드한다(#317 리뷰). 수정 모드 로드는 원래 `hasLoadedForEdit`로 막혀 있다. `onAppear`에 새 일을 붙일 땐 1회 가드부터.
   - **불러오기 화면의 로딩 표시는 저장하지 않고 계산한다**(#317 리뷰, "상태가 곧 화면 표현") — 탭마다 걸린 작업 `inFlight`(종류+`Task` 한 값)와 결과(`hasLoaded`·`loadError`)만 두고, 첫 로딩 화면(`showsInitialLoading` = 첫 페이지 전이고 실패 아님)·더보기 스피너(`showsLoadingMore` = 걸린 작업이 더보기)는 거기서 파생한다. 끝·실패·취소 모두 `inFlight = nil` 하나로 표시가 따라온다. 예전엔 `isLoading`/`isLoadingMore`를 따로 켜고 껐는데, `onDisappear → .close`가 Task만 취소하고 표시·슬롯을 안 맞춰 "작업은 없는데 로딩 중"에 갇힐 수 있었다. 취소는 `cancelLoad` 한 곳에서만 하고(취소된 `loadPage`는 아무것도 안 건드림), 로딩 Bool을 State에 다시 만들지 말 것. `Task` 핸들을 관찰되는 State에 둔 건 템플릿(내부 값은 `@ObservationIgnored` Property)과 다른 **의도된 예외**다 — 종류와 작업을 한 값으로 묶어 어긋날 수 없게 하려는 것이라, **View는 `inFlight`(특히 `.task.cancel()`)를 직접 만지지 말고 표시 계산값만 읽는다**.
-    - 실측(시뮬레이터, 로드에 임시 지연): 불러오기 로딩 중 딥링크로 같은 탭 스택에 화면이 쌓이면 **SwiftUI가 `navigationDestination(isPresented:)`인 불러오기 화면을 닫아 버려** 돌아오면 작성 화면이다(VM이 버려지므로 같은 VM 재등장은 이 경로에선 안 생김). 로딩 중 탭 전환·뒤로 갔다 다시 열기도 정상. `[weak self]`만으론 await 동안 VM이 잡혀 있어 실제로 놓아주는 건 `.close`의 취소다.
+    - 실측(시뮬레이터, 로드에 임시 지연): push였던 시절, 불러오기 로딩 중 딥링크로 같은 탭 스택에 화면이 쌓이면 SwiftUI가 불러오기 화면을 닫아 버렸다. 지금은 시트라 닫히면 VM도 함께 버려져 같은 VM 재등장 경로가 없다. 로딩 중 탭 전환·뒤로 갔다 다시 열기도 정상. `[weak self]`만으론 await 동안 VM이 잡혀 있어 실제로 놓아주는 건 `.close`의 취소다.
 - **`FeedAnalyticsEvent`에 기획측 CSV엔 없는 V2 신규 이벤트 12종이 추가돼 있다** — 이미지 추가/삭제
   (`write_image_add`/`_remove`), 글 작성 공개/비공개 전환(`write_private_on`/`_off`), 작품 연결 확정/해제
   (`write_connect_novel_confirm`/`_remove` — CSV의 `write_connect_noevel`은 오탈자로 추정되는 별개

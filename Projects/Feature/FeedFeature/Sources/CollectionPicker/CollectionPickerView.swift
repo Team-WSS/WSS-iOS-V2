@@ -13,60 +13,86 @@ import FeedDomain
 import DesignSystem
 import WSSComponent
 
-/// 피드 작성 › 컬렉션 불러오기(#317). 작성 화면 위에 push된다(Figma 그대로, 사용자 확정).
-/// 완료 없이 뒤로 가면 고른 것을 버린다. 동작 규칙은 `CollectionPickerViewModel` 참고.
+/// 피드 작성 › 컬렉션 불러오기(#317). 작성 화면 위에 **시트**로 뜬다(Figma `35037:48125`, 작품 연결 시트와 같은 방식).
+/// 하단 '해당 컬렉션 연결' 버튼은 작품 연결 시트처럼 컬렉션을 골랐을 때만 나타난다(사용자 확정).
+/// 연결 없이 X로 닫으면 고른 것을 버린다. 동작 규칙은 `CollectionPickerViewModel` 참고.
 struct CollectionPickerView: View {
 
     @State private var viewModel: CollectionPickerViewModel
 
-    @Environment(\.dismiss) private var dismiss
-
-    /// 완료로 닫힐 때만 발화 — 작성 화면이 연결하고 이 화면을 닫는다.
+    /// '해당 컬렉션 연결'을 눌렀을 때만 발화 — 작성 화면이 연결하고 이 시트를 닫는다.
     private let onComplete: (ConnectedCollection) -> Void
+    /// X를 눌렀을 때 — 작성 화면(VM)이 시트를 닫는다.
+    private let onClose: () -> Void
 
-    init(viewModel: CollectionPickerViewModel, onComplete: @escaping (ConnectedCollection) -> Void) {
+    init(
+        viewModel: CollectionPickerViewModel,
+        onComplete: @escaping (ConnectedCollection) -> Void,
+        onClose: @escaping () -> Void
+    ) {
         self._viewModel = State(initialValue: viewModel)
         self.onComplete = onComplete
+        self.onClose = onClose
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            WSSNavigationBar(title: "컬렉션 불러오기") {
-                dismiss()
-            } trailing: {
-                completeButton
-            }
+            header
 
             tabBar
 
             content
+                // 토스트는 목록 영역에 건다 — 시트 전체에 걸면 하단 연결 버튼을 덮는다(Figma는 버튼 위에 뜬다).
+                .showWSSToast(
+                    isPresented: Binding(
+                        get: { viewModel.state.isPrivateToastPresented },
+                        set: { if !$0 { viewModel.handle(.dismissPrivateToast) } }
+                    ),
+                    type: .privateCollectionNotConnectable
+                )
+
+            if viewModel.canComplete {
+                connectButton
+            }
         }
-        .wssCustomNavigationBar()
+        .background(Color.wssWhite)
         .onAppear { viewModel.handle(.load) }
         .onDisappear { viewModel.handle(.close) }
-        .showWSSToast(
-            isPresented: Binding(
-                get: { viewModel.state.isPrivateToastPresented },
-                set: { if !$0 { viewModel.handle(.dismissPrivateToast) } }
-            ),
-            type: .privateCollectionNotConnectable
-        )
     }
 }
 
-// MARK: - Toolbar
+// MARK: - Header & CTA
 
 private extension CollectionPickerView {
 
-    var completeButton: some View {
-        Button {
+    var header: some View {
+        HStack(alignment: .bottom, spacing: 0) {
+            Text("컬렉션 불러오기")
+                .applyWSSFont(.title1, color: .wssBlack)
+                .padding(.leading, 5)
+                .padding(.top, 10)
+                .padding(.bottom, 15)
+
+            Spacer()
+
+            Button(action: onClose) {
+                WSSImage.icCancelModal.swiftUIImage
+                    .frame(width: 25, height: 25)
+                    .padding(20)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.leading, 20)
+    }
+
+    var connectButton: some View {
+        WSSCTAButton(title: "해당 컬렉션 연결") {
             guard let collection = viewModel.selectedConnectedCollection else { return }
             onComplete(collection)
-        } label: {
-            Text("완료")
-                .applyWSSFont(.title2, color: viewModel.canComplete ? .wssPrimary100 : .wssGray100)
         }
-        .disabled(!viewModel.canComplete)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
     }
 }
 
@@ -204,10 +230,9 @@ private extension CollectionPickerView {
 // MARK: - Preview
 
 #Preview {
-    NavigationStack {
-        CollectionPickerView(
-            viewModel: CollectionPickerViewModel(dependencies: .stub),
-            onComplete: { _ in }
-        )
-    }
+    CollectionPickerView(
+        viewModel: CollectionPickerViewModel(dependencies: .stub),
+        onComplete: { _ in },
+        onClose: { }
+    )
 }

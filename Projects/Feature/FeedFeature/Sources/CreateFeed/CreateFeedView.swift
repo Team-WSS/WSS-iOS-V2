@@ -195,7 +195,12 @@ struct CreateFeedView: View {
                     .presentationBackgroundInteraction(.disabled)
                     .presentationCornerRadius(16)
                 }
-                .navigationDestination(isPresented: Binding(
+                // 컬렉션 불러오기도 작품 연결처럼 시트로 띄운다(Figma `35037:48125`, 사용자 확정).
+                // 높이는 시안(812 중 595), 모양은 피드 필터 시트(`MyFeedFilterSheet`)와 같게 둔다.
+                // iOS 26은 화면을 다 덮지 않는 시트를 떠 있는 카드로 그리므로 모서리를 직접 지정하지 않는다 —
+                // `presentationCornerRadius`를 주면 아래 모서리까지 그 값으로 깎여 기기 모서리와 어긋난다.
+                // 배경을 꼭 지정한다 — 빼면 iOS 26 기본 재질이 스크롤 끝에서 시트 전체를 고무줄처럼 늘린다(실측).
+                .sheet(isPresented: Binding(
                     get: { viewModel.state.isCollectionPickerPresented },
                     set: { if !$0 { viewModel.handle(.dismissCollectionPicker) } }
                 )) {
@@ -203,8 +208,15 @@ struct CreateFeedView: View {
                         viewModel: CollectionPickerViewModel(dependencies: collectionPickerDependencies),
                         onComplete: { collection in
                             viewModel.handle(.setConnectedCollection(collection))
+                        },
+                        onClose: {
+                            viewModel.handle(.dismissCollectionPicker)
                         }
                     )
+                    .presentationDetents([.fraction(595 / 812)])
+                    .interactiveDismissDisabled()
+                    .presentationBackgroundInteraction(.disabled)
+                    .presentationBackground(WSSColor.wssWhite.swiftUIColor)
                 }
                 .showWSSToast(
                     isPresented: Binding(
