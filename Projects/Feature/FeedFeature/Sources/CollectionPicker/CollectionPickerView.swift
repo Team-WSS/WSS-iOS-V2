@@ -179,8 +179,8 @@ private extension CollectionPickerView {
         switch tab {
         case .mine: WSSEmptyView(type: .collectionMine)
         case .liked: WSSEmptyView(type: .collectionLike)
-        // 공개 컬렉션이 하나도 없는 경우 — 시안이 없고 사실상 생기지 않아 빈 화면으로 둔다.
-        case .all: Color.clear
+        // 공개 컬렉션이 하나도 없을 때 — 시안이 없어 다른 두 탭과 같은 빈 화면에 문구만 맞췄다(사용자 확정).
+        case .all: WSSEmptyView(type: .collectionAll)
         }
     }
 
