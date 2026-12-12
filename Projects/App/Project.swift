@@ -47,6 +47,10 @@ let appSigningConfigurations: [Configuration] = [
                "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
                // 홈 화면 표시 이름(Info.plist의 CFBundleDisplayName이 참조) — 운영 앱 정식 이름.
                "APP_DISPLAY_NAME": "웹소소",
+               // `#if RELEASE`(Amplitude·Clarity 초기화 가드, #249)가 켜지도록 컴파일 조건을 여기서 직접 정의한다.
+               // 이전엔 release.yml이 xcconfig에 `OTHER_SWIFT_FLAGS[config=RELEASE]`로 주입했는데, Tuist가 만드는
+               // configuration 이름은 `Release`라 조건이 매칭되지 않아 배포 빌드에서 두 SDK가 모두 초기화되지 않았다.
+               "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "$(inherited) RELEASE",
            ],
            xcconfig: .relativeToXCConfig(type: .prod, name: env.targetName))
 ]
@@ -75,7 +79,7 @@ let settings: Settings =
 // TARGETED_DEVICE_FAMILY(iPhone 전용)는 V1과 동일 — App Store Connect 업로드 검증이 iPad용 아이콘·
 // 방향 키를 요구하는 걸 피한다(2026-08-29 실측, V1 project.pbxproj 대조로 확인: TARGETED_DEVICE_FAMILY = 1).
 let appBaseSettings: SettingsDictionary = env.baseSetting.merging([
-    "MARKETING_VERSION": "1.10.4",
+    "MARKETING_VERSION": "1.10.5",
     "CURRENT_PROJECT_VERSION": "1",
     "VERSIONING_SYSTEM": "apple-generic",
     "TARGETED_DEVICE_FAMILY": "1",
