@@ -11,8 +11,10 @@ import FeedFeature
 import FeedDomain
 import SearchDomain
 import BaseDomain
+import CollectionDomain
 
 import FeedData
+import CollectionData
 import SearchData
 import BaseData
 
@@ -25,6 +27,7 @@ struct CreateFeedDemoScene: View {
     private let createFeedUseCase: CreateFeedUseCase
     private let searchNovelUseCase: SearchNovelUseCase
     private let appReviewUseCase: AppReviewRequestUseCase = DemoAppReviewRequestUseCase()
+    private let collectionRepository: CollectionRepository
 
     init() {
         let client = NetworkingClient(tokenStore: DemoSessionTokenStore())
@@ -39,6 +42,10 @@ struct CreateFeedDemoScene: View {
             logger: DataLogger(moduleName: "SearchData", underlying: OSLogger.search)
         )
 
+        self.collectionRepository = CollectionDataFactory.makeRepository(
+            network: client,
+            appStorage: UserDefaultsStorage()
+        )
         self.createFeedUseCase = DefaultCreateFeedUseCase(repository: feedRepository)
         self.searchNovelUseCase = DefaultSearchNovelUseCase(searchNovelRepository: searchRepository)
     }
@@ -49,6 +56,11 @@ struct CreateFeedDemoScene: View {
                 createFeedUseCase: createFeedUseCase,
                 searchNovelUseCase: searchNovelUseCase,
                 appReviewUseCase: appReviewUseCase,
+                // 데모는 로그인 정보가 없어 "내 컬렉션" 탭은 빈 목록이다(좋아요한·전체는 토큰 기준으로 조회).
+                currentUserID: UserDefaultsStorage().get(.userID).map { UserID($0) },
+                loadCollectionsUseCase: DefaultLoadCollectionsUseCase(collectionRepository: collectionRepository),
+                loadLikedCollectionsUseCase: DefaultLoadLikedCollectionsUseCase(collectionRepository: collectionRepository),
+                loadPublicCollectionsUseCase: DefaultLoadPublicCollectionsUseCase(collectionRepository: collectionRepository),
                 onSubmitted: { print("피드 작성 완료 — 실앱은 크로스스크린 토스트") }
             )
         }

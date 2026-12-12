@@ -88,6 +88,48 @@ enum FeedMapper {
         )
     }
 
+    // MARK: - ConnectedCollection
+
+    /// 피드 카드의 연결 컬렉션 — `null`이면 연결 안 함, `isAvailable == false`면 사용 불가.
+    /// 사용 가능하다면서 id·제목·작품 수가 빠져 있으면 목록 전체를 깨뜨리지 않고 사용 불가로 본다(#317).
+    static func collectionConnection(from response: FeedCollectionResponse?) -> CollectionConnection<ConnectedCollection>? {
+        guard let response else { return nil }
+        guard let info = connectedCollection(
+            isAvailable: response.isAvailable,
+            collectionId: response.collectionId,
+            collectionName: response.collectionName,
+            novelCount: response.novelCount
+        ) else { return .unavailable }
+        return .available(info)
+    }
+
+    /// 피드 상세의 연결 컬렉션 — 카드 규칙에 설명·표지를 더한다.
+    static func collectionConnection(from response: FeedDetailCollectionResponse?) -> CollectionConnection<ConnectedCollectionDetail>? {
+        guard let response else { return nil }
+        guard let info = connectedCollection(
+            isAvailable: response.isAvailable,
+            collectionId: response.collectionId,
+            collectionName: response.collectionName,
+            novelCount: response.novelCount
+        ) else { return .unavailable }
+        return .available(ConnectedCollectionDetail(
+            basicInfo: info,
+            description: response.collectionDescription,
+            // 표지도 버킷 상대 경로로 올 수 있다 — 직조립하면 경로형에서 placeholder로 깨진다.
+            novelImageURLs: (response.novelImages ?? []).map { ImageURLResolver.resolve(from: $0) }
+        ))
+    }
+
+    private static func connectedCollection(
+        isAvailable: Bool,
+        collectionId: Int?,
+        collectionName: String?,
+        novelCount: Int?
+    ) -> ConnectedCollection? {
+        guard isAvailable, let collectionId, let collectionName, let novelCount else { return nil }
+        return ConnectedCollection(id: CollectionID(collectionId), name: collectionName, novelCount: novelCount)
+    }
+
     // MARK: - FeedDetail
 
     static func feedDetail(id: FeedID, from response: FeedDetailResponse) throws -> FeedDetail {
@@ -123,6 +165,7 @@ enum FeedMapper {
             feedContent: response.feedContent,
             feedImageURLs: response.images.map { ImageURLResolver.resolve(from: $0) },
             connectedNovel: connectedNovelDetail,
+            connectedCollection: collectionConnection(from: response.collection),
             likeCount: response.likeCount,
             isLiked: response.isLiked,
             commentCount: response.commentCount,
@@ -151,6 +194,7 @@ enum FeedMapper {
             isLiked: response.isLiked,
             commentCount: response.commentCount,
             connectedNovel: novel,
+            connectedCollection: collectionConnection(from: response.collection),
             isSpoiler: response.isSpoiler,
             isModified: response.isModified,
             isPublic: response.isPublic,
@@ -187,6 +231,7 @@ enum FeedMapper {
             isLiked: response.isLiked,
             commentCount: response.commentCount,
             connectedNovel: novel,
+            connectedCollection: collectionConnection(from: response.collection),
             isSpoiler: response.isSpoiler,
             isModified: response.isModified,
             isPublic: response.isPublic,
@@ -222,6 +267,7 @@ enum FeedMapper {
             isLiked: response.isLiked,
             commentCount: response.commentCount,
             connectedNovel: novel,
+            connectedCollection: collectionConnection(from: response.collection),
             isSpoiler: response.isSpoiler,
             isModified: response.isModified,
             isPublic: response.isPublic,

@@ -24,7 +24,9 @@ struct CreateFeedView: View {
     
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showPhotosPicker: Bool = false
-    @State private var showLinkNovelSheet: Bool = false
+    /// "글 작성 뷰 진입"을 한 번만 남기는 가드 — 컬렉션 불러오기(push)에서 돌아올 때마다 `onAppear`가 다시 불린다
+    /// (#317 리뷰, `CollectionFeature`의 `CreateCollectionView.hasTrackedWriteViewed`와 같은 이유).
+    @State private var hasTrackedWriteViewed = false
     @State private var showDismissAlert: Bool = false
     
     @FocusState private var isKeyboardFocused: Bool
@@ -37,10 +39,17 @@ struct CreateFeedView: View {
     /// 작성/수정 제출 **성공**으로 닫힐 때 dismiss 직전 발화(#236, 취소로 닫힐 땐 안 부른다) — 이 화면은
     /// dismiss되므로 "작성 완료" 토스트는 복귀 스택(App 크로스스크린 피드백 채널)이 띄운다(V1 `feedEdited` parity).
     private let onSubmitted: () -> Void
+    /// 컬렉션 불러오기 화면을 띄울 때 넘기는 조회 UseCase 묶음(#317) — 이 화면은 쓰지 않고 전달만 한다.
+    private let collectionPickerDependencies: CollectionPickerDependencies
 
-    init(viewModel: CreateFeedViewModel, onSubmitted: @escaping () -> Void = {}) {
+    init(
+        viewModel: CreateFeedViewModel,
+        collectionPickerDependencies: CollectionPickerDependencies,
+        onSubmitted: @escaping () -> Void = {}
+    ) {
         self._viewModel = State(initialValue: viewModel)
         self._contentFieldText = State(initialValue: viewModel.state.draft.content)
+        self.collectionPickerDependencies = collectionPickerDependencies
         self.onSubmitted = onSubmitted
     }
     
@@ -88,6 +97,10 @@ struct CreateFeedView: View {
                             Spacer().frame(height: 30)
                             
                             connectedNovelSection
+
+                            Spacer().frame(height: 30)
+
+                            connectedCollectionSection
                         }
                         .padding(.horizontal, 20)
                         .padding(.bottom, 40)
@@ -114,7 +127,10 @@ struct CreateFeedView: View {
                 .onAppear {
                     viewModel.handle(.load)
                     // CSV 이벤트는 "글 작성 뷰 진입"(신규 작성)만 가리킨다 — 수정 화면 진입은 대상 없음.
-                    if !viewModel.isEditing { viewModel.track(.writeViewed) }
+                    if !viewModel.isEditing && !hasTrackedWriteViewed {
+                        hasTrackedWriteViewed = true
+                        viewModel.track(.writeViewed)
+                    }
                 }
                 // 글자수 clamp 2단계: prefix로 자른 값이 다르면 로컬 버퍼에 재대입(네이티브 필드가
                 // 강제로 되돌아감) → 같으면 VM에 전달. VM에 직접 물리면 초과분이 화면에 남는다.
@@ -141,7 +157,10 @@ struct CreateFeedView: View {
                     guard !items.isEmpty else { return }
                     Task { await dispatchPickedItems(items) }
                 }
-                .sheet(isPresented: $showLinkNovelSheet) {
+                .sheet(isPresented: Binding(
+                    get: { viewModel.state.isLinkNovelSheetPresented },
+                    set: { if !$0 { viewModel.handle(.dismissLinkNovelSheet) } }
+                )) {
                     CreateFeedConnectNovelSheet(
                         searchText: Binding(
                             get: { viewModel.state.connectedNovelSearchText },
@@ -163,7 +182,6 @@ struct CreateFeedView: View {
                         },
                         onConfirm: {
                             viewModel.handle(.confirmSelectedNovel)
-                            showLinkNovelSheet = false
                         },
                         inquiryNovelAction: {
                             viewModel.track(.connectNovelContactTapped)
@@ -171,12 +189,34 @@ struct CreateFeedView: View {
                         },
                         dismissSheet: {
                             viewModel.handle(.dismissLinkNovelSheet)
-                            showLinkNovelSheet = false
                         }
                     )
                     .interactiveDismissDisabled()
                     .presentationBackgroundInteraction(.disabled)
                     .presentationCornerRadius(16)
+                }
+                // 컬렉션 불러오기도 작품 연결처럼 시트로 띄운다(Figma `35037:48125`, 사용자 확정).
+                // 높이는 시안(812 중 595), 모양은 피드 필터 시트(`MyFeedFilterSheet`)와 같게 둔다.
+                // iOS 26은 화면을 다 덮지 않는 시트를 떠 있는 카드로 그리므로 모서리를 직접 지정하지 않는다 —
+                // `presentationCornerRadius`를 주면 아래 모서리까지 그 값으로 깎여 기기 모서리와 어긋난다.
+                // 배경을 꼭 지정한다 — 빼면 iOS 26 기본 재질이 스크롤 끝에서 시트 전체를 고무줄처럼 늘린다(실측).
+                .sheet(isPresented: Binding(
+                    get: { viewModel.state.isCollectionPickerPresented },
+                    set: { if !$0 { viewModel.handle(.dismissCollectionPicker) } }
+                )) {
+                    CollectionPickerView(
+                        viewModel: CollectionPickerViewModel(dependencies: collectionPickerDependencies),
+                        onComplete: { collection in
+                            viewModel.handle(.setConnectedCollection(collection))
+                        },
+                        onClose: {
+                            viewModel.handle(.dismissCollectionPicker)
+                        }
+                    )
+                    .presentationDetents([.fraction(595 / 812)])
+                    .interactiveDismissDisabled()
+                    .presentationBackgroundInteraction(.disabled)
+                    .presentationBackground(WSSColor.wssWhite.swiftUIColor)
                 }
                 .showWSSToast(
                     isPresented: Binding(
@@ -188,6 +228,13 @@ struct CreateFeedView: View {
                         }
                     ),
                     type: toastType
+                )
+                .showWSSToast(
+                    isPresented: Binding(
+                        get: { viewModel.state.isUnavailableCollectionToastPresented },
+                        set: { if !$0 { viewModel.handle(.dismissUnavailableCollectionToast) } }
+                    ),
+                    type: .unavailableCollection
                 )
                 // 작성/수정 제출 성공 → 자동으로 화면을 닫는다(작성/수정 완료 후 사용자가 직접
                 // 뒤로가기를 누를 필요 없이 원래 화면으로 돌아간다).
@@ -225,6 +272,8 @@ struct CreateFeedView: View {
             return .limitAddImage(limitCount: max)
         case .connectedNovelOverLimit:
             return .novelAlreadyConnected
+        case .connectedCollectionOverLimit:
+            return .collectionAlreadyConnected
         case .contentOverLimit, .emptyContent, nil:
             return .networkDelay
         }
@@ -411,17 +460,11 @@ struct CreateFeedView: View {
             .background(WSSColor.wssGray50.swiftUIColor)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .onTapGesture {
-                //TODO: - ViewModel로 로직빼기 + 알럿 띄우는 bool변수도 viewModel에 포함될 수 있도록 한다.
-                if viewModel.state.draft.connectedNovel == nil {
-                    viewModel.track(.connectNovelSheetOpened)
-                    showLinkNovelSheet.toggle()
-                } else {
-                    viewModel.handle(.alreadyLinkedNovel)
-                }
+                viewModel.handle(.connectNovelTapped)
             }
             
             if (viewModel.state.draft.connectedNovel != nil) {
-                Spacer().frame(height: 12)
+                Spacer().frame(height: 17)
                 
                 HStack(spacing: 0) {
                     WSSImage.icGenreLink.swiftUIImage
@@ -452,6 +495,80 @@ struct CreateFeedView: View {
 }
 
 
+// MARK: - Connected Collection
+
+private extension CreateFeedView {
+
+    var connectedCollectionSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("컬렉션 연결")
+                .applyWSSFont(.title2, color: .wssBlack)
+
+            Spacer().frame(height: 17)
+
+            loadCollectionButton
+
+            if let collection = viewModel.state.draft.connectedCollection {
+                Spacer().frame(height: 17)
+
+                connectedCollectionChip(collection)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var loadCollectionButton: some View {
+        Button {
+            viewModel.handle(.loadCollectionTapped)
+        } label: {
+            HStack(spacing: 10) {
+                Text("컬렉션 불러오기")
+                    .applyWSSFont(.title3, color: .wssPrimary100)
+
+                WSSImage.icPlusMyPage.swiftUIImage
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 45)
+            .background(Color.wssGray20)
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(Color.wssPrimary50)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    func connectedCollectionChip(_ collection: ConnectedCollection) -> some View {
+        HStack(spacing: 0) {
+            Text("컬렉션")
+                .applyWSSFont(.title3, color: .wssPrimary100)
+
+            Spacer().frame(width: 6)
+
+            Text(collection.name)
+                .applyWSSFont(.title3, color: .wssBlack)
+                .lineLimit(1)
+
+            Spacer(minLength: 12)
+
+            Button {
+                viewModel.handle(.removeConnectedCollection)
+            } label: {
+                WSSImage.icCancel.swiftUIImage
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 48)
+        .background(Color.wssPrimary20)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
 //MARK: - Preview
 
 #Preview {
@@ -467,13 +584,14 @@ struct CreateFeedView: View {
                     isPrivate: false,
                     attachedImages: []
                 )
-            )
+            ),
+            collectionPickerDependencies: .stub
         )
     }
 }
 
 private struct PreviewCreateFeedUseCase: CreateFeedUseCase {
-    func execute(_ draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError) { }
+    func execute(_ draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError) { }
 }
 
 private struct PreviewAppReviewRequestUseCase: AppReviewRequestUseCase {

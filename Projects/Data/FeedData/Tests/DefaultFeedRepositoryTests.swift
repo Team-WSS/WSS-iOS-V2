@@ -47,7 +47,7 @@ struct DefaultFeedRepositoryTests {
         let (sut, service) = makeRepository()
         service.postFeedResult = .failure(NetworkingError.unknown(MockError.stub))
 
-        await #expect(throws: RepositoryError.self) {
+        await #expect(throws: SubmitFeedError.self) {
             try await sut.submitFeed(makeDraft(), imageDatas: [])
         }
     }
@@ -212,7 +212,7 @@ struct DefaultFeedRepositoryTests {
         let (sut, service) = makeRepository()
         service.postFeedResult = .failure(NetworkingError.responseFailure(code: 401, body: nil))
 
-        await #expect(throws: RepositoryError.authenticationRequired) {
+        await #expect(throws: SubmitFeedError.repository(.authenticationRequired)) {
             try await sut.submitFeed(makeDraft(), imageDatas: [])
         }
     }
@@ -222,7 +222,7 @@ struct DefaultFeedRepositoryTests {
         let (sut, service) = makeRepository()
         service.postFeedResult = .failure(NetworkingError.responseFailure(code: 404, body: nil))
 
-        await #expect(throws: RepositoryError.notFound) {
+        await #expect(throws: SubmitFeedError.repository(.notFound)) {
             try await sut.submitFeed(makeDraft(), imageDatas: [])
         }
     }
@@ -283,7 +283,8 @@ private extension DefaultFeedRepositoryTests {
             novelGenre: genre,
             novelAuthor: nil,
             feedWriterNovelRating: nil,
-            novelDescription: genre.map { _ in "소설 설명" }
+            novelDescription: genre.map { _ in "소설 설명" },
+            collection: nil
         )
     }
 
@@ -311,7 +312,8 @@ private extension DefaultFeedRepositoryTests {
             imageCount: 0,
             genreName: nil,
             userNovelRating: nil,
-            feedWriterNovelRating: nil
+            feedWriterNovelRating: nil,
+            collection: nil
         )
     }
 
@@ -344,7 +346,8 @@ private extension DefaultFeedRepositoryTests {
             userNovelRating: nil,
             thumbnailUrl: nil,
             imageCount: 0,
-            feedWriterNovelRating: nil
+            feedWriterNovelRating: nil,
+            collection: nil
         )
     }
 
@@ -381,7 +384,8 @@ private extension DefaultFeedRepositoryTests {
             imageCount: 0,
             genreName: nil,
             userNovelRating: nil,
-            feedWriterNovelRating: nil
+            feedWriterNovelRating: nil,
+            collection: nil
         )
     }
 

@@ -25,8 +25,13 @@
   - **스크롤 반응형 네비 배경(히어로 이미지 위 투명→흰색 전환 등)을 쓰는 화면**(`UserPageView`·`MypageView`·`CollectionDetailView`)은 `WSSNavigationBar`(back+title 고정형)가 아니라 **`NovelDetailView`식 커스텀 오버레이 바**로 각자 만들었다(#244, 사용자 확정). 세 화면 다 시스템 툴바(+`.toolbarBackground`)를 걷어내고, 스크롤 측정(`isScrolledFromTop`)으로 **배경·타이틀·아이콘 색을 opacity/색 전환**하는 커스텀 바를 그렸다 — 커스텀 오버레이라 시스템 `.principal`의 UIKit 브리지 함정(아래 항목)이 없어 `.opacity`/색 전환이 그대로 반영된다(`if` 구조 토글이 필요 없다). ⚠️ **스크롤 전환 애니메이션은 사용자 선호로 전부 걷어내 즉시 전환한다**(#244 후속 — `isScrolledFromTop`/`showNavTitle`에 걸었던 `.animation(.easeInOut …)`을 이 세 화면 + `NovelDetailView`에서 제거, 되살리지 말 것). MypageView(흰 배경, 뒤로가기 없는 탭 루트)·UserPageView(primary20 히어로)는 `safeAreaInset`으로 바를 고정하고, CollectionDetailView(히어로 이미지 위 투명 바)만 `ZStack` 오버레이 + `.ignoresSafeArea(edges:.top)` 배경 확장 + 아이콘 색 흰↔검정 적응을 쓴다(진짜 몰입형). 배경 색이 항상 콘텐츠와 이어지므로 리퀴드 글래스가 애초에 안 뜬다.
 - **컬렉션 카드 조각(`Sources/Collection/`, #283)** — `WSSCollectionCoverStack(coverURLs:slotCount:)`(표지 겹침 스택,
   `CollectionFeature` 목록 5칸·`HomeFeature` 홈 섹션 4칸)과 `WSSCollectionOwnerLabel`("{닉네임}님의 컬렉션").
-  **카드 전체는 승격하지 않았다** — 홈 카드(폭 284·패딩 16·헤더↔표지 12)와 목록 카드(폭 가득·패딩 17/16·16)가
-  수치부터 달라 한 컴포넌트로 묶으면 파라미터만 늘어난다. 스택은 도메인 타입 대신 URL만 받는다(이 모듈은 BaseDomain까지만 안다).
+  **목록형 카드는 #317에서 `WSSCollectionCard`로 승격했다**(컬렉션 목록·전체 컬렉션뷰·피드 작성의 컬렉션 불러오기·피드 상세의
+  연결 컬렉션이 공유 — 패딩 17/16, 헤더↔표지 16, `primary20` 배경). 제목 오른쪽은 `Accessory`(`.chevron` 상세 진입 /
+  `.selection` 고르는 화면 — `WSSSelectionCheckIcon` 재사용)로, 표지 아래 꼬리(비공개 `WSSCollectionPrivateLabel`·작성자
+  `WSSCollectionOwnerLabel`)는 `@ViewBuilder footer`로 받는다. 꼬리 위 간격은 화면마다 시안이 달라(목록 16·나머지 8)
+  `footerSpacing`으로 연다. ⚠️ **꼬리 유무를 타입(`Footer.self != EmptyView.self`)으로 판단하지 말 것** — 호출부가 `if`로 꼬리를 넘기면
+  타입이 `Optional`이라 꼬리가 비어도 간격이 남는다(#317 승격 직후 컬렉션 목록 카드 여백이 늘어난 회귀). 지금은 표지와 꼬리를
+  `VStack(spacing: footerSpacing)`에 넣어, 꼬리가 비면 스택이 간격도 생략하게 한다. **홈 카드는 여전히 이걸 쓰지 않는다** — 폭 284·패딩 16·헤더↔표지 12로 수치부터 달라 묶으면 파라미터만 늘어난다. 스택은 도메인 타입 대신 URL만 받는다(이 모듈은 BaseDomain까지만 안다).
   슬롯 수와 무관하게 **스택 전체가 카드 폭을 꽉 채운다**(원래 `CollectionFeature`에서 실기기 리포트로 고친 동작).
   ⚠️ **표지 크기를 고정(74×108)한 채 간격만 역산하지 말 것** — 카드가 넓은 기기(17 Pro Max의 5칸 목록 카드)에서 간격이
   양수가 돼 표지가 서로 떨어졌다(#283 실측). 지금은 Figma 겹침 비율(등차 58 ÷ 표지 74)을 고정하고 **표지 크기를 카드 폭에
@@ -222,3 +227,6 @@
   있는 탭만"(`selectedTab` 분기), 서재 필터는 "시트 전체"(`clearAll`)로 서로 다른 범위를 `action`
   클로저 안에서 각자 판단한다. 항상 `WSSCTAButton`과 나란히 쓰이며 그 배치(`HStack` +
   `Spacer().frame(width: 10)`)는 호출부 몫이다.
+- **`WSSSelectionCheckIcon`의 미선택 원은 배경에 따라 다른 에셋이다**(#317) — 기본 `icSelectNovelDefault`는 원이 `#F4F5F8`이라 **연한 색 카드(`wssPrimary20` `#F5F7FF`) 위에선 거의 안 보인다**. Figma는 카드 위에 `icSelectNovel`의 `default2` 변형(원 `#DDDDE3`)을 쓰므로 그런 자리엔 `background: .tinted`(→ `icSelectNovelDefault2`)를 넘긴다. 흰 배경 호출부는 기본값 `.white` 그대로. 체크 아이콘을 새 카드 위에 얹을 땐 Figma의 변형 이름부터 확인할 것.
+- **`WSSCollectionCard`는 body 끝에 `.compositingGroup()`을 둔다**(#317) — 카드를 `Button`(`.buttonStyle(.plain)`)으로 감싸면 눌림 흐림(opacity)이 카드 전체가 아니라 **겹쳐 놓인 표지마다 따로** 걸려, 누르는 순간 아래 표지가 비쳐 보인다(실측). 합성 그룹으로 묶어야 카드 한 장이 통째로 흐려진다. 겹친 이미지가 있는 다른 카드를 버튼으로 감쌀 때도 같은 처리가 필요하다 — 지우지 말 것.
+- **`WSSToastViewModifier`의 `.transition`·`.zIndex`는 `if isPresented`로 ZStack에 들어갔다 빠지는 바깥 `VStack`에 붙인다**(#317). 안쪽 `WSSToastView`에 붙이면 퇴장 트랜지션 동안 ZStack이 바깥 뷰를 zIndex 0으로 보고 `content` 뒤로 그려, 토스트가 사라지는 0.3초 동안 화면 요소(버튼·칩) 밑으로 깔렸다. 토스트가 떠 있는 동안엔 정상이라 스크린샷 한 장으론 안 보이고, 연속 캡처로만 드러난다.

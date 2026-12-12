@@ -190,31 +190,17 @@ private extension CollectionListView {
     }
 
     func collectionCardContent(_ card: CollectionCard) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            CollectionCardHeader(name: card.name, description: card.description, novelCount: card.novelCount)
-
-            WSSCollectionCoverStack(coverURLs: card.recentNovels.map(\.thumbnailImage), slotCount: 5)
-
+        WSSCollectionCard(
+            name: card.name,
+            description: card.description,
+            novelCount: card.novelCount,
+            coverURLs: card.recentNovels.map(\.thumbnailImage),
+            coverSlotCount: 5,
+            footerSpacing: 16
+        ) {
             if card.isPrivate {
-                privateTag
+                WSSCollectionPrivateLabel()
             }
-        }
-        .padding(.horizontal, 17)
-        .padding(.vertical, 16)
-        .background(Color.wssPrimary20)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .contentShape(Rectangle())
-    }
-
-    var privateTag: some View {
-        HStack(spacing: 6) {
-            WSSImage.icLock.swiftUIImage
-                .resizable()
-                .scaledToFit()
-                .frame(width: 18, height: 18)
-
-            Text("나만 보는 컬렉션")
-                .applyWSSFont(.label1, color: .wssGray200)
         }
     }
 

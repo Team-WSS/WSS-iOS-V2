@@ -360,6 +360,8 @@ private enum DemoFactory {
         case .userLibrary: consoleLogger.info("타유저 서재 진입 요청")
         case .userFeedList(let userID, let nickname, _):
             consoleLogger.info("전체 피드 목록 진입 요청: \(userID), \(nickname)")
+        case .feed(let id): consoleLogger.info("피드 상세로 이동: \(id)")
+        case .novel(let id): consoleLogger.info("작품 상세로 이동: \(id)")
         case .collectionDetail(let id): consoleLogger.info("컬렉션 상세로 이동: \(id)")
         case .collectionList: consoleLogger.info("컬렉션 목록으로 이동")
         }

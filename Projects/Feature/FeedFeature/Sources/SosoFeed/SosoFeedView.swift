@@ -485,6 +485,14 @@ struct SosoFeedView: View {
                     )
                 }
             },
+            // 사용 불가 컬렉션은 셀에서 행을 숨긴다 — 시안이 없어 기획 문의 중인 임시 처리(사용자 확정 #317).
+            linkCollection: feed.connectedCollection?.availableInfo.map { collection in
+                WSSLinkCollection(
+                    collectionName: collection.name,
+                    novelCount: collection.novelCount,
+                    linkCollectionTapped: { onRoute(.collectionDetail(collection.id)) }
+                )
+            },
             react: WSSFeedReact(
                 likeCount: feed.likeCount,
                 commentCount: feed.commentCount

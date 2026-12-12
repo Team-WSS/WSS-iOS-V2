@@ -29,8 +29,8 @@ public final class MockFeedRepository: FeedRepository {
     public var addedLikeIDs: [FeedID] = []
     public var deletedLikeIDs: [FeedID] = []
 
-    public var submitResult: Result<Void, RepositoryError> = .success(())
-    public var editResult: Result<Void, RepositoryError> = .success(())
+    public var submitResult: Result<Void, SubmitFeedError> = .success(())
+    public var editResult: Result<Void, SubmitFeedError> = .success(())
     public var deleteResult: Result<Void, RepositoryError> = .success(())
 
     public var fetchDetailResult: Result<FeedDetail, RepositoryError>!
@@ -45,7 +45,7 @@ public final class MockFeedRepository: FeedRepository {
 
     public init() {}
 
-    public func submitFeed(_ draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError) {
+    public func submitFeed(_ draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError) {
         submittedDrafts.append(draft)
         submittedImageDatas.append(imageDatas)
         switch submitResult {
@@ -56,7 +56,7 @@ public final class MockFeedRepository: FeedRepository {
         }
     }
 
-    public func editFeed(id: FeedID, draft: FeedDraft, imageDatas: [Data]) async throws(RepositoryError) {
+    public func editFeed(id: FeedID, draft: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError) {
         editedFeeds.append((id, draft))
         editedImageDatas.append(imageDatas)
         switch editResult {

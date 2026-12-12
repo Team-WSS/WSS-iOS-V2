@@ -17,6 +17,7 @@ let project = Project.createFeatureModule(
     internalDependencies: [
         .module(.domain(.base)),
         .module(.domain(.feed)),
+        .module(.domain(.collection)),
         .module(.domain(.search)),
         .module(.domain(.comment)),
         .module(.domain(.social)),
@@ -30,6 +31,7 @@ let project = Project.createFeatureModule(
         .module(.core(.networking)),
         .module(.data(.base)),
         .module(.data(.feed)),
+        .module(.data(.collection)),
         .module(.data(.search)),
         .module(.data(.profile)),
         .module(.data(.social)),

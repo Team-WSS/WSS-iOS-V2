@@ -18,6 +18,7 @@ public enum WSSEmptyType {
     case collectionMyLibrary
     case collectionMine
     case collectionLike
+    case collectionAll
 
     var description: String {
         switch self {
@@ -29,6 +30,7 @@ public enum WSSEmptyType {
         case .collectionMyLibrary:  "서재가 비어있어요"
         case .collectionMine:       "내 컬렉션이 없어요"
         case .collectionLike:       "좋아요한 컬렉션이 없어요"
+        case .collectionAll:        "컬렉션이 없어요"
         }
     }
 
@@ -43,6 +45,7 @@ public enum WSSEmptyType {
         case .collectionMyLibrary:  nil
         case .collectionMine:       nil
         case .collectionLike:       nil
+        case .collectionAll:        nil
         }
     }
 }

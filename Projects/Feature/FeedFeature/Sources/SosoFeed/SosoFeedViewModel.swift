@@ -546,26 +546,11 @@ final class SosoFeedViewModel {
     /// `fetchMyFeeds` 응답엔 작성자 닉네임/프로필 이미지가 없어(FeedData 쪽 DTO 자체가 안 내려줌),
     /// 별도로 받아온 내 프로필 정보로 채워 넣는다. userId는 이미 올바르게 채워져 있으므로 유지한다.
     private func applying(_ profile: Profile, to feed: TotalFeed) -> TotalFeed {
-        TotalFeed(
-            feedId: feed.feedId,
-            createdDate: feed.createdDate,
-            content: feed.content,
-            author: Author(
-                userId: feed.author.userId,
-                nickname: profile.nickname,
-                profileImage: profile.characterImage
-            ),
-            likeCount: feed.likeCount,
-            isLiked: feed.isLiked,
-            commentCount: feed.commentCount,
-            connectedNovel: feed.connectedNovel,
-            isSpoiler: feed.isSpoiler,
-            isModified: feed.isModified,
-            isPublic: feed.isPublic,
-            isMyFeed: feed.isMyFeed,
-            thumbnailImageURL: feed.thumbnailImageURL,
-            imageCount: feed.imageCount
-        )
+        feed.replacingAuthor(Author(
+            userId: feed.author.userId,
+            nickname: profile.nickname,
+            profileImage: profile.characterImage
+        ))
     }
 
     //MARK: - Cell Sync
