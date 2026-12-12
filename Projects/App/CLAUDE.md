@@ -293,6 +293,11 @@ Core/Analytics는 `AnalyticsTracker` 프로토콜만 알고 이 SDK들을 모른
 
 ## 주의사항 (작업 중 발견 시 누적)
 
+- ⚠️ **`RELEASE` 컴파일 조건은 `Project.swift`의 Release configuration(`SWIFT_ACTIVE_COMPILATION_CONDITIONS`)에서만
+  정의한다**(#322) — Amplitude·Clarity 초기화가 `#if RELEASE`에 걸려 있어 이 조건이 빠지면 두 SDK가 에러 없이
+  조용히 꺼진다(`analyticsTracker`가 nil → 모든 `track`이 no-op). 예전엔 `release.yml`이 xcconfig에
+  `OTHER_SWIFT_FLAGS[config=RELEASE]`로 넣었는데, Tuist가 만드는 configuration 이름은 `Release`라 매칭되지 않아
+  1.10.0부터 배포 빌드의 iOS 분석 데이터가 끊겼다. CI xcconfig에 조건부로 다시 넣지 말 것.
 - ⚠️ **`Resources/ko.lproj/InfoPlist.strings`(빈 파일, #266)를 지우지 말 것** — 내용이 비어 있어 안 쓰는
   파일로 오인하기 쉽지만, 이 파일이 존재하는 것 자체가 Xcode 프로젝트 `knownRegions`에 `ko`를
   등록시키는 유일한 장치다. 이게 없으면(`.lproj` 리소스가 전혀 없으면) 앱이 "영어만 지원"으로
