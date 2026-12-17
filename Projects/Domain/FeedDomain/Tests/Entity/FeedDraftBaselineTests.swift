@@ -44,7 +44,7 @@ struct FeedDraftBaselineTests {
 
         @Test("아무것도 바꾸지 않으면 저장할 변경이 없다")
         func noChangesWhenUntouched() {
-            let detail = makeDetail(connectedCollection: nil)
+            let detail = makeDetail(connectedCollection: .notConnected)
             let original = makeDraft(content: "본문")
             let baseline = FeedDraftBaseline(editing: detail, original: original)
 
@@ -91,7 +91,7 @@ private func makeCollectionDetail(_ collection: ConnectedCollection) -> Connecte
     )
 }
 
-private func makeDetail(connectedCollection: CollectionConnection<ConnectedCollectionDetail>?) -> FeedDetail {
+private func makeDetail(connectedCollection: CollectionConnection<ConnectedCollectionDetail>) -> FeedDetail {
     FeedDetail(
         id: FeedID(1),
         author: Author(userId: UserID(10), nickname: "작성자", profileImage: nil),

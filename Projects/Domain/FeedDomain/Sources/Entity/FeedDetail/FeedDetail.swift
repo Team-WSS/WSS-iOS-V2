@@ -21,7 +21,7 @@ public struct FeedDetail: Sendable {
     public private(set) var feedImageURLs: [URL?]
     
     public private(set) var connectedNovel: ConnectedNovelDetail?
-    public private(set) var connectedCollection: CollectionConnection<ConnectedCollectionDetail>?
+    public private(set) var connectedCollection: CollectionConnection<ConnectedCollectionDetail>
     
     public private(set) var likeCount: Int
     public private(set) var isLiked: Bool
@@ -38,7 +38,7 @@ public struct FeedDetail: Sendable {
         feedContent: String,
         feedImageURLs: [URL?],
         connectedNovel: ConnectedNovelDetail? = nil,
-        connectedCollection: CollectionConnection<ConnectedCollectionDetail>? = nil,
+        connectedCollection: CollectionConnection<ConnectedCollectionDetail> = .notConnected,
         likeCount: Int,
         isLiked: Bool,
         commentCount: Int,
@@ -67,7 +67,7 @@ public struct FeedDetail: Sendable {
     /// 사용 불가(삭제·비공개·차단)인 컬렉션은 다시 연결할 수 없으므로 연결 해제된 상태로 시작한다 —
     /// 그대로 저장하면 서버에서도 연결이 풀린다(#317 기획 전달사항).
     public var reconnectableCollection: ConnectedCollection? {
-        connectedCollection?.availableInfo?.basicInfo
+        connectedCollection.availableInfo?.basicInfo
     }
 
     public enum PolicyError: Error, Equatable {

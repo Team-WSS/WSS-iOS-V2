@@ -36,6 +36,10 @@ struct FeedDetailLinkCollectionBlock: View {
 
         case .unavailable:
             unavailableBanner
+
+        case .notConnected:
+            // 상세 화면이 연결 안 함이면 이 블록을 아예 그리지 않는다 — 여백까지 함께 빠져야 해서 판단은 그쪽에 있다.
+            EmptyView()
         }
     }
 

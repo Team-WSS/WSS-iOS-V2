@@ -130,7 +130,7 @@ struct FeedCollectionConnectionTests {
 
         @Test("컬렉션을 연결하지 않은 글은 수정할 때도 연결이 없다")
         func noCollectionForEditingWhenNotConnected() {
-            let detail = makeDetail(connectedCollection: nil)
+            let detail = makeDetail(connectedCollection: .notConnected)
 
             let collection = detail.reconnectableCollection
 
@@ -164,11 +164,11 @@ struct FeedCollectionConnectionTests {
         @Test("상세에서 컬렉션 연결이 사라졌으면 목록에서도 사라진다")
         func refreshesToNotConnected() {
             let local = makeTotalFeed(connectedCollection: .available(romanceCollection))
-            let detail = makeDetail(connectedCollection: nil)
+            let detail = makeDetail(connectedCollection: .notConnected)
 
             let refreshed = local.updated(from: detail)
 
-            #expect(refreshed.connectedCollection == nil)
+            #expect(refreshed.connectedCollection == .notConnected)
         }
 
         @Test("재조회 병합은 연결 컬렉션을 서버 값으로 유지한다")
@@ -218,7 +218,7 @@ private func makeCollectionDetail(_ collection: ConnectedCollection) -> Connecte
     )
 }
 
-private func makeDetail(connectedCollection: CollectionConnection<ConnectedCollectionDetail>?) -> FeedDetail {
+private func makeDetail(connectedCollection: CollectionConnection<ConnectedCollectionDetail>) -> FeedDetail {
     FeedDetail(
         id: FeedID(1),
         author: Author(userId: UserID(10), nickname: "작성자", profileImage: nil),
@@ -235,7 +235,7 @@ private func makeDetail(connectedCollection: CollectionConnection<ConnectedColle
     )
 }
 
-private func makeTotalFeed(connectedCollection: CollectionConnection<ConnectedCollection>?) -> TotalFeed {
+private func makeTotalFeed(connectedCollection: CollectionConnection<ConnectedCollection>) -> TotalFeed {
     TotalFeed(
         feedId: FeedID(1),
         createdDate: "2026-12-05",

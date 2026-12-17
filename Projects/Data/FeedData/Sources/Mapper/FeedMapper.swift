@@ -90,10 +90,10 @@ enum FeedMapper {
 
     // MARK: - ConnectedCollection
 
-    /// 피드 카드의 연결 컬렉션 — `null`이면 연결 안 함, `isAvailable == false`면 사용 불가.
+    /// 피드 카드의 연결 컬렉션 — `null`이면 `.notConnected`(연결 안 함), `isAvailable == false`면 `.unavailable`(사용 불가).
     /// 사용 가능하다면서 id·제목·작품 수가 빠져 있으면 목록 전체를 깨뜨리지 않고 사용 불가로 본다(#317).
-    static func collectionConnection(from response: FeedCollectionResponse?) -> CollectionConnection<ConnectedCollection>? {
-        guard let response else { return nil }
+    static func collectionConnection(from response: FeedCollectionResponse?) -> CollectionConnection<ConnectedCollection> {
+        guard let response else { return .notConnected }
         guard let info = connectedCollection(
             isAvailable: response.isAvailable,
             collectionId: response.collectionId,
@@ -104,8 +104,8 @@ enum FeedMapper {
     }
 
     /// 피드 상세의 연결 컬렉션 — 카드 규칙에 설명·표지를 더한다.
-    static func collectionConnection(from response: FeedDetailCollectionResponse?) -> CollectionConnection<ConnectedCollectionDetail>? {
-        guard let response else { return nil }
+    static func collectionConnection(from response: FeedDetailCollectionResponse?) -> CollectionConnection<ConnectedCollectionDetail> {
+        guard let response else { return .notConnected }
         guard let info = connectedCollection(
             isAvailable: response.isAvailable,
             collectionId: response.collectionId,

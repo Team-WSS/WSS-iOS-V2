@@ -26,7 +26,7 @@ public struct TotalFeed: Equatable, Sendable {
     public private(set) var commentCount: Int
     
     public private(set) var connectedNovel: ConnectedNovel?
-    public private(set) var connectedCollection: CollectionConnection<ConnectedCollection>?
+    public private(set) var connectedCollection: CollectionConnection<ConnectedCollection>
 
     public private(set) var isSpoiler: Bool
     public private(set) var isModified: Bool
@@ -134,7 +134,7 @@ public struct TotalFeed: Equatable, Sendable {
                     rating: connected.feedWriterRating
                 )
             },
-            connectedCollection: detail.connectedCollection?.map(\.basicInfo),
+            connectedCollection: detail.connectedCollection.basicConnection,
             isSpoiler: detail.isSpoiler,
             isModified: detail.isModified,
             isPublic: detail.isPublic,
@@ -153,7 +153,7 @@ public struct TotalFeed: Equatable, Sendable {
         isLiked: Bool,
         commentCount: Int,
         connectedNovel: ConnectedNovel? = nil,
-        connectedCollection: CollectionConnection<ConnectedCollection>? = nil,
+        connectedCollection: CollectionConnection<ConnectedCollection> = .notConnected,
         isSpoiler: Bool,
         isModified: Bool,
         isPublic: Bool,

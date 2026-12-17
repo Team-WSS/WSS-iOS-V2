@@ -144,7 +144,7 @@ struct FeedCollectionConnectionTests {
 
         let feed = try await sut.fetchSosoFeeds(option: .all, lastFeedID: FeedID(0)).items[0]
 
-        #expect(feed.connectedCollection == nil)
+        #expect(feed.connectedCollection == .notConnected)
     }
 
     @Test("소소피드에서 사용할 수 있는 컬렉션은 id·제목·작품 수를 담는다")
@@ -190,7 +190,7 @@ struct FeedCollectionConnectionTests {
 
         let feed = try await sut.fetchMyFeeds(option: option, lastFeedID: FeedID(0)).items[0]
 
-        #expect(feed.connectedCollection?.availableInfo?.id == CollectionID(31))
+        #expect(feed.connectedCollection.availableInfo?.id == CollectionID(31))
     }
 
     @Test("작품 피드 탭에서 사용할 수 있는 컬렉션은 id·제목·작품 수를 담는다")
@@ -200,7 +200,7 @@ struct FeedCollectionConnectionTests {
 
         let feed = try await sut.fetchNovelFeeds(id: NovelID(7), lastFeedID: FeedID(0), size: nil).items[0]
 
-        #expect(feed.connectedCollection?.availableInfo?.id == CollectionID(31))
+        #expect(feed.connectedCollection.availableInfo?.id == CollectionID(31))
     }
 
     // MARK: - 피드 상세
@@ -216,7 +216,7 @@ struct FeedCollectionConnectionTests {
 
         let detail = try await sut.fetchFeedDetail(id: FeedID(3))
 
-        let info = try #require(detail.connectedCollection?.availableInfo)
+        let info = try #require(detail.connectedCollection.availableInfo)
         #expect(info.basicInfo == ConnectedCollection(id: CollectionID(31), name: "취향 저격 로판", novelCount: 12))
         #expect(info.description == "요즘 읽는 로판")
         #expect(info.novelImageURLs == [
@@ -236,8 +236,8 @@ struct FeedCollectionConnectionTests {
 
         let detail = try await sut.fetchFeedDetail(id: FeedID(3))
 
-        #expect(detail.connectedCollection?.availableInfo?.description == nil)
-        #expect(detail.connectedCollection?.availableInfo?.novelImageURLs == [])
+        #expect(detail.connectedCollection.availableInfo?.description == nil)
+        #expect(detail.connectedCollection.availableInfo?.novelImageURLs == [])
     }
 
     @Test("피드 상세에서 사용할 수 없는 컬렉션은 사용 불가로 표시한다")
@@ -261,7 +261,7 @@ struct FeedCollectionConnectionTests {
 
         let detail = try await sut.fetchFeedDetail(id: FeedID(3))
 
-        #expect(detail.connectedCollection == nil)
+        #expect(detail.connectedCollection == .notConnected)
     }
 }
 
