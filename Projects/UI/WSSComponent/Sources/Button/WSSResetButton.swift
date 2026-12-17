@@ -45,7 +45,7 @@ public struct WSSResetButton: View {
 #Preview {
     HStack(spacing: 10) {
         WSSResetButton { print("초기화") }
-        WSSCTAButton(title: "작품 찾기") { print("작품 찾기") }
+        WSSCTAButton(title: "작품 찾기", titleSize: .medium) { print("작품 찾기") }
     }
     .padding(.horizontal, 16)
 }

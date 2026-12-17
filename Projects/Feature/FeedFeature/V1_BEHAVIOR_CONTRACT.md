@@ -76,7 +76,7 @@
 **추가 확정 (2026-08-28 사용자) → 전부 구현 완료**
 
 16. ✅ **구현 완료** — **내 피드 개수 표시 출처 → 서버 `feedsCount` 사용** — `SosoFeedViewModel.myFeedsTotalCount`가 `page.totalCount`(서버 전체 개수)를 반영하고 View가 이를 우선 표시한다(없으면 배열 길이 폴백). → [1.3](#13-정렬내-피드-카운트)
-17. ✅ **구현 완료(#197)** — **수정 "변경 감지" 게이트 복원** — `canSubmit`이 내용 비어있지 않음 + `originalDraft` 대비 `hasChanges`를 함께 본다(내용·스포일러·공개·연결작품·이미지 어느 것이든 바뀌어야 활성 — `FeedDraft: Equatable` 합성 비교). → [4.3](#43-작성수정-완료저장)
+17. ✅ **구현 완료(#197)** — **수정 "변경 감지" 게이트 복원** — `canSubmit`이 내용 비어있지 않음 + 기준 draft 대비 `hasChanges`(#317부터 도메인 `FeedDraftBaseline`)를 함께 본다(내용·스포일러·공개·연결작품·이미지 어느 것이든 바뀌어야 활성 — `FeedDraft: Equatable` 합성 비교). → [4.3](#43-작성수정-완료저장)
 18. ✅ **구현 완료(#222 복원)** — **댓글 전송 버튼 무변경 재전송 가드 복원** — `FeedDetailView.isCommentSendEnabled`가 "비어있지 않고 수정 모드면 원본과 다름"을 계산해 `FeedDetailCommentInputBar`에 넘긴다. → [3.4](#34-댓글-작성수정삭제)
 
 (나머지는 대부분 ✅ Keep 또는 문서화된 🔧 Improve.)
@@ -307,8 +307,8 @@
   - V2: `toggleSpoiler`/`togglePrivate`(도메인 `FeedDraft` mutating). "나만 보는 기록" = isPrivate.
   - 근거: V1 `FeedEditViewModel.swift:199-215` · V2 `CreateFeedView.swift:203-238`, `CreateFeedViewModel.swift:146-150`
 - ✅ **Keep** — **작품 연결**: 이미 연결돼 있으면 검색을 다시 열지 않고 "이미 연결됨" 토스트, 연결/해제 가능.
-  - V2: 연결 있으면 `alreadyLinkedNovel`(→ `connectedNovelOverLimit` 토스트), 없으면 검색 시트. `removeConnectedNovel`로 해제.
-  - 근거: V1 `FeedEditViewModel.swift:247-274` · V2 `CreateFeedView.swift:388-395`, `CreateFeedViewModel.swift:152-159`
+  - V2: `connectNovelTapped`에서 VM이 판단 — 연결 있으면 `connectedNovelOverLimit` 토스트, 없으면 검색 시트(#317에서 View 분기를 VM으로 이동). `removeConnectedNovel`로 해제.
+  - 근거: V1 `FeedEditViewModel.swift:247-274` · V2 `CreateFeedView.swift:443-445`, `CreateFeedViewModel.swift:230-236`
 - ✅ **Keep** — 사진 선택 시 남은 장수만큼만 고를 수 있게 제한(5장 - 현재 장수).
   - V2: `photosPicker(maxSelectionCount: max(1, maxImageCount - 현재장수))`.
   - 근거: V1 `FeedEditViewController.swift:230-236`(초과 시 토스트) · V2 `CreateFeedView.swift:85-90`

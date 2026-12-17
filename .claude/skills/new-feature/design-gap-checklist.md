@@ -67,7 +67,7 @@
 | C4 | 서버 반영 액션이 **낙관 업데이트**인가 (실패 시 롤백·토스트) | 낙관 반영 후 실패 롤백 = NovelDetail 관심 토글 정본. 정책은 엔티티에 위임 |
 | C5 | 토글·선택의 색·에셋 전환 애니메이션 | `.animation(.easeInOut(duration: 0.1), value: 상태)` — 미설정 시 기본 크로스페이드가 느리게 번진다 |
 | C6 | **같은 액션이 두 곳에서 발화하나** (NovelDetail "나도 한마디" + 플로팅 버튼) | — |
-| C7 | 시트·알럿의 소유: View `@State`(순수 표시)인가 VM 판단인가 | VM이 판단을 소유하면 `Binding(get:set:)`으로 `handle` 경유 (`Feature/CLAUDE.md`) |
+| C7 | 시트·알럿의 소유: View `@State`(순수 표시)인가 VM 판단인가 | VM이 판단을 소유하면 `Binding(get:set:)`으로 `handle` 경유 — 조건에 따라 열지 막을지 갈리는 시트·push도 VM 소유 (`Feature/CLAUDE.md`) |
 
 ## D. 텍스트·가변 길이
 > 프레임엔 **샘플 문구 한 개**만 있다. 실데이터의 최대·최소 길이에서 레이아웃이 어떻게 되는지는 안 보인다.

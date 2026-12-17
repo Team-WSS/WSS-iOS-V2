@@ -70,7 +70,8 @@ enum UserPageAssembly {
         profileImage: URL?,
         dependencies: AppDependencies,
         onFeedTapped: @escaping (FeedID) -> Void = { _ in },
-        onNovelTapped: @escaping (NovelID) -> Void = { _ in }
+        onNovelTapped: @escaping (NovelID) -> Void = { _ in },
+        onCollectionTapped: @escaping (CollectionID) -> Void = { _ in }
     ) -> some View {
         UserPageFeatureFactory.makeFeedListView(
             userID: userID,
@@ -82,7 +83,8 @@ enum UserPageAssembly {
             reportImproperFeedUseCase: DefaultReportImproperFeedUseCase(repository: dependencies.socialRepository),
             logger: dependencies.logger,
             onFeedTapped: onFeedTapped,
-            onNovelTapped: onNovelTapped
+            onNovelTapped: onNovelTapped,
+            onCollectionTapped: onCollectionTapped
         )
     }
 }

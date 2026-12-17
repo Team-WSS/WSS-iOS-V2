@@ -276,7 +276,8 @@ struct MypageRootView: View {
                             profileImage: profileImage,
                             dependencies: dependencies,
                             onFeedTapped: { path.append(Destination.feed($0)) },
-                            onNovelTapped: { path.append(Destination.novel($0)) }
+                            onNovelTapped: { path.append(Destination.novel($0)) },
+                            onCollectionTapped: { path.append(Destination.collectionDetail($0)) }
                         )
                     case .userCollectionList(let userID):
                         CollectionListAssembly.makeView(
@@ -660,6 +661,8 @@ private extension MypageRootView {
                     path.append(Destination.userPage(userID))
                 case .novelDetail(let novelID):
                     path.append(Destination.novel(novelID))
+                case .collectionDetail(let collectionID):
+                    path.append(Destination.collectionDetail(collectionID))
                 case .editFeed(let feedID):
                     path.append(Destination.editFeed(feedID))
                 case .authorSearch(let name):
@@ -720,6 +723,8 @@ private extension MypageRootView {
                     // 다른 탭의 프로필 탭 이중 가드(#196)와 동일 — 내 프로필로는 절대 안 간다.
                     guard userID.value != currentUserID else { return }
                     path.append(Destination.userPage(userID))
+                case .collectionDetail(let collectionID):
+                    path.append(Destination.collectionDetail(collectionID))
                 }
             },
             onAuthenticationRequired: onAuthenticationRequired
@@ -736,6 +741,10 @@ private extension MypageRootView {
             createFeedUseCase: DefaultCreateFeedUseCase(repository: dependencies.feedRepository),
             searchNovelUseCase: DefaultSearchNovelUseCase(searchNovelRepository: dependencies.searchRepository),
             appReviewUseCase: DefaultAppReviewRequestUseCase(repository: dependencies.appReviewRequestRepository),
+            currentUserID: FeedDetailAssembly.currentUserID.map { UserID($0) },
+            loadCollectionsUseCase: DefaultLoadCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
+            loadLikedCollectionsUseCase: DefaultLoadLikedCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
+            loadPublicCollectionsUseCase: DefaultLoadPublicCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
             connectedNovel: connectedNovel,
             analyticsTracker: dependencies.analyticsTracker,
             onSubmitted: {

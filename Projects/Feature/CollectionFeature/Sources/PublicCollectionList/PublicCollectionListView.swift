@@ -118,27 +118,17 @@ private extension PublicCollectionListView {
         Button {
             onRoute(.collectionDetail(card.id))
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                CollectionCardHeader(name: card.name, description: card.description, novelCount: card.novelCount)
-
-                Spacer().frame(height: 16)
-
-                WSSCollectionCoverStack(
-                    coverURLs: card.recentNovels.map(\.thumbnailImage),
-                    slotCount: Metric.coverSlotCount
-                )
-
+            WSSCollectionCard(
+                name: card.name,
+                description: card.description,
+                novelCount: card.novelCount,
+                coverURLs: card.recentNovels.map(\.thumbnailImage),
+                coverSlotCount: Metric.coverSlotCount
+            ) {
                 if let owner = card.owner {
-                    Spacer().frame(height: 8)
-
                     WSSCollectionOwnerLabel(nickname: owner.nickname, profileImage: owner.profileImage)
                 }
             }
-            .padding(.horizontal, 17)
-            .padding(.vertical, 16)
-            .background(Color.wssPrimary20)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

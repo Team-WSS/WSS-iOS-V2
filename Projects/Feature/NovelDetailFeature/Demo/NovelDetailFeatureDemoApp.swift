@@ -453,6 +453,8 @@ private struct DemoRootView: View {
             consoleLogger.info("유저 프로필 진입 요청: \(userID)")
         case .novelDetail(let novelID):
             consoleLogger.info("작품 상세 진입 요청: \(novelID)")
+        case .collectionDetail(let collectionID):
+            consoleLogger.info("컬렉션 상세 진입 요청: \(collectionID)")
         case .editFeed(let feedID):
             consoleLogger.info("피드 수정 진입 요청: \(feedID)")
         case .authorSearch(let name):

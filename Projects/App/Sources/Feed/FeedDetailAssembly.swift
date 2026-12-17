@@ -10,6 +10,7 @@ import SwiftUI
 
 import BaseData
 import BaseDomain
+import CollectionDomain
 import CommentDomain
 import FeedDomain
 import FeedFeature
@@ -30,7 +31,7 @@ import SocialDomain
 enum FeedDetailAssembly {
     /// 로그인한 본인 글인지(수정/삭제 노출) 판단용. 로그인 직후 `syncUserBasicInfo()`가 채워두는 로컬
     /// 캐시를 그대로 읽는다(`OnboardingRootView.syncProfileThenFinish` 참고) — 별도 서버 호출 없음.
-    private static var currentUserID: Int? {
+    static var currentUserID: Int? {
         UserDefaultsStorage().get(.userID)
     }
 
@@ -77,6 +78,10 @@ enum FeedDetailAssembly {
             searchNovelUseCase: DefaultSearchNovelUseCase(searchNovelRepository: dependencies.searchRepository),
             loadFeedDetailUseCase: DefaultLoadFeedUseCase(feedRepository: dependencies.feedRepository),
             appReviewUseCase: DefaultAppReviewRequestUseCase(repository: dependencies.appReviewRequestRepository),
+            currentUserID: FeedDetailAssembly.currentUserID.map { UserID($0) },
+            loadCollectionsUseCase: DefaultLoadCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
+            loadLikedCollectionsUseCase: DefaultLoadLikedCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
+            loadPublicCollectionsUseCase: DefaultLoadPublicCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
             analyticsTracker: dependencies.analyticsTracker,
             onSubmitted: onSubmitted
         )

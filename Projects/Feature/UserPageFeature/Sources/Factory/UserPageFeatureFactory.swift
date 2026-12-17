@@ -84,7 +84,8 @@ public enum UserPageFeatureFactory {
         reportImproperFeedUseCase: ReportImproperFeedUseCase,
         logger: Logger? = nil,
         onFeedTapped: @escaping (FeedID) -> Void = { _ in },
-        onNovelTapped: @escaping (NovelID) -> Void = { _ in }
+        onNovelTapped: @escaping (NovelID) -> Void = { _ in },
+        onCollectionTapped: @escaping (CollectionID) -> Void = { _ in }
     ) -> some View {
         let viewModel = UserFeedListViewModel(
             userID: userID,
@@ -96,6 +97,11 @@ public enum UserPageFeatureFactory {
             reportImproperFeedUseCase: reportImproperFeedUseCase,
             logger: logger
         )
-        return UserFeedListView(viewModel: viewModel, onFeedTapped: onFeedTapped, onNovelTapped: onNovelTapped)
+        return UserFeedListView(
+            viewModel: viewModel,
+            onFeedTapped: onFeedTapped,
+            onNovelTapped: onNovelTapped,
+            onCollectionTapped: onCollectionTapped
+        )
     }
 }
