@@ -87,7 +87,7 @@ private extension CollectionPickerView {
     }
 
     var connectButton: some View {
-        WSSCTAButton(title: "해당 컬렉션 연결") {
+        WSSCTAButton(title: "해당 컬렉션 연결", titleSize: .medium) {
             guard let collection = viewModel.selectedConnectedCollection else { return }
             onComplete(collection)
         }

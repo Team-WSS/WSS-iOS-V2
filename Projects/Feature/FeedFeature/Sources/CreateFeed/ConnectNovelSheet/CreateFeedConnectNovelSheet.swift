@@ -99,6 +99,7 @@ struct CreateFeedConnectNovelSheet: View {
         if selectedNovelID != nil {
             WSSCTAButton(
                 title: "해당 작품 연결",
+                titleSize: .medium,
                 action: onConfirm
             )
             .padding(.horizontal, 16)

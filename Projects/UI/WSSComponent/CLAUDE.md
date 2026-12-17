@@ -227,6 +227,7 @@
   있는 탭만"(`selectedTab` 분기), 서재 필터는 "시트 전체"(`clearAll`)로 서로 다른 범위를 `action`
   클로저 안에서 각자 판단한다. 항상 `WSSCTAButton`과 나란히 쓰이며 그 배치(`HStack` +
   `Spacer().frame(width: 10)`)는 호출부 몫이다.
+- **`WSSCTAButton`의 글자 크기는 두 가지다(`titleSize`, #317)** — 기본 `.large`(`title1`)는 화면 전체의 주 행동(온보딩 "완료"·"웹소소 시작하기" 등), `.medium`(`title2`)은 **시트·필터 하단의 확정 버튼**(서재 필터·상세탐색 "작품 찾기", 내 피드 필터 "해당하는 글 보기", 글쓰기 "해당 작품/컬렉션 연결", 작품 평가 키워드 "N개 선택")이다. 높이·모양은 같고 글자만 다르다(사용자 확인). 한때 전부 `title1`로 고정돼 있어 시트 버튼이 시안보다 크고, 바로 옆 "초기화"(`WSSResetButton`, `title2`)와 굵기가 어긋났다. 아무 폰트나 받지 않고 두 case만 여는 건 의도 — 새 시트 CTA를 만들면 `.medium`을 빠뜨리지 말 것.
 - **`WSSSelectionCheckIcon`의 미선택 원은 배경에 따라 다른 에셋이다**(#317) — 기본 `icSelectNovelDefault`는 원이 `#F4F5F8`이라 **연한 색 카드(`wssPrimary20` `#F5F7FF`) 위에선 거의 안 보인다**. Figma는 카드 위에 `icSelectNovel`의 `default2` 변형(원 `#DDDDE3`)을 쓰므로 그런 자리엔 `background: .tinted`(→ `icSelectNovelDefault2`)를 넘긴다. 흰 배경 호출부는 기본값 `.white` 그대로. 체크 아이콘을 새 카드 위에 얹을 땐 Figma의 변형 이름부터 확인할 것.
 - **`WSSCollectionCard`는 body 끝에 `.compositingGroup()`을 둔다**(#317) — 카드를 `Button`(`.buttonStyle(.plain)`)으로 감싸면 눌림 흐림(opacity)이 카드 전체가 아니라 **겹쳐 놓인 표지마다 따로** 걸려, 누르는 순간 아래 표지가 비쳐 보인다(실측). 합성 그룹으로 묶어야 카드 한 장이 통째로 흐려진다. 겹친 이미지가 있는 다른 카드를 버튼으로 감쌀 때도 같은 처리가 필요하다 — 지우지 말 것.
 - **`WSSToastViewModifier`의 `.transition`·`.zIndex`는 `if isPresented`로 ZStack에 들어갔다 빠지는 바깥 `VStack`에 붙인다**(#317). 안쪽 `WSSToastView`에 붙이면 퇴장 트랜지션 동안 ZStack이 바깥 뷰를 zIndex 0으로 보고 `content` 뒤로 그려, 토스트가 사라지는 0.3초 동안 화면 요소(버튼·칩) 밑으로 깔렸다. 토스트가 떠 있는 동안엔 정상이라 스크린샷 한 장으론 안 보이고, 연속 캡처로만 드러난다.
