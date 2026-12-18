@@ -16,6 +16,7 @@ GitHub 위키는 폴더를 지원하지 않는다 — 저장소의 `Skills/`·`A
 """
 
 import glob
+import json
 import os
 import posixpath
 import re
@@ -25,6 +26,15 @@ SKILLS_DIR = ".claude/skills"
 AGENTS_DIR = ".claude/agents"
 SERVER = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
 REPO = os.environ.get("GITHUB_REPOSITORY", "Team-WSS/WSS-iOS-V2")
+# 분류 목록(순서·이모지 — skill_archive.py와 공유). 목록에 없거나 category가 빠진 스킬은 맨 뒤 "기타"로 모은다.
+CONFIG_PATH = ".github/skill-archive.json"
+try:
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        CATEGORIES = [(c["name"], c.get("emoji", "")) for c in json.load(f).get("categories", [])]
+except (OSError, json.JSONDecodeError, KeyError, TypeError) as e:
+    print(f"::warning::{CONFIG_PATH}를 읽지 못해 분류 없이 한 목록으로 만듦: {e}", flush=True)
+    CATEGORIES = []
+OTHER = ("기타", "📁")
 BRANCH = "develop"
 NOTICE = (
     "> 🤖 `skill-archive` 워크플로가 레포 원본에서 자동 생성한 페이지예요. "
@@ -76,6 +86,20 @@ def first_sentence(text):
     return m.group(1) if m else text
 
 
+def by_category(rows):
+    """(name, summary, category) 목록을 설정 순서대로 [((분류명, 이모지), [(name, summary)...]), ...]로 묶는다(빈 분류 생략)."""
+    known = dict(CATEGORIES)
+    groups = [(c, [(n, s) for n, s, cat in rows if cat == c[0]]) for c in CATEGORIES]
+    groups.append((OTHER, [(n, s) for n, s, cat in rows if cat not in known]))
+    return [(c, items) for c, items in groups if items]
+
+
+def category_label(category):
+    """스킬 페이지 상단 표기용 — 설정에 있으면 이모지를 붙이고, 없으면 기타."""
+    emoji = dict(CATEGORIES).get(category)
+    return f"{emoji} {category}".strip() if emoji is not None else f"{OTHER[1]} {OTHER[0]}"
+
+
 def skill_page(name, meta, body, src):
     issue_q = f"{SERVER}/{REPO}/issues?q=label%3Askill-archive+%22%5BSkill%5D+{name}%22+in%3Atitle"
     lines = [
@@ -84,6 +108,8 @@ def skill_page(name, meta, body, src):
         NOTICE,
         "",
         f"**{meta['short-description']}**" if meta.get("short-description") else "",
+        "",
+        f"분류: {category_label(meta.get('category', ''))}",
         "",
         "## 언제 쓰나",
         meta.get("description", "(description 없음)"),
@@ -120,17 +146,31 @@ def agent_page(name, meta, body, src):
     return "\n".join(l for l in lines if l is not None).rstrip() + "\n"
 
 
-def index_page(title, intro, rows, prefix):
-    out = [f"# {title}", "", NOTICE, "", intro, "", "| 이름 | 설명 |", "|---|---|"]
-    for name, summary in rows:
-        out.append(f"| [{name}]({prefix}{name}) | {cell(summary)} |")
-    return "\n".join(out) + "\n"
+def index_page(title, intro, rows, prefix, grouped=False):
+    """grouped=True면 rows는 (name, summary, category)이고 분류별 표로 나눈다(스킬). 아니면 표 하나(에이전트)."""
+    out = [f"# {title}", "", NOTICE, "", intro, ""]
+    sections = [(f"## {emoji} {cat}".rstrip(), items) for (cat, emoji), items in by_category(rows)] if grouped else [(None, rows)]
+    for heading, items in sections:
+        if heading:
+            out += [heading, ""]
+        out += ["| 이름 | 설명 |", "|---|---|"]
+        out += [f"| [{name}]({prefix}{name}) | {cell(summary)} |" for name, summary in items]
+        out.append("")
+    return "\n".join(out).rstrip() + "\n"
 
 
 def sidebar_block(skill_rows, agent_rows):
-    def group(icon, title, index, prefix, rows):
-        items = "\n".join(f"- [{name}]({prefix}{name})" for name, _ in rows)
+    def group(icon, title, index, prefix, rows, grouped=False):
         # <summary> 뒤 빈 줄이 있어야 안쪽 마크다운 목록이 렌더된다
+        if grouped:  # 스킬은 분류별 접이식 하위 목록으로
+            items = "\n\n".join(
+                f"<details open>\n<summary>{emoji} {cat} ({len(sub)})</summary>\n\n"
+                + "\n".join(f"- [{name}]({prefix}{name})" for name, _ in sub) + "\n\n</details>"
+                for (cat, emoji), sub in by_category(rows)
+            )
+            items = f"\n{items}"
+        else:
+            items = "\n".join(f"- [{name}]({prefix}{name})" for name, _ in rows)
         return (f"<details open>\n<summary><b>{icon} {title} ({len(rows)})</b></summary>\n\n"
                 f"- **[전체 목록]({index})**\n{items}\n\n</details>")
 
@@ -138,7 +178,7 @@ def sidebar_block(skill_rows, agent_rows):
         SIDEBAR_START,
         "**[🏠 Home](Home)**",
         "",
-        group("🧩", "Claude 스킬", "Claude-Skills", "Skill-", skill_rows),
+        group("🧩", "Claude 스킬", "Claude-Skills", "Skill-", skill_rows, grouped=True),
         "",
         group("🤖", "서브 에이전트", "Claude-Agents", "Agent-", agent_rows),
         SIDEBAR_END,
@@ -165,7 +205,7 @@ def main():
         name = path.split("/")[2]
         meta, body = parse(path)
         pages[f"Skills/Skill-{name}.md"] = skill_page(name, meta, body, path)
-        skill_rows.append((name, meta.get("short-description") or first_sentence(meta.get("description", ""))))
+        skill_rows.append((name, meta.get("short-description") or first_sentence(meta.get("description", "")), meta.get("category", "")))
 
     agent_rows = []
     for path in sorted(glob.glob(f"{AGENTS_DIR}/*.md")):
@@ -180,6 +220,7 @@ def main():
         "작업 흐름 속 쓰임새는 [docs/WORKFLOW.md]" f"({blob('docs/WORKFLOW.md')})의 \"스킬 체인\" 절을 보세요.",
         skill_rows,
         "Skill-",
+        grouped=True,
     )
     pages["Agents/Claude-Agents.md"] = index_page(
         "Claude 서브 에이전트",
