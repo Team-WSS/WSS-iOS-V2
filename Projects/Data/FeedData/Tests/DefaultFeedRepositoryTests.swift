@@ -193,6 +193,30 @@ struct DefaultFeedRepositoryTests {
         #expect(service.fetchedNovelQueries.last?.size == 37)
     }
 
+    // MARK: - fetchUserFeeds → LoadUserFeedsError (#321)
+
+    @Test("유저 피드 조회에서 USER-015는 privateProfile로 변환")
+    func fetchUserFeeds_user015_convertsToPrivateProfile() async {
+        let (sut, service) = makeRepository()
+        service.getUserFeedsResult = .failure(
+            NetworkingError.responseFailure(code: 403, body: ErrorResponse(code: "USER-015", message: "비공개 프로필"))
+        )
+
+        await #expect(throws: LoadUserFeedsError.privateProfile) {
+            try await sut.fetchUserFeeds(id: UserID(7), nickname: "상대", profileImage: nil, lastFeedID: FeedID(0))
+        }
+    }
+
+    @Test("유저 피드 조회의 그 밖의 실패는 공용 에러로 감싸 전달 — 401이면 repository(authenticationRequired)")
+    func fetchUserFeeds_otherFailure_wrapsRepositoryError() async {
+        let (sut, service) = makeRepository()
+        service.getUserFeedsResult = .failure(NetworkingError.responseFailure(code: 401, body: nil))
+
+        await #expect(throws: LoadUserFeedsError.repository(.authenticationRequired)) {
+            try await sut.fetchUserFeeds(id: UserID(7), nickname: "상대", profileImage: nil, lastFeedID: FeedID(0))
+        }
+    }
+
     // MARK: - addLike
 
     @Test("addLike 성공 시 올바른 feedID로 service 호출")

@@ -14,7 +14,7 @@ public protocol LoadUserFeedsUseCase: Sendable {
     func execute(userID: UserID,
                  nickname: String,
                  profileImage: URL?,
-                 lastFeedID: FeedID) async throws(RepositoryError) -> Paginated<TotalFeed>
+                 lastFeedID: FeedID) async throws(LoadUserFeedsError) -> Paginated<TotalFeed>
 }
 
 public final class DefaultLoadUserFeedsUseCase: LoadUserFeedsUseCase {
@@ -28,7 +28,7 @@ public final class DefaultLoadUserFeedsUseCase: LoadUserFeedsUseCase {
     public func execute(userID: UserID,
                         nickname: String,
                         profileImage: URL?,
-                        lastFeedID: FeedID) async throws(RepositoryError) -> Paginated<TotalFeed> {
+                        lastFeedID: FeedID) async throws(LoadUserFeedsError) -> Paginated<TotalFeed> {
         try await feedRepository.fetchUserFeeds(id: userID, nickname: nickname, profileImage: profileImage, lastFeedID: lastFeedID)
     }
 }

@@ -159,7 +159,7 @@ struct DefaultSocialRepositoryTests {
             NetworkingError.responseFailure(code: 409, body: ErrorResponse(code: "REPORT-002", message: "이미 신고했어요"))
         )
 
-        await #expect(throws: RepositoryError.alreadyReported) {
+        await #expect(throws: ReportError.alreadyReported) {
             try await sut.reportSpoilerFeed(id: FeedID(5))
         }
     }
@@ -171,7 +171,7 @@ struct DefaultSocialRepositoryTests {
             NetworkingError.responseFailure(code: 409, body: ErrorResponse(code: "REPORT-002", message: "이미 신고했어요"))
         )
 
-        await #expect(throws: RepositoryError.alreadyReported) {
+        await #expect(throws: ReportError.alreadyReported) {
             try await sut.reportImproperFeed(id: FeedID(6))
         }
     }
@@ -183,7 +183,7 @@ struct DefaultSocialRepositoryTests {
             NetworkingError.responseFailure(code: 409, body: ErrorResponse(code: "REPORT-004", message: "이미 신고했어요"))
         )
 
-        await #expect(throws: RepositoryError.alreadyReported) {
+        await #expect(throws: ReportError.alreadyReported) {
             try await sut.reportSpoilerComment(feedID: FeedID(1), commentID: CommentID(3))
         }
     }
@@ -195,8 +195,30 @@ struct DefaultSocialRepositoryTests {
             NetworkingError.responseFailure(code: 409, body: ErrorResponse(code: "REPORT-004", message: "이미 신고했어요"))
         )
 
-        await #expect(throws: RepositoryError.alreadyReported) {
+        await #expect(throws: ReportError.alreadyReported) {
             try await sut.reportImproperComment(feedID: FeedID(1), commentID: CommentID(4))
+        }
+    }
+
+    @Test("신고의 그 밖의 실패는 공용 에러로 감싸 전달 — 401이면 repository(authenticationRequired)")
+    func report_otherFailure_wrapsRepositoryError() async {
+        let (sut, service) = makeRepository()
+        service.postReportSpoilerFeedResult = .failure(NetworkingError.responseFailure(code: 401, body: nil))
+
+        await #expect(throws: ReportError.repository(.authenticationRequired)) {
+            try await sut.reportSpoilerFeed(id: FeedID(5))
+        }
+    }
+
+    @Test("댓글 신고는 피드용 코드(REPORT-002)를 alreadyReported로 보지 않는다")
+    func reportComment_feedCode_isNotAlreadyReported() async {
+        let (sut, service) = makeRepository()
+        service.postReportSpoilerCommentResult = .failure(
+            NetworkingError.responseFailure(code: 409, body: ErrorResponse(code: "REPORT-002", message: "피드 코드"))
+        )
+
+        await #expect(throws: ReportError.repository(.unknown)) {
+            try await sut.reportSpoilerComment(feedID: FeedID(1), commentID: CommentID(3))
         }
     }
 

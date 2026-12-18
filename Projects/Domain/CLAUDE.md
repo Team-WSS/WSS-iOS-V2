@@ -52,7 +52,8 @@ public struct Novel {
 
 ### Repository (프로토콜)
 - 계약만 정의. 구현은 Data 레이어.
-- 모든 throwing 함수는 **`throws(RepositoryError)`** (typed throws) 사용.
+- 모든 throwing 함수는 **`throws(RepositoryError)`** (typed throws) 사용. 그 기능에만 있는 실패 이유가 있으면
+  기능 에러(`throws(ReportError)` 등 — 기능 케이스 + `.repository(RepositoryError)`)로 던진다(아래 에러 절, #321).
 - 페이지네이션은 `BaseDomain`의 `Paginated<T>` 사용.
 
 ```swift
@@ -88,7 +89,7 @@ public final class DefaultLoadNovelUseCase: LoadNovelUseCase {
 
 ## 공통 타입 (BaseDomain)
 
-- `RepositoryError`: `networkUnavailable / authenticationRequired / serverUnavailable / invalidData / notFound / unknown`
+- `RepositoryError`: `networkUnavailable / authenticationRequired / serverUnavailable / invalidData / notFound / forbidden / unknown` — **케이스 고정**(ArchLint `repository-error-frozen`, #321). 기능 전용 실패는 그 도메인의 기능 에러(기능 케이스 + `.repository(RepositoryError)`)로 → `docs/CONVENTIONS.md` "기능 에러"
 - `Paginated<T>`, ID 래퍼(`WSSIdentifiers`), `Keyword`, `Rating`, `NovelGenre` 등
 - 공통 UseCase도 일부 존재 (예: `LoadTotalKeywordsUseCase`)
 

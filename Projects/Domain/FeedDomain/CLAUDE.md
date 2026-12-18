@@ -33,3 +33,6 @@
 - ⚠️ **`LoadFeedDetailUseCase` 프로토콜의 구현 클래스명은 `DefaultLoadFeedDetailUseCase`가 아니라 `DefaultLoadFeedUseCase`다**(파일 `UseCase/FeedDetail/LoadFeedDetailUseCase.swift`) — 다른 Default 구현체는 전부 프로토콜명 그대로라(`DefaultDeleteFeedUseCase` 등) 관례를 따라 이름을 추측하면 컴파일 에러로 걸린다(App #196에서 실측). 리네임하면 이 문서도 같이 고칠 것.
 - ⚠️ **`EditFeedUseCase.execute(feedID:editedFeed:imageDatas:)`는 이미지를 부분 수정이 아니라 전체 교체로 받는다** — `attachedImages: [AttachedImageID]`는 순서·목록만 있고 실제 바이트는 별도 `imageDatas: [Data]`로 같이 넘겨야 하는데, 기존에 이미 업로드된 이미지는 URL만 있어 바이트가 없다. **수정 시 기존 이미지를 유지하려면 호출 측(Feature)이 그 URL들을 먼저 다운로드해 `imageDatas`에 다시 실어 보내야 한다** — 그냥 빈 이미지로 제출하면 서버 응답이 기존 이미지를 지워버린다(사용자 확정, #197). 이 도메인엔 "기존 이미지 유지"를 표현하는 별도 파라미터가 없다.
 - **글 저장(`submitFeed`/`editFeed`와 두 저장 UseCase)은 `RepositoryError`가 아니라 `SubmitFeedError`를 던진다**(#317). 저장에만 있는 실패 이유(연결 컬렉션 거부 `.unavailableCollection`)를 공용 `RepositoryError`에 넣으면 공용 에러가 화면마다의 사정으로 불어나서다. 그 밖의 실패는 `.repository(RepositoryError)`로 감싸 세션 만료·네트워크 같은 공용 처리를 그대로 탄다 — 저장에 새 실패 이유가 생기면 이 타입에 케이스를 더한다.
+- **타 유저 피드 조회(`fetchUserFeeds`/`LoadUserFeedsUseCase`)는 `LoadUserFeedsError`를 던진다**(#321) — `.privateProfile`
+  (서버 `USER-015`)은 이 조회에만 있는 실패라 공용 `RepositoryError`에 두지 않는다(`RepositoryError`는 ArchLint가 고정). 같은
+  의미의 케이스가 ProfileDomain `ProfileAccessError`에도 있지만, FeedDomain이 ProfileDomain을 의존하지 않도록 일부러 따로 둔다.

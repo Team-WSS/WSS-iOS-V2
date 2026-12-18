@@ -11,7 +11,7 @@ import Foundation
 import BaseDomain
 
 public protocol ReportSpoilerCommentUseCase: Sendable {
-    func execute(feedID: FeedID, commentID: CommentID) async throws(RepositoryError)
+    func execute(feedID: FeedID, commentID: CommentID) async throws(ReportError)
 }
 
 public final class DefaultReportSpoilerCommentUseCase: ReportSpoilerCommentUseCase {
@@ -21,7 +21,7 @@ public final class DefaultReportSpoilerCommentUseCase: ReportSpoilerCommentUseCa
         self.repository = repository
     }
 
-    public func execute(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) {
+    public func execute(feedID: FeedID, commentID: CommentID) async throws(ReportError) {
         try await repository.reportSpoilerComment(feedID: feedID, commentID: commentID)
     }
 }

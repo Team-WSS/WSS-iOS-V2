@@ -11,7 +11,7 @@ import Foundation
 import BaseDomain
 
 public protocol ReportImproperFeedUseCase: Sendable {
-    func execute(id: FeedID) async throws(RepositoryError)
+    func execute(id: FeedID) async throws(ReportError)
 }
 
 public final class DefaultReportImproperFeedUseCase: ReportImproperFeedUseCase {
@@ -21,7 +21,7 @@ public final class DefaultReportImproperFeedUseCase: ReportImproperFeedUseCase {
         self.repository = repository
     }
     
-    public func execute(id: FeedID) async throws(RepositoryError) {
+    public func execute(id: FeedID) async throws(ReportError) {
         try await repository.reportImproperFeed(id: id)
     }
 }

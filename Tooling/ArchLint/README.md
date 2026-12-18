@@ -9,7 +9,7 @@
 
 ## 구조
 
-- `Sources/ArchLintCore/` — 아키텍처 규칙 12개 + 테스트 명세 규칙 14개(`Test*Rule`, #293) + 스캔/파싱 로직(라이브러리)
+- `Sources/ArchLintCore/` — 아키텍처 규칙 13개 + 테스트 명세 규칙 14개(`Test*Rule`, #293) + 스캔/파싱 로직(라이브러리)
 - `Sources/ArchLint/` — 얇은 실행 파일(`main.swift` → `runArchLint(...)` 호출)
 - `Sources/MutationCore/` + `Sources/Mutate/` — 뮤테이션 도구(#293, 아래 "테스트 명세 규칙" 참고)
 - `Tests/ArchLintCoreTests/`·`Tests/MutationCoreTests/` — 규칙·도구 자체 테스트
@@ -51,6 +51,7 @@ CI(`GITHUB_ACTIONS=true`)에서는 `::error`/`::warning` 주석도 emit 해 위�
 | ⑫ Factory 배타성 | `factory-exclusivity` | **error** | `Projects/Data/<Module>` (모듈 단위) | ⑪의 짝 — Data 모듈의 top-level public은 `*DataFactory` **하나뿐**이어야 한다(Repository·Service·Mapper·DTO·Logger 등 나머지는 internal). "상위 레이어는 Factory만 안다"를 조인다. 타입 내부 멤버 public은 바깥이 internal이면 무해라 top-level만 본다. BaseData 제외. |
 | ⑬ Feature Factory 배타성 | `feature-exclusivity` | **error** | `Projects/Feature/<Module>` (모듈 단위) | ⑫를 Feature로 옮김 — Feature 모듈의 top-level public은 `*FeatureFactory`만(⑫의 `*DataFactory`와 대칭 · View·VM·상태는 internal, Factory는 `some View` 반환). Data와 달리 **조립 seam 예외**: `Sources/Navigation/`의 **계약 타입(typealias·protocol + `*Route` enum, #253)만** 허용(App이 Feature 간 직접 의존 없이 콘텐츠 주입/화면 전환 의도 수신 — 같은 폴더라도 구체 View/VM·Route 아닌 enum은 위반). 판정 로직은 ⑫와 `publicTopLevelOffense` 공유(접미사만 `Factory`). `extension`은 외부 public 타입에 public 멤버를 붙일 때만 노출로 본다(로컬 internal 타입 확장은 제외). |
 | ⑭ Feature 라우트 콜백 | `feature-route-callback` | warning | `Projects/{Feature}/**/Sources` | Feature **public 함수**(사실상 Factory 진입점 — ⑬이 그 외 public을 막음)의 `on…Tapped:`/`on…Selected:` 클로저 파라미터 금지 — 화면 전환 의도는 모듈 `*Route` enum + `onRoute:` 하나로(#253, 정본 `NovelDetailFeature/Sources/Navigation/NovelDetailRoute.swift`). 네이밍 관행 기반 프록시라 warning(비-라우팅 콜백 `onSubmitted`/`onSaved` 등 과거형 네이밍은 정상적으로 안 걸림). internal 서브뷰의 로컬 콜백은 대상 아님. |
+| ⑮ 공용 에러 고정 | `repository-error-frozen` | **error** | `Projects/Domain/**/Sources`의 `enum RepositoryError` | 케이스 목록이 규칙 코드의 허용 목록(`RepositoryErrorFrozenRule.allowedCases`)과 정확히 같아야 한다 — 추가도 삭제도 위반(#321). 기능 전용 실패 이유는 그 기능 도메인의 전용 에러(`SubmitFeedError`·`ReportError` 모양: 기능 케이스 + `.repository(RepositoryError)`)로. 정말 공용 케이스가 필요하면 허용 목록을 고쳐 PR diff로 리뷰받는다. 선언 위치를 옮겨도 Domain `Sources` 안이면 계속 검사. |
 
 ## 테스트 명세 규칙 (#293)
 

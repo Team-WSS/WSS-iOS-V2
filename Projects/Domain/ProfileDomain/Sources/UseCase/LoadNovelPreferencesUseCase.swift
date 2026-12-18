@@ -11,7 +11,7 @@ import Foundation
 import BaseDomain
 
 public protocol LoadNovelPreferencesUseCase: Sendable {
-    func execute(_ target: ProfileTarget) async throws(RepositoryError) -> NovelPreference
+    func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> NovelPreference
 }
 
 public final class DefaultLoadNovelPreferencesUseCase: LoadNovelPreferencesUseCase {
@@ -27,7 +27,7 @@ public final class DefaultLoadNovelPreferencesUseCase: LoadNovelPreferencesUseCa
         self.loadTotalKeywordsUseCase = loadTotalKeywordsUseCase
     }
 
-    public func execute(_ target: ProfileTarget) async throws(RepositoryError) -> NovelPreference {
+    public func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> NovelPreference {
         let cachedKeywords = (try? await loadTotalKeywordsUseCase.execute())?.flatMap(\.keywords) ?? []
         return try await profileRepository.fetchNovelPreferences(target, cachedKeywords: cachedKeywords)
     }

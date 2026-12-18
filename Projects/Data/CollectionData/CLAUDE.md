@@ -22,7 +22,7 @@
   `401`도 `AUTH-000`/`AUTH-001`/`AUTH-003`으로 갈린다. 지금 `DefaultCollectionRepository`는 공용
   `NetworkingError.toRepositoryError()`만 쓴다 — Feature가 아직 없어 코드별 구분을 미뤄뒀다.
   화면에서만 의미가 다른 코드가 필요해지면 공용 변환에 섞지 말고 이 모듈의 리포지토리 메서드에서 변환할 것
-  (`RepositoryError.privateProfile` 선례 — `BaseDomain/CLAUDE.md`).
+  — 단 `RepositoryError`엔 케이스를 못 더한다(ArchLint 고정, #321). 기능 전용 에러를 CollectionDomain에 만들 것(`SubmitFeedError`·`ProfileAccessError` 선례).
 - 커서는 **서버가 발급한 불투명 문자열**이다. 마지막 아이템 ID로 유도하거나 파싱하지 말고 받은 값을 그대로 되돌려 보낸다.
 - **Query DTO는 `Encodable`이 아니라 `QueryItemConvertible`(Networking)을 준수해야 한다.** `Encodable`만 붙이면
   `.convertible(query)`에서 "does not conform" 컴파일 에러가 난다. 기본 구현이 nil 값을 쿼리에서 알아서 빼주므로

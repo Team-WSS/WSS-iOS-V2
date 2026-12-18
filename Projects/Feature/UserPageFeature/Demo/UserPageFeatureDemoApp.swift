@@ -504,7 +504,7 @@ private struct DemoUpdateProfileUseCase: UpdateProfileUseCase {
     }
 }
 
-/// 유저 ID `999`는 "비공개 프로필" 데모 시나리오(`RepositoryError.privateProfile`) 확인용 —
+/// 유저 ID `999`는 "비공개 프로필" 데모 시나리오(`ProfileAccessError`·`LoadUserFeedsError`의 `.privateProfile`) 확인용 —
 /// `USER-015` 응답을 이 세 UseCase(장르·작품 취향, 피드) 각각에서 흉내낸다.
 private let demoPrivateProfileUserID = UserID(999)
 
@@ -513,7 +513,7 @@ private let demoPrivateProfileUserID = UserID(999)
 private let demoNotFoundProfileUserID = UserID(998)
 
 private struct DemoLoadGenrePreferencesUseCase: LoadGenrePreferencesUseCase {
-    func execute(_ target: ProfileTarget) async throws(RepositoryError) -> [GenrePreference] {
+    func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> [GenrePreference] {
         try? await Task.sleep(nanoseconds: 500_000_000)
         if case .user(demoPrivateProfileUserID) = target {
             throw .privateProfile
@@ -529,7 +529,7 @@ private struct DemoLoadGenrePreferencesUseCase: LoadGenrePreferencesUseCase {
 }
 
 private struct DemoLoadNovelPreferencesUseCase: LoadNovelPreferencesUseCase {
-    func execute(_ target: ProfileTarget) async throws(RepositoryError) -> NovelPreference {
+    func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> NovelPreference {
         try? await Task.sleep(nanoseconds: 500_000_000)
         if case .user(demoPrivateProfileUserID) = target {
             throw .privateProfile
@@ -593,7 +593,7 @@ private struct DemoLoadUserRegisteredNovelStatsUseCase: LoadUserRegisteredNovelS
 }
 
 private struct DemoLoadUserFeedsUseCase: LoadUserFeedsUseCase {
-    func execute(userID: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(RepositoryError) -> Paginated<TotalFeed> {
+    func execute(userID: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(LoadUserFeedsError) -> Paginated<TotalFeed> {
         try? await Task.sleep(nanoseconds: 500_000_000)
         if userID == demoPrivateProfileUserID {
             throw .privateProfile
@@ -661,13 +661,13 @@ private struct DemoBlockUserUseCase: BlockUserUseCase {
 }
 
 private struct DemoReportSpoilerFeedUseCase: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {
+    func execute(id: FeedID) async throws(ReportError) {
         try? await Task.sleep(nanoseconds: 500_000_000)
     }
 }
 
 private struct DemoReportImproperFeedUseCase: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {
+    func execute(id: FeedID) async throws(ReportError) {
         try? await Task.sleep(nanoseconds: 500_000_000)
     }
 }

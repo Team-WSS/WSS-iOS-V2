@@ -34,11 +34,11 @@ struct ReportImproperCommentUseCaseTests {
     @Test("댓글 부적절 콘텐츠 신고 중 에러가 발생하면 그대로 전달한다")
     func propagatesRepositoryError() async {
         let repo = MockSocialRepository()
-        repo.reportImproperCommentResult = .failure(.serverUnavailable)
+        repo.reportImproperCommentResult = .failure(.repository(.serverUnavailable))
 
         let sut = DefaultReportImproperCommentUseCase(repository: repo)
 
-        await #expect(throws: RepositoryError.serverUnavailable) {
+        await #expect(throws: ReportError.repository(.serverUnavailable)) {
             try await sut.execute(feedID: FeedID(1), commentID: CommentID(8))
         }
 

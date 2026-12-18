@@ -49,9 +49,9 @@ public final class MockSocialRepository: SocialRepository {
 
     public var reportSpoilerFeedCallCount = 0
     public var reportedSpoilerFeedIDs: [FeedID] = []
-    public var reportSpoilerFeedResult: Result<Void, RepositoryError> = .success(())
+    public var reportSpoilerFeedResult: Result<Void, ReportError> = .success(())
 
-    public func reportSpoilerFeed(id: FeedID) async throws(RepositoryError) {
+    public func reportSpoilerFeed(id: FeedID) async throws(ReportError) {
         reportSpoilerFeedCallCount += 1
         reportedSpoilerFeedIDs.append(id)
         _ = try reportSpoilerFeedResult.get()
@@ -59,9 +59,9 @@ public final class MockSocialRepository: SocialRepository {
 
     public var reportImproperFeedCallCount = 0
     public var reportedImproperFeedIDs: [FeedID] = []
-    public var reportImproperFeedResult: Result<Void, RepositoryError> = .success(())
+    public var reportImproperFeedResult: Result<Void, ReportError> = .success(())
 
-    public func reportImproperFeed(id: FeedID) async throws(RepositoryError) {
+    public func reportImproperFeed(id: FeedID) async throws(ReportError) {
         reportImproperFeedCallCount += 1
         reportedImproperFeedIDs.append(id)
         _ = try reportImproperFeedResult.get()
@@ -72,9 +72,9 @@ public final class MockSocialRepository: SocialRepository {
     public var reportSpoilerCommentCallCount = 0
     public var reportedSpoilerCommentFeedIDs: [FeedID] = []
     public var reportedSpoilerCommentIDs: [CommentID] = []
-    public var reportSpoilerCommentResult: Result<Void, RepositoryError> = .success(())
+    public var reportSpoilerCommentResult: Result<Void, ReportError> = .success(())
 
-    public func reportSpoilerComment(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) {
+    public func reportSpoilerComment(feedID: FeedID, commentID: CommentID) async throws(ReportError) {
         reportSpoilerCommentCallCount += 1
         reportedSpoilerCommentFeedIDs.append(feedID)
         reportedSpoilerCommentIDs.append(commentID)
@@ -84,9 +84,9 @@ public final class MockSocialRepository: SocialRepository {
     public var reportImproperCommentCallCount = 0
     public var reportedImproperCommentFeedIDs: [FeedID] = []
     public var reportedImproperCommentIDs: [CommentID] = []
-    public var reportImproperCommentResult: Result<Void, RepositoryError> = .success(())
+    public var reportImproperCommentResult: Result<Void, ReportError> = .success(())
 
-    public func reportImproperComment(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) {
+    public func reportImproperComment(feedID: FeedID, commentID: CommentID) async throws(ReportError) {
         reportImproperCommentCallCount += 1
         reportedImproperCommentFeedIDs.append(feedID)
         reportedImproperCommentIDs.append(commentID)

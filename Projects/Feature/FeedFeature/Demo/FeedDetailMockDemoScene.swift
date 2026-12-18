@@ -118,19 +118,19 @@ private struct DemoMockFailingDeleteCommentUseCase: DeleteCommentUseCase {
 }
 
 private struct DemoMockReportSpoilerFeedUseCase: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) { }
+    func execute(id: FeedID) async throws(ReportError) { }
 }
 
 private struct DemoMockReportImproperFeedUseCase: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) { }
+    func execute(id: FeedID) async throws(ReportError) { }
 }
 
 private struct DemoMockReportSpoilerCommentUseCase: ReportSpoilerCommentUseCase {
-    func execute(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) { }
+    func execute(feedID: FeedID, commentID: CommentID) async throws(ReportError) { }
 }
 
 private struct DemoMockReportImproperCommentUseCase: ReportImproperCommentUseCase {
-    func execute(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) { }
+    func execute(feedID: FeedID, commentID: CommentID) async throws(ReportError) { }
 }
 
 private struct DemoMockLoadProfileUseCase: LoadProfileUseCase {

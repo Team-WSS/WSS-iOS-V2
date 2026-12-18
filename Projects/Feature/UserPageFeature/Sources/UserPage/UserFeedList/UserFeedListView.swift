@@ -284,7 +284,7 @@ private let scrollCoordinateSpace = "UserFeedListScroll"
 }
 
 private struct PreviewLoadUserFeedsUseCase: LoadUserFeedsUseCase {
-    func execute(userID: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(RepositoryError) -> Paginated<TotalFeed> {
+    func execute(userID: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(LoadUserFeedsError) -> Paginated<TotalFeed> {
         let feeds = (1...8).map { index in
             TotalFeed(
                 feedId: FeedID(index),
@@ -311,9 +311,9 @@ private struct PreviewFeedLikeUseCase: FeedLikeUseCase {
 }
 
 private struct PreviewReportSpoilerFeedUseCase: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {}
+    func execute(id: FeedID) async throws(ReportError) {}
 }
 
 private struct PreviewReportImproperFeedUseCase: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {}
+    func execute(id: FeedID) async throws(ReportError) {}
 }

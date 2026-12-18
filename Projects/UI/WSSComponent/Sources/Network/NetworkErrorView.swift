@@ -51,7 +51,7 @@ public struct NetworkErrorView: View {
     // MARK: - Copy (RepositoryError 3분류)
 
     // serverUnavailable(5xx) / networkUnavailable(오프라인)만 명시하고 나머지는 default("일시적 오류")로
-    // 흡수한다 — authenticationRequired·notFound·forbidden·privateProfile은 설계상 이 뷰로 오지 않지만
+    // 흡수한다 — authenticationRequired·notFound·forbidden은 설계상 이 뷰로 오지 않지만
     // (각각 로그인 라우팅·전용 안내로 분기), 실수로 넘어와도 크래시·오분류 없이 안전하게 폴백한다.
     private var title: String {
         switch error {

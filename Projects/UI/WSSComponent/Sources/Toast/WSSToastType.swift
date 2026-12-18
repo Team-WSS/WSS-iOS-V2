@@ -18,10 +18,10 @@ public enum WSSToastType {
     /// (`UserPageFeature`, 사용자 확정).
     case noCollections
     /// 이미 신고한 피드에 같은 종류(스포일러/부적절)의 신고를 다시 시도했을 때(#255 QA —
-    /// 서버 `REPORT-002` → `RepositoryError.alreadyReported`).
+    /// 서버 `REPORT-002` → `ReportError.alreadyReported`).
     case alreadyReportedFeed
     /// 이미 신고한 댓글에 같은 종류의 신고를 다시 시도했을 때(#255 QA — 서버 `REPORT-004` →
-    /// `RepositoryError.alreadyReported`). 피드/댓글 문구를 분리해달라는 요청으로 `alreadyReportedFeed`와 나뉜다.
+    /// `ReportError.alreadyReported`). 피드/댓글 문구를 분리해달라는 요청으로 `alreadyReportedFeed`와 나뉜다.
     case alreadyReportedComment
 
     case novelAlreadyConnected

@@ -32,11 +32,11 @@ struct ReportImproperFeedUseCaseTests {
     @Test("피드 부적절 콘텐츠 신고 중 에러가 발생하면 그대로 전달한다")
     func propagatesRepositoryError() async {
         let repo = MockSocialRepository()
-        repo.reportImproperFeedResult = .failure(.unknown)
+        repo.reportImproperFeedResult = .failure(.repository(.unknown))
 
         let sut = DefaultReportImproperFeedUseCase(repository: repo)
 
-        await #expect(throws: RepositoryError.unknown) {
+        await #expect(throws: ReportError.repository(.unknown)) {
             try await sut.execute(id: FeedID(4))
         }
 

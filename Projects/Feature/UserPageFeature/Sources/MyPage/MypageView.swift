@@ -256,7 +256,7 @@ private struct PreviewLoadProfileUseCase: LoadProfileUseCase {
 }
 
 private struct PreviewLoadGenrePreferencesUseCase: LoadGenrePreferencesUseCase {
-    func execute(_ target: ProfileTarget) async throws(RepositoryError) -> [GenrePreference] {
+    func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> [GenrePreference] {
         [
             GenrePreference(genre: .BL, count: 1003),
             GenrePreference(genre: .fantasy, count: 30),
@@ -268,7 +268,7 @@ private struct PreviewLoadGenrePreferencesUseCase: LoadGenrePreferencesUseCase {
 }
 
 private struct PreviewLoadNovelPreferencesUseCase: LoadNovelPreferencesUseCase {
-    func execute(_ target: ProfileTarget) async throws(RepositoryError) -> NovelPreference {
+    func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> NovelPreference {
         NovelPreference(
             attractivePoints: [.character, .relationship, .material],
             keywords: [KeywordPreference(keyword: Keyword(id: KeywordID(1), name: "안녕"), count: 2)]

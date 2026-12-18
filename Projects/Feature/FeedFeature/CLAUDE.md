@@ -130,7 +130,7 @@
   재시도 버튼이 "눌러도 반응 없는" 상태가 된다 — NovelDetail `selectTab`에서 실측된 함정). 사용자 액션
   실패(좋아요·삭제·신고)는 `isActionFailedToastPresented` → `.networkDelay` 토스트(FeedDetail과 동일 lane).
   - ⚠️ **`reportFeed`만은 이미 신고한 경우를 그 lane과 분리한다**(#255 QA) — 서버 `REPORT-002`/`REPORT-004`
-    (`RepositoryError.alreadyReported`)면 `isActionFailedToastPresented` 대신 `isAlreadyReportedToastPresented`
+    (`ReportError.alreadyReported`)면 `isActionFailedToastPresented` 대신 `isAlreadyReportedToastPresented`
     → 전용 `WSSToastType.alreadyReportedFeed` 토스트("이미 신고한 피드예요")로 안내하고, 그 외 실패는 위
     일반 액션 실패 lane 그대로다.
   - ⚠️ **인증 만료 라우팅(`onAuthenticationRequired`)은 여전히 없다**(`App/FeedRootView` 주석 참고) — 계약상
@@ -151,7 +151,7 @@
   ⚠️ **`reportSpoiler`/`reportImproper`는 #255 QA로 더 이상 `try?`가 아니다** — 예전엔 성공·실패를 구분 못 해
   **에러를 삼킨 채 항상 "신고가 완료됐습니다" 알럿으로 전환**하는 버그가 있었다(이미 신고한 피드/댓글을 다시
   신고해도 완료로 뜸). 지금은 두 함수가 `Bool`을 반환해 `confirmAlert`가 성공일 때만 완료 알럿으로 전환하고,
-  실패 시(특히 서버 `REPORT-002`/`REPORT-004` → `RepositoryError.alreadyReported`) `state.alreadyReportedTarget`
+  실패 시(특히 서버 `REPORT-002`/`REPORT-004` → `ReportError.alreadyReported`) `state.alreadyReportedTarget`
   (`.feed`/`.comment`로 문구 분리, `WSSToastType.alreadyReportedFeed`/`.alreadyReportedComment`)을 세운다 —
   단 이 실패도 **여전히 auth 라우팅엔 안 태운다**(위 문단의 정책 그대로, 방식만 `try?`→`do/catch`로 바뀜).
 

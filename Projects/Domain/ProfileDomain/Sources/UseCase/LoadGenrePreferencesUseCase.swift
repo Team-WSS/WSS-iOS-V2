@@ -11,7 +11,7 @@ import Foundation
 import BaseDomain
 
 public protocol LoadGenrePreferencesUseCase: Sendable {
-    func execute(_ target: ProfileTarget) async throws(RepositoryError) -> [GenrePreference]
+    func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> [GenrePreference]
 }
 
 public final class DefaultLoadGenrePreferencesUseCase: LoadGenrePreferencesUseCase {
@@ -22,7 +22,7 @@ public final class DefaultLoadGenrePreferencesUseCase: LoadGenrePreferencesUseCa
         self.profileRepository = profileRepository
     }
     
-    public func execute(_ target: ProfileTarget) async throws(RepositoryError) -> [GenrePreference] {
+    public func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> [GenrePreference] {
         try await profileRepository.fetchGenrePreferences(target)
     }
 }

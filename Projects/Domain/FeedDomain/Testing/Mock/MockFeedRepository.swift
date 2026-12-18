@@ -36,7 +36,7 @@ public final class MockFeedRepository: FeedRepository {
     public var fetchDetailResult: Result<FeedDetail, RepositoryError>!
 
     public var fetchSosoFeedsResult: Result<Paginated<TotalFeed>, RepositoryError>!
-    public var fetchUserFeedsResult: Result<Paginated<TotalFeed>, RepositoryError>!
+    public var fetchUserFeedsResult: Result<Paginated<TotalFeed>, LoadUserFeedsError>!
     public var fetchMyFeedsResult: Result<Paginated<TotalFeed>, RepositoryError>!
     public var fetchNovelFeedsResult: Result<Paginated<TotalFeed>, RepositoryError>!
 
@@ -101,7 +101,7 @@ public final class MockFeedRepository: FeedRepository {
         }
     }
 
-    public func fetchUserFeeds(id: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(RepositoryError) -> Paginated<TotalFeed> {
+    public func fetchUserFeeds(id: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(LoadUserFeedsError) -> Paginated<TotalFeed> {
         fetchedUserFeeds.append((id, nickname, profileImage, lastFeedID))
         switch fetchUserFeedsResult {
         case .success(let value):

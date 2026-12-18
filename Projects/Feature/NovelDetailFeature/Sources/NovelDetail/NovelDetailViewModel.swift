@@ -692,7 +692,13 @@ private extension NovelDetailViewModel {
             state.presentedFeedAlert = spoiler ? .reportSpoilerCompleted : .reportImproperCompleted
         } catch {
             guard !isClosing, !Task.isCancelled else { return }
-            presentError(error, as: error == .alreadyReported ? .reportFeedAlreadyReported : .reportFeedFailed)
+            switch error {
+            case .alreadyReported:
+                presentError(error, as: .reportFeedAlreadyReported)
+            case .repository(let error):
+                // 공용 에러를 풀어 넘긴다 — presentError가 RepositoryError로 인증 만료를 판별해 로그인으로 보낸다.
+                presentError(error, as: .reportFeedFailed)
+            }
         }
     }
 

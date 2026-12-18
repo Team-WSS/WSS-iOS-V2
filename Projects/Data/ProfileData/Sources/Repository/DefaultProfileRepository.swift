@@ -229,7 +229,7 @@ struct DefaultProfileRepository: ProfileRepository {
         }
     }
 
-    public func fetchGenrePreferences(_ target: ProfileTarget) async throws(RepositoryError) -> [GenrePreference] {
+    public func fetchGenrePreferences(_ target: ProfileTarget) async throws(ProfileAccessError) -> [GenrePreference] {
         let action = ProfileAction.fetchGenrePreferences
         
         do {
@@ -244,19 +244,19 @@ struct DefaultProfileRepository: ProfileRepository {
                 throw .privateProfile
             }
             logger?.logNetworkError(action: action.name, error: error)
-            throw error.toRepositoryError()
+            throw .repository(error.toRepositoryError())
         } catch let error as MappingError {
             logger?.logMappingError(action: action.name, error: error)
-            throw .invalidData
+            throw .repository(.invalidData)
         } catch let error as RepositoryError {
-            throw error
+            throw .repository(error)
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
     }
 
-    public func fetchNovelPreferences(_ target: ProfileTarget, cachedKeywords: [Keyword]) async throws(RepositoryError) -> NovelPreference {
+    public func fetchNovelPreferences(_ target: ProfileTarget, cachedKeywords: [Keyword]) async throws(ProfileAccessError) -> NovelPreference {
         let action = ProfileAction.fetchNovelPreferences
 
         do {
@@ -275,15 +275,15 @@ struct DefaultProfileRepository: ProfileRepository {
                 throw .privateProfile
             }
             logger?.logNetworkError(action: action.name, error: error)
-            throw error.toRepositoryError()
+            throw .repository(error.toRepositoryError())
         } catch let error as MappingError {
             logger?.logMappingError(action: action.name, error: error)
-            throw .invalidData
+            throw .repository(.invalidData)
         } catch let error as RepositoryError {
-            throw error
+            throw .repository(error)
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
     }
 
