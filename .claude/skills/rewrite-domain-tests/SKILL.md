@@ -3,6 +3,7 @@ name: rewrite-domain-tests
 description: WSS-iOS-V2에서 아직 "테스트=기능 명세" 기준으로 안 바뀐 Domain 모듈의 테스트를 다시 쓸 때 사용한다(#293에서 Auth·NovelReview·Base·Collection에 한 과정 그대로). 모듈명을 받아 ① 현재 소스와 기존 테스트 읽기(기존 테스트는 실제 사고 기록만 추림) → ② 기준 모듈(NovelReviewDomain)을 본떠 테스트 목록 초안 → ③ 사람이 목록 승인 → ④ 테스트 재작성·넘기기 테스트 정리 → ⑤ ArchLint 적용 범위에 추가·검사 통과·TEST_SPEC.md 생성 → ⑥ 사람이 본문 훑기 → ⑦ 뮤테이션 도구 실행·살아남은 버그를 사람이 판단, 까지 단계별 게이트로 진행한다. "도메인 테스트 다시 쓰자", "이 모듈 테스트 명세로 바꾸자", 또는 "/rewrite-domain-tests <ModuleName>" 같은 요청에 트리거. 새 코드를 TDD로 쓰는 일이나 Feature/Data 테스트는 범위 밖.
 metadata:
   short-description: Domain 모듈 테스트를 기능 명세로 재작성 (목록 합의 → 재작성 → ArchLint → 본문 확인 → 뮤테이션), 단계별 게이트
+  category: 테스트
 ---
 
 # Rewrite Domain Tests — Domain 테스트를 기능 명세로 재작성 (WSS-iOS-V2)

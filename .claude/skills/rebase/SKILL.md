@@ -3,6 +3,7 @@ name: rebase
 description: WSS-iOS-V2에서, 작업 브랜치를 다른 브랜치 위로 rebase할 때 사용한다(머지 직전이 아니어도, 작업 중 최신 변경을 끌어올 때도). 기본 후보는 develop이고, 감지된 다른 후보(스택 베이스 브랜치·직전 체크아웃 브랜치)도 함께 제시해 사용자가 고르며, 목록에 없으면 직접 브랜치명을 입력할 수도 있다. ① base 선택 → ② preflight → ③ rebase(충돌 시 멈추고 사용자와 함께 해결) → ④ 승인 후 force-with-lease push, 순으로 진행한다. "리베이스 해줘", "브랜치 최신화", "develop 반영해줘", 또는 "/rebase [base브랜치]" 같은 요청에 트리거. 머지 직전 정리는 대신 `ready-merge`를 쓴다. ⚠️ force-push는 외부로 나가는 비가역 작업 → 승인 후에만 실행한다.
 metadata:
   short-description: 작업 브랜치를 사용자가 고른 base(기본 develop) 위로 rebase + 승인 시 force-with-lease push
+  category: 작업 흐름
 ---
 
 # Rebase — 작업 브랜치를 base 위로 리베이스 (WSS-iOS-V2)
