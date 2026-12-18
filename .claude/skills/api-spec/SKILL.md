@@ -3,6 +3,7 @@ name: api-spec
 description: WSS-iOS-V2에서 서버 API 스펙(OpenAPI/Swagger)이 필요할 때 사용한다. Data 레이어 DTO·Endpoint를 짜기 전, Domain Entity 필드셋을 확정하기 전, 또는 응답 필드·에러 코드를 확인할 때 dev 서버 OpenAPI 명세를 받아 읽는다. "API 스펙 확인해줘", "스웨거 봐줘", "이 엔드포인트 응답이 뭐야", "/api-spec <키워드>" 같은 요청에 트리거.
 metadata:
   short-description: 서버 OpenAPI 명세 조회 (Swagger UI 링크 대신 JSON 직접 열람)
+  category: 개발 보조
 ---
 
 # API Spec — 서버 OpenAPI 명세 조회 (WSS-iOS-V2)

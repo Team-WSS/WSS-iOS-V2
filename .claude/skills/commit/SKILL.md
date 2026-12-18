@@ -3,6 +3,7 @@ name: commit
 description: WSS-iOS-V2 프로젝트에서, 이번 Claude Code 세션에 Edit/Write로 만지거나 새로 만든 파일만 골라 커밋할 때 사용한다. commit-all(전부 스테이징)·commit-staged(이미 스테이징된 것만)와 달리 세션이 건드린 파일만 선택적으로 스테이징한다. "방금 바꾼 거 커밋", "세션 변경분 커밋", 또는 "/commit" 같은 요청에 트리거. 커밋 양식은 `[Type] #이슈 - 내용`으로 고정.
 metadata:
   short-description: 이번 세션에 Claude가 수정한 파일만 WSS 양식으로 커밋
+  category: 커밋
 ---
 
 # Commit Session Changes (WSS-iOS-V2)

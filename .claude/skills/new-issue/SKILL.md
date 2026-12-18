@@ -3,6 +3,7 @@ name: new-issue
 description: WSS-iOS-V2 프로젝트에서, 새 작업을 시작할 때 GitHub 이슈를 만들고 base(기본 develop) 기준 Type/#이슈 브랜치로 분기·이동·push 후 tuist generate까지 한 번에 처리할 때 사용한다. "이슈 따고 시작하자", "새 작업/이슈 시작", 또는 "/new-issue <작업 설명>" 같은 요청에 트리거. ⚠️ 이슈 생성·push는 외부로 나가는 비가역 작업 → 실행 전 반드시 사용자 승인을 받는다.
 metadata:
   short-description: GitHub 이슈 생성 + Type/#이슈 브랜치 분기·push + tuist generate
+  category: 작업 흐름
 ---
 
 # New Issue — 이슈 생성 + 브랜치 분기 (WSS-iOS-V2)

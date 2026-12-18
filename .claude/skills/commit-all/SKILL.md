@@ -3,6 +3,7 @@ name: commit-all
 description: WSS-iOS-V2 프로젝트에서, 현재 Git 변경 전부를 스테이징해 커밋할 때 사용한다. 개수를 지정하지 않아도 무관한 개념이 섞여 있으면 자동으로 나눠 커밋하며, 사용자가 개수를 지정하면 그 개수를 강제한다. "전부 커밋", "다 커밋해줘", "/commit-all", "/commit-all 3" 같은 요청에 트리거. 커밋 양식은 `[Type] #이슈 - 내용`으로 고정.
 metadata:
   short-description: 전체 Git 변경을 WSS 양식으로 커밋(선택적 분할)
+  category: 커밋
 ---
 
 # Commit All (WSS-iOS-V2)

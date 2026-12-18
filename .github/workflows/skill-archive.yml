@@ -9,7 +9,7 @@ name: Skill Archive
 on:
   push:
     branches: [ develop ]
-    paths: [ '.claude/skills/**', '.claude/agents/**', '.github/scripts/skill_archive.py', '.github/scripts/wiki_sync.py' ]
+    paths: [ '.claude/skills/**', '.claude/agents/**', '.github/scripts/skill_archive.py', '.github/scripts/wiki_sync.py', '.github/skill-archive.json' ]
   workflow_dispatch:
     inputs:
       skills:

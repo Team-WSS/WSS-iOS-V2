@@ -3,6 +3,7 @@ name: archive-debug
 description: WSS-iOS-V2에서 fastlane으로 Debug 스킴(`WSS-iOS-DEBUG`, `.env`의 `APP_IDENTIFIER_DEBUG`)을 아카이브해 TestFlight 내부 테스터용으로 올릴 때 사용한다(`fastlane/Fastfile`의 `debug_beta` lane 호출 — 서명은 match, 업로드는 App Store Connect API 키로 인증). ① 사전 점검(fastlane/.env·Bundler·MATCH_PASSWORD·ASC .p8 존재) → ② 무엇을 아카이브·업로드할지 보여주고 승인받음 → ③ 승인 후 `bundle exec fastlane debug_beta` 백그라운드 실행 → ④ 결과(빌드 번호·TestFlight 처리 상태 또는 실패 원인)를 있는 그대로 보고, 까지 한다. "debug 아카이브해줘", "디버그 TestFlight 올려줘", "debug 베타 배포", 또는 "/archive-debug" 같은 요청에 트리거. ⚠️ 빌드 서명·TestFlight 업로드는 외부로 나가는 비가역 작업 → 승인 후에만 실행한다. Release 스킴은 `archive-release` 스킬이 담당 — 이 스킬은 Debug 전용.
 metadata:
   short-description: fastlane debug_beta로 Debug 스킴 아카이브 + TestFlight 업로드
+  category: 배포
 ---
 
 # Archive Debug — fastlane Debug 아카이브 + TestFlight 업로드 (WSS-iOS-V2)

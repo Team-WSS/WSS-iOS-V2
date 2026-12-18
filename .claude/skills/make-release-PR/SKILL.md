@@ -3,6 +3,7 @@ name: make-release-PR
 description: WSS-iOS-V2에서, develop의 최신 작업을 main으로 승격하는 릴리스를 진행할 때 사용한다. 흐름은 단방향 두 단계다 — ① 준비 PR: 새 버전 번호·릴리즈 노트를 물어 `Project.swift`의 `MARKETING_VERSION`과 `fastlane/metadata/ko/release_notes.txt`를 반영한 `Setting/#N` 브랜치로 `base=develop` PR을 올리고, ② 승격 PR: 그게 develop에 머지되면 `head=develop`, `base=main` PR을 올린다. main에만 들어가는 커밋은 만들지 않는다. "릴리스 PR 올리자", "main에 배포 PR 만들어줘", "이번 버전 릴리즈하자", 또는 "/make-release-PR" 같은 요청에 트리거. ⚠️ 이슈 생성·push·PR 생성은 외부로 나가는 비가역 작업 → 승인 후에만 실행한다. (`main` push 이후 실제 App Store 심사 제출은 `AUTO_SUBMIT_ENABLED`가 켜져 있을 때 `.github/workflows/release.yml`의 몫, 꺼져 있으면 사람이 App Store Connect에서 수동 제출 — 이 스킬은 그 트리거가 되는 PR을 올리는 데까지만 한다.)
 metadata:
   short-description: develop→main 릴리스 — 버전·릴리즈노트를 develop에 반영(준비 PR) 후 develop→main 승격 PR
+  category: 배포
 ---
 
 # Make Release PR — develop → main 릴리스 (WSS-iOS-V2)

@@ -3,6 +3,7 @@ name: commit-staged
 description: WSS-iOS-V2 프로젝트에서, 이미 스테이징된(staged) Git 변경분만 커밋할 때 사용한다. unstaged·untracked 작업은 그대로 보존하고, 스테이징된 것만 검사해 커밋한다. "스테이징한 거 커밋", "/commit-staged" 같은 요청에 트리거. 커밋 양식은 `[Type] #이슈 - 내용`으로 고정.
 metadata:
   short-description: 이미 스테이징된 변경만 WSS 양식으로 커밋
+  category: 커밋
 ---
 
 # Commit Staged (WSS-iOS-V2)
