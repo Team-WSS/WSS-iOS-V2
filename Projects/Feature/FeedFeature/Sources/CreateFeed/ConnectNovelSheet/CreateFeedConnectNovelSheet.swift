@@ -38,8 +38,11 @@ struct CreateFeedConnectNovelSheet: View {
                 dismissSheet()
             } label: {
                 WSSImage.icCancelModal.swiftUIImage
-                    .frame(width: 65, height: 65)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            // 터치 영역은 44, 시안의 65 틀은 버튼 바깥 여백으로 유지 — 여백은 버튼 영역이 아니다(#328)
+            .padding(10.5)
         }
 
         VStack(spacing: 0) {
