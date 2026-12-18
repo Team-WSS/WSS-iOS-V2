@@ -239,7 +239,16 @@ private extension UserFeedListViewModel {
             }
             state.hasNextFeeds = page.hasNext
         } catch {
-            if lastFeedID == nil, !isSilentRefresh { state.feedsLoadFailed = (error as? RepositoryError) ?? .unknown }
+            if lastFeedID == nil, !isSilentRefresh {
+                switch error {
+                case .repository(let error):
+                    // 감싼 공용 에러를 풀어 실어야 실패 뷰가 서버/오프라인/일시적 문구를 가른다.
+                    state.feedsLoadFailed = error
+                case .privateProfile:
+                    // 이 화면엔 비공개 안내가 없다 — 실패 뷰의 "일시적 오류"로 둔다(#321 이전과 같은 표시).
+                    state.feedsLoadFailed = .unknown
+                }
+            }
             logger?.error("UserFeedList 로드 실패: \(String(describing: error))")
         }
     }

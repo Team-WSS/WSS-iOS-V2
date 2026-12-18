@@ -160,6 +160,11 @@
   ⚠️ **`UserPageView`(타유저 프로필)·`UserFeedListView`(활동 피드)엔 아직 없다** — 이 두 화면은 이번 범위 밖으로
   `docs/TODO.md`의 "UserPage 계열 인증 만료 로그인 라우팅 배관" 항목에 남아 있다(같은 모듈이라고 이미 됐다고
   넘겨짚지 말 것 — MyPage만 배선됐다).
+- ⚠️ **`MypageViewModel.presentError`는 잡은 에러를 `repositoryError(from:)`로 풀어서 쓴다**(#321) — 5개 로드를
+  `async let` 한 묶음으로 받아 `catch` 하나에서 `as? RepositoryError`로 인증 만료·실패 문구를 가르는데, 그중 취향 조회
+  2개는 `ProfileAccessError`로 감싸 온다. 풀지 않으면 취향 쪽 401이 로그인 유도 대신 "일시적 오류" 실패 뷰로 새버린다.
+  UserPage 쪽 피드 로드(`loadFirstFeedsPage`·`UserFeedListViewModel`)도 같은 이유로 `switch`로 `.repository(let error)`를 풀어
+  `feedsLoadFailed`에 싣는다.
 - ⚠️ **글자수 제한이 있는 `TextField`는 VM 상태에 직접 물리지 않는다.** `Binding(get:set:)`의 `set`에서
   곧바로 clamp하면, `get`이 SwiftUI가 방금 그 필드에 마지막으로 써준 값과 같아져 "변화 없음"으로 판단되고,
   **네이티브 텍스트필드는 사용자가 입력한 초과분을 화면에 그대로 들고 있는다**(카운터는 맞는데 눈에 보이는
@@ -216,18 +221,18 @@
 - **피드 신고**: 피드 셀 threedots 드롭다운("스포일러 신고"/"부적절한 표현 신고", 빨강) → 확인→접수완료 2단 알럿(`FeedAlert` 의미값, `NovelDetailFeature`와 동일 패턴) → `ReportSpoilerFeedUseCase`/`ReportImproperFeedUseCase`. 차단·신고 실패는 `hasActionError` 토스트(`.unknownError`)로 공유(카피가 같아 굳이 안 나눔).
   ⚠️ **단 이미 신고한 피드에 같은 종류를 다시 신고하면(서버 `REPORT-002` → `ReportError.alreadyReported`)
   `hasActionError`가 아니라 별도 `isAlreadyReportedToastPresented` → `WSSToastType.alreadyReportedFeed`
-  ("이미 신고한 피드예요")로 안내한다**(#255 QA — `presentActionError`가 이 코드만 먼저 걸러낸다).
+  ("이미 신고한 피드예요")로 안내한다**(#255 QA — #321부터 `reportFeed`의 `catch`가 `ReportError`를 `switch`로 가르고, `.repository`만 `presentActionError`로 넘긴다).
   `UserFeedListViewModel`("전체보기")도 동일 분기를 갖는다 — `NovelDetailFeature`/`FeedFeature`와 같은
   서버 코드를 같은 방식으로 처리하므로 토스트 문구가 화면마다 갈라지지 않는다.
 - **"활동" 탭은 미리보기(최대 5개)만** 보여준다(`UserPageViewModel.visibleFeeds`). 6개 이상(`hasMoreFeeds`)이면 "전체보기" 버튼 → `UserFeedListView`(무한스크롤 전용 화면, 별도 `UserFeedListViewModel`)로 이동. **#201부터 App이 조립한다** — `UserPageView`는 `onRoute(.userFeedList(userID:nickname:profileImage:))`만 올리고(이미 로드해둔 프로필 값을 그대로 실어 보낸다), 실제로 `UserPageFeatureFactory.makeFeedListView(...)`를 호출하는 건 App(`UserPageAssembly.makeFeedListView`, 그 라우트를 받은 각 탭 Root)이다 — 예전엔 `SettingFeature`의 내부 네비게이션과 같은 패턴으로 View 자신이 로컬 push했지만, 그 패턴 자체가 걷어내는 대상이 됐다.
-- **비공개 프로필**: 서버가 `USER-015`로 응답하면(장르/작품 취향/피드 조회 각각) `RepositoryError.privateProfile` → **스티키 헤더(통계/활동 탭)는 그대로 두고 그 아래 콘텐츠 영역만** "비공개 프로필이에요" 안내로 대체한다(사용자 확정 — 처음엔 화면 전체를 대체했다가 탭 자체가 사라지는 문제로 `Section` 내부로 옮김). 재시도 버튼 없음(상대가 설정을 바꾸기 전엔 의미 없음).
+- **비공개 프로필**: 서버가 `USER-015`로 응답하면(장르/작품 취향/피드 조회 각각) `.privateProfile`(#321부터 취향은 `ProfileAccessError`, 피드는 `LoadUserFeedsError`) → **스티키 헤더(통계/활동 탭)는 그대로 두고 그 아래 콘텐츠 영역만** "비공개 프로필이에요" 안내로 대체한다(사용자 확정 — 처음엔 화면 전체를 대체했다가 탭 자체가 사라지는 문제로 `Section` 내부로 옮김). 재시도 버튼 없음(상대가 설정을 바꾸기 전엔 의미 없음).
   ⚠️ **상단 프로필(닉네임·소개·프로필 이미지)은 비공개 여부와 무관하게 항상 노출된다**(#255 QA — 서버
   스펙 변경: `GET /users/profile/{id}`가 비공개 유저도 200으로 `nickname`/`intro`/`avatarImage`를 내려준다,
   `isProfilePublic: false`와 `genrePreferences`도 같이 오지만 **이 화면은 그 둘을 안 쓴다** — 장르 뱃지는
   `LoadGenrePreferencesUseCase`라는 별도 호출로 채워진다, 사용자 확인). 이 정보가 실제로 화면에 뜨기까지
   **세 차례에 걸쳐 원인이 다른 회귀가 났다**(전부 2026-09-08 같은 세션에서 실측 발견 — `loadUserPage`가
   원래 프로필·장르·취향·서재통계·컬렉션미리보기 5개를 한 병렬 묶음으로 일괄 대입하던 설계의 후유증):
-  1. 장르/작품 취향이 `USER-015`(`RepositoryError.privateProfile`)로 실패하면 같은 묶음의 **이미 성공한
+  1. 장르/작품 취향이 `USER-015`(`.privateProfile`)로 실패하면 같은 묶음의 **이미 성공한
      프로필 응답까지 함께 버려졌다** → 장르/취향을 `loadPreferenceBundle`로 분리.
   2. 컬렉션 미리보기(`LoadCollectionPreviewsUseCase`)도 비공개 유저에게 실패할 수 있는데,
      `CollectionData`가 `USER-015`를 `.privateProfile`로 매핑 못 해 **일반** 에러로 떨어져 여전히 프로필과
@@ -300,7 +305,7 @@
     프로필로 폴백하며 "현재 로직상 진입 불가능하지만 대응" 주석을 달았다). 즉 실사용에서 이 화면에 닿을 경로는 사실상
     없고(모든 진입점이 탈퇴 가드로 이미 막힘, 없는 userID로 들어갈 방법이 없음), Demo의 `998`은 그 방어 경로를 인위적으로
     트리거한 것이다. → 탈퇴 유저 처리를 "여기서 토스트+뒤로가기"로 바꾸려 하지 말 것(그건 탭 시점 ①의 몫이고 이미 됨).
-- ⚠️ **`USER-015`(비공개 프로필) 감지가 `RepositoryError.privateProfile`로 매핑돼 있는 곳은 장르·작품
+- ⚠️ **`USER-015`(비공개 프로필) 감지가 `.privateProfile`로 매핑돼 있는 곳은 장르·작품
   취향·피드 3곳뿐이지만, 그 3곳 "이외"의 호출이 비공개에 안전하다는 뜻은 아니다** — 서재 통계
   (`LoadUserRegisteredNovelStatsUseCase`)·컬렉션 미리보기(`LoadCollectionPreviewsUseCase`, #200) **둘 다
   비공개 유저에게 실제로 403 `USER-015`를 반환한다**(2026-09-08 실측으로 정정 — 예전엔 "서재 통계는 이

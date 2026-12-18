@@ -198,6 +198,7 @@ private extension MypageViewModel {
 
 private extension MypageViewModel {
     func presentError(_ error: Error) {
+        let error = repositoryError(from: error)
         // 인증 만료는 실패 뷰보다 먼저 거른다 — 세션이 죽은 상태라 재시도가 같은 401로 돌아와
         // 갇히므로 로그인 유도로 일원화한다(Feature 공통 "인증 만료 처리 계약").
         if routeToLoginIfAuthenticationRequired(error) { return }
@@ -205,7 +206,16 @@ private extension MypageViewModel {
         // 실패 뷰가 화면을 덮으므로 "보이는 콘텐츠"는 없어진다 — 이걸 내려야 재시도 때 옛 화면이
         // 되살아나지 않고 로딩부터 다시 시작한다.
         hasLoadedContent = false
-        state.hasLoadError = (error as? RepositoryError) ?? .unknown
+        state.hasLoadError = error
+    }
+
+    /// 한 묶음에서 잡힌 실패를 공용 에러로 풀어낸다. 취향 조회는 `ProfileAccessError`로 감싸 오므로(#321)
+    /// `as? RepositoryError`로만 보면 인증 만료 라우팅과 실패 문구 분기가 조용히 빠진다.
+    /// 내 취향(`.me`)엔 비공개가 없지만, 오더라도 일반 실패로 둔다.
+    func repositoryError(from error: Error) -> RepositoryError {
+        if let error = error as? RepositoryError { return error }
+        if case .repository(let error)? = error as? ProfileAccessError { return error }
+        return .unknown
     }
 
     /// 인증 만료(`authenticationRequired`)면 로그인 라우팅 신호를 세우고 true 반환.

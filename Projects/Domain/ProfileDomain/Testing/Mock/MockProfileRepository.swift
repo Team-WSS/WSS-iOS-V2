@@ -29,8 +29,8 @@ public final class MockProfileRepository: ProfileRepository {
     public func fetchNovelPreferences(
         _ target: ProfileTarget,
         cachedKeywords: [Keyword]
-    ) async throws(RepositoryError) -> NovelPreference {
-        guard let preference = novelPreferencesByCachedKeywords[Set(cachedKeywords)] else { throw .notFound }
+    ) async throws(ProfileAccessError) -> NovelPreference {
+        guard let preference = novelPreferencesByCachedKeywords[Set(cachedKeywords)] else { throw .repository(.notFound) }
         return preference
     }
 
@@ -50,8 +50,8 @@ public final class MockProfileRepository: ProfileRepository {
 
     public func fetchUserProfile(target: ProfileTarget) async throws(RepositoryError) -> Profile { throw .notFound }
 
-    public func fetchGenrePreferences(_ target: ProfileTarget) async throws(RepositoryError) -> [GenrePreference] {
-        throw .notFound
+    public func fetchGenrePreferences(_ target: ProfileTarget) async throws(ProfileAccessError) -> [GenrePreference] {
+        throw .repository(.notFound)
     }
 
     public func fetchProfileCharacters() async throws(RepositoryError) -> [ProfileCharacter] { throw .notFound }

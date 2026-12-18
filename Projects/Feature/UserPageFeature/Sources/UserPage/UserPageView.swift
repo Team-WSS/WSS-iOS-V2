@@ -193,7 +193,7 @@ struct UserPageView: View {
             .frame(height: 3)
     }
 
-    /// 상대가 프로필을 비공개로 설정한 경우(`RepositoryError.privateProfile`) — 재시도 버튼 없음
+    /// 상대가 프로필을 비공개로 설정한 경우(`.privateProfile`) — 재시도 버튼 없음
     /// (상대가 설정을 바꾸기 전엔 다시 시도해도 동일하게 거부된다, `NetworkErrorView`와의 차이).
     private var privateProfileView: some View {
         VStack(spacing: 20) {
@@ -823,7 +823,7 @@ private struct PreviewLoadProfileUseCase: LoadProfileUseCase {
 }
 
 private struct PreviewLoadGenrePreferencesUseCase: LoadGenrePreferencesUseCase {
-    func execute(_ target: ProfileTarget) async throws(RepositoryError) -> [GenrePreference] {
+    func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> [GenrePreference] {
         [
             GenrePreference(genre: .BL, count: 1003),
             GenrePreference(genre: .fantasy, count: 30),
@@ -835,7 +835,7 @@ private struct PreviewLoadGenrePreferencesUseCase: LoadGenrePreferencesUseCase {
 }
 
 private struct PreviewLoadNovelPreferencesUseCase: LoadNovelPreferencesUseCase {
-    func execute(_ target: ProfileTarget) async throws(RepositoryError) -> NovelPreference {
+    func execute(_ target: ProfileTarget) async throws(ProfileAccessError) -> NovelPreference {
         NovelPreference(
             attractivePoints: [.character, .relationship, .material],
             keywords: [
@@ -866,7 +866,7 @@ private struct PreviewLoadCollectionPreviewsUseCase: LoadCollectionPreviewsUseCa
 }
 
 private struct PreviewLoadUserFeedsUseCase: LoadUserFeedsUseCase {
-    func execute(userID: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(RepositoryError) -> Paginated<TotalFeed> {
+    func execute(userID: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(LoadUserFeedsError) -> Paginated<TotalFeed> {
         Paginated(
             items: [
                 TotalFeed(

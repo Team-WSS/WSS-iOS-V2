@@ -39,7 +39,7 @@ final class UserPageViewModel {
         var isNoCollectionsToastPresented = false
         var isLoading = false
         var hasLoadError: RepositoryError?
-        /// 상대가 프로필을 비공개로 설정해 접근할 수 없는 경우(`RepositoryError.privateProfile`) —
+        /// 상대가 프로필을 비공개로 설정해 접근할 수 없는 경우(`ProfileAccessError`·`LoadUserFeedsError`의 `.privateProfile`) —
         /// 일반 로드 실패(`hasLoadError`)와 분리해 전용 화면("비공개 프로필이에요")으로 표현한다.
         var isProfilePrivate = false
         /// 존재하지 않는/탈퇴한 유저(서버 `USER-018` → `RepositoryError.notFound`) — 일반 로드 실패와 분리해
@@ -346,12 +346,12 @@ private extension UserPageViewModel {
     /// - **프로필**(`loadProfileSection`): 닉네임·소개·프로필 이미지 — 비공개 여부와 무관하게 항상 성공
     ///   응답을 준다. 유일하게 실패를 전면 에러로 취급하고(`presentError`), 성공하면 `hasLoaded`를 세운다.
     /// - **서재 통계**(`loadRegisteredNovelStatsSection`)·**컬렉션 미리보기**(`loadCollectionPreviewsSection`):
-    ///   각각 독립 격리 — 둘 다 비공개 유저에게 `RepositoryError.privateProfile`이 아니라 **일반** 에러(403
+    ///   각각 독립 격리 — 둘 다 비공개 유저에게 `.privateProfile`이 아니라 **일반** 에러(403
     ///   `USER-015`가 공용 `NetworkingError.toRepositoryError()`로만 매핑돼 `.forbidden`이 됨)로 실패할 수
     ///   있다(실측, 2026-09-08 — 처음엔 컬렉션 미리보기만 이 문제인 줄 알았는데 서재 통계도 동일하게
     ///   재현됐다). 프로필과 같은 do-block에 있으면 그 실패가 이미 받아온 프로필까지 함께 버리므로, 각각
     ///   완전히 독립된 `async let`으로 실패를 **조용히 흡수**한다(빈 값처럼 보임, 재시도 없음).
-    /// - **취향 묶음**(`loadPreferenceBundle`): 장르 뱃지·작품 취향 — 비공개면 `RepositoryError.privateProfile`로
+    /// - **취향 묶음**(`loadPreferenceBundle`): 장르 뱃지·작품 취향 — 비공개면 `ProfileAccessError.privateProfile`로
     ///   실패해 `state.isProfilePrivate`만 세우고 상단 정보엔 영향을 주지 않는다.
     /// 취향 묶음 내부는 여전히 "로컬 변수로 모두 수급 후 일괄 반영"(부분 갱신 방지) 원칙을 유지한다.
     /// `isSilentRefresh`는 재진입의 조용한 재조회(#236) — 전면 로딩을 세우지 않고, 실패해도 기존
@@ -427,7 +427,8 @@ private extension UserPageViewModel {
             let loadedNovelPreference = try await novelPreference
             state.genrePreferences = loadedGenrePreferences
             state.novelPreference = loadedNovelPreference
-        } catch RepositoryError.privateProfile {
+        } catch ProfileAccessError.privateProfile {
+            // `async let`이 타입 지정 throw를 `any Error`로 지우므로 패턴으로 잡는다.
             state.isProfilePrivate = true
         } catch {
             logger?.error("UserPage 취향 로드 실패(무시): \(String(describing: error))")
@@ -468,14 +469,18 @@ private extension UserPageViewModel {
             state.feeds = items
             state.hasNextFeeds = page.hasNext
             hasLoadedFirstFeeds = true
-        } catch RepositoryError.privateProfile {
-            state.isProfilePrivate = true
         } catch {
-            if isSilentRefresh {
-                logger?.error("UserPage 피드 재조회 실패(기존 목록 유지): \(String(describing: error))")
-            } else {
-                state.feedsLoadFailed = (error as? RepositoryError) ?? .unknown
-                logger?.error("UserPage 피드 로드 실패: \(String(describing: error))")
+            switch error {
+            case .privateProfile:
+                state.isProfilePrivate = true
+            case .repository(let error):
+                if isSilentRefresh {
+                    logger?.error("UserPage 피드 재조회 실패(기존 목록 유지): \(String(describing: error))")
+                } else {
+                    // 감싼 공용 에러를 풀어 실어야 실패 뷰가 서버/오프라인/일시적 문구를 가른다.
+                    state.feedsLoadFailed = error
+                    logger?.error("UserPage 피드 로드 실패: \(String(describing: error))")
+                }
             }
         }
     }
@@ -534,10 +539,6 @@ private extension UserPageViewModel {
 
 private extension UserPageViewModel {
     func presentError(_ error: Error) {
-        guard (error as? RepositoryError) != .privateProfile else {
-            state.isProfilePrivate = true
-            return
-        }
         // 존재하지 않는/탈퇴한 유저(USER-018 → .notFound)는 "없는 유저" 안내로 — 재시도해도 소용없어
         // NetworkErrorView(재시도)로 떨어뜨리지 않는다(V1 parity #222).
         guard (error as? RepositoryError) != .notFound else {

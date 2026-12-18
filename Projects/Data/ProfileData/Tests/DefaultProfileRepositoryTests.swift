@@ -278,6 +278,53 @@ struct DefaultProfileRepositoryTests {
         #expect(service.putProfileVisibilityCallCount == 1)
     }
 
+    // MARK: - 타 유저 취향 조회 → ProfileAccessError (#321)
+
+    @Test("장르 취향 조회에서 USER-015는 privateProfile로 변환")
+    func fetchGenrePreferences_user015_convertsToPrivateProfile() async {
+        let (sut, service, _) = makeRepository()
+        service.getGenrePreferencesResult = .failure(
+            NetworkingError.responseFailure(code: 403, body: ErrorResponse(code: "USER-015", message: "비공개 프로필"))
+        )
+
+        await #expect(throws: ProfileAccessError.privateProfile) {
+            try await sut.fetchGenrePreferences(.user(UserID(7)))
+        }
+    }
+
+    @Test("작품 취향 조회에서 USER-015는 privateProfile로 변환")
+    func fetchNovelPreferences_user015_convertsToPrivateProfile() async {
+        let (sut, service, _) = makeRepository()
+        service.getNovelPreferencesResult = .failure(
+            NetworkingError.responseFailure(code: 403, body: ErrorResponse(code: "USER-015", message: "비공개 프로필"))
+        )
+
+        await #expect(throws: ProfileAccessError.privateProfile) {
+            try await sut.fetchNovelPreferences(.user(UserID(7)), cachedKeywords: [])
+        }
+    }
+
+    @Test("취향 조회의 그 밖의 실패는 공용 에러로 감싸 전달 — 다른 코드의 403이면 repository(forbidden)")
+    func fetchGenrePreferences_otherFailure_wrapsRepositoryError() async {
+        let (sut, service, _) = makeRepository()
+        service.getGenrePreferencesResult = .failure(
+            NetworkingError.responseFailure(code: 403, body: ErrorResponse(code: "BLOCK-001", message: "차단"))
+        )
+
+        await #expect(throws: ProfileAccessError.repository(.forbidden)) {
+            try await sut.fetchGenrePreferences(.user(UserID(7)))
+        }
+    }
+
+    @Test("내 취향 조회에서 저장된 userID가 없으면 repository(notFound)")
+    func fetchNovelPreferences_meWithoutUserID_wrapsNotFound() async {
+        let (sut, _, _) = makeRepository()
+
+        await #expect(throws: ProfileAccessError.repository(.notFound)) {
+            try await sut.fetchNovelPreferences(.me, cachedKeywords: [])
+        }
+    }
+
     // MARK: - 네트워크 에러 → RepositoryError 변환
 
     @Test("NetworkingError.responseFailure 401은 authenticationRequired로 변환")

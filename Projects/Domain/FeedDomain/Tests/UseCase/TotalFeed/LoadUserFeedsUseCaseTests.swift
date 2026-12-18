@@ -39,11 +39,11 @@ struct LoadUserFeedsUseCaseTests {
     @Test("타 유저 피드 조회에 실패하면 에러를 던진다.")
     func loadUserFeedsFailureThrows() async {
         let mock = MockFeedRepository()
-        mock.fetchUserFeedsResult = .failure(RepositoryError.serverUnavailable)
+        mock.fetchUserFeedsResult = .failure(.repository(.serverUnavailable))
 
         let usecase = DefaultLoadUserFeedsUseCase(feedRepository: mock)
 
-        await #expect(throws: RepositoryError.serverUnavailable) {
+        await #expect(throws: LoadUserFeedsError.repository(.serverUnavailable)) {
             try await usecase.execute(userID: UserID(100), nickname: "구리스", profileImage: nil, lastFeedID: FeedID(0))
         }
     }

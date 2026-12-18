@@ -148,7 +148,7 @@ struct DefaultFeedRepository: FeedRepository {
         }
     }
 
-    public func fetchUserFeeds(id: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(RepositoryError) -> Paginated<TotalFeed> {
+    public func fetchUserFeeds(id: UserID, nickname: String, profileImage: URL?, lastFeedID: FeedID) async throws(LoadUserFeedsError) -> Paginated<TotalFeed> {
         let action = FeedAction.fetchUserFeeds
         let query = GetUserFeedsQuery(
             lastFeedId: lastFeedID.value,
@@ -174,13 +174,13 @@ struct DefaultFeedRepository: FeedRepository {
                 throw .privateProfile
             }
             logger?.logNetworkError(action: action.name, error: error)
-            throw error.toRepositoryError()
+            throw .repository(error.toRepositoryError())
         } catch let error as MappingError {
             logger?.logMappingError(action: action.name, error: error)
-            throw .invalidData
+            throw .repository(.invalidData)
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
     }
 

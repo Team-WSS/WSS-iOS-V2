@@ -17,6 +17,13 @@
 
 ## 주의사항 (작업 중 발견 시 누적)
 
+- **타 유저 취향 조회(`fetchGenrePreferences`/`fetchNovelPreferences`와 두 UseCase)는 `ProfileAccessError`를 던진다**(#321) —
+  `.privateProfile`(상대가 프로필을 비공개로 설정, 서버 `USER-015`)은 이 조회에만 있는 실패라 공용 `RepositoryError`에 두지
+  않는다. 내 세션 문제(`authenticationRequired`)와 원인이 달라 재로그인으로 풀리지 않는다. 그 밖의 실패는 `.repository`로 감싼다.
+  같은 실패가 유저 피드 조회에도 있지만 그쪽은 FeedDomain의 `LoadUserFeedsError`가 따로 표현한다(도메인끼리 의존을 만들지 않으려고).
+  ⚠️ 이 UseCase를 `async let`으로 다른 호출과 묶어 `catch { error as? RepositoryError }` 한곳에서 받는 화면은
+  `.repository(let error)`를 풀어야 인증 만료 라우팅·실패 문구 분기가 산다(→ `UserPageFeature`의 `MypageViewModel.repositoryError(from:)`).
+
 - **`BirthYear.maxYear`는 하드코딩이 아니라 현재 연도(`Calendar.current...`) 계산값**(#222) — 생년 휠 상한이
   이 값을 그대로 쓴다(`WSSBirthYearWheel`, OnboardingFeature·SettingFeature 공용). 고정값으로 되돌리면 해가
   바뀔 때마다 stale해진다(V1·구 V2가 2025/2024 하드코딩이라 그랬다). `Foundation` import가 이 때문에 필요하다.

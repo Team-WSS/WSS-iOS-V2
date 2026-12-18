@@ -17,4 +17,4 @@
   관련 서버 에러 코드가 필요해지면 문서보다 이 방식(실측 확인)을 우선할 것. `DefaultSocialRepositoryTests`에
   4메서드 모두 `NetworkingError.responseFailure(code:409, body: ErrorResponse(code:"REPORT-00X", ...))` →
   `ReportError.alreadyReported` 커버리지가 있다(#255 리뷰 Nit 반영 — 이 패턴을 처음 쓴 `ProfileData`의
-  `USER-015`/`USER-018`엔 아직 이런 개별 테스트가 없다, 새로 그쪽을 만질 땐 같이 채울지 고려할 것).
+  `USER-015`는 #321에서 테스트가 생겼고 `USER-018`엔 아직 없다).
