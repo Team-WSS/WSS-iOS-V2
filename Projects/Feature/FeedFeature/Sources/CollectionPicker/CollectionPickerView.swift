@@ -77,11 +77,12 @@ private extension CollectionPickerView {
 
             Button(action: onClose) {
                 WSSImage.icCancelModal.swiftUIImage
-                    .frame(width: 25, height: 25)
-                    .padding(20)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            // 터치 영역은 44, 시안의 65 틀은 버튼 바깥 여백으로 유지 — 여백은 버튼 영역이 아니다.
+            // 65 전체가 버튼이던 시절엔 바로 아래 '전체 컬렉션' 탭을 누를 때 X가 같이 눌렸다(#328)
+            .padding(10.5)
         }
         .padding(.leading, 20)
     }
