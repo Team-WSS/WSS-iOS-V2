@@ -316,6 +316,16 @@ struct DefaultProfileRepositoryTests {
         }
     }
 
+    @Test("작품 취향 조회의 그 밖의 실패도 공용 에러로 감싸 전달 — 5xx면 repository(serverUnavailable)")
+    func fetchNovelPreferences_otherFailure_wrapsRepositoryError() async {
+        let (sut, service, _) = makeRepository()
+        service.getNovelPreferencesResult = .failure(NetworkingError.responseFailure(code: 500, body: nil))
+
+        await #expect(throws: ProfileAccessError.repository(.serverUnavailable)) {
+            try await sut.fetchNovelPreferences(.user(UserID(7)), cachedKeywords: [])
+        }
+    }
+
     @Test("내 취향 조회에서 저장된 userID가 없으면 repository(notFound)")
     func fetchNovelPreferences_meWithoutUserID_wrapsNotFound() async {
         let (sut, _, _) = makeRepository()

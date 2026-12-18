@@ -8,7 +8,7 @@ import SwiftSyntax
 /// **왜**: 공용 에러에 "기능 하나에만 있는 실패 이유"(예: 비공개 프로필·중복 신고)가 쌓이면 모든 화면이
 /// 남의 사정을 알아야 하고, 공용 처리(세션 만료·네트워크 안내)의 경계도 흐려진다. 문서 규칙만으로는 사람도
 /// AI도 다시 추가하므로(#321) CI로 막는다. 기능 전용 실패는 그 기능 도메인에 전용 에러를 만든다
-/// (`SubmitFeedError`·`AuthError` 모양 — 기능 케이스 + `.repository(RepositoryError)`).
+/// (`SubmitFeedError`·`ReportError` 모양 — 기능 케이스 + `.repository(RepositoryError)`).
 ///
 /// **허용 목록을 코드 상수로 두는 이유**: 정말 모든 저장소에 공통인 실패가 생기면 이 목록을 고쳐야 하므로,
 /// 그 변경이 PR diff에 그대로 드러나 리뷰에서 바로 판단된다.
@@ -30,7 +30,7 @@ struct RepositoryErrorFrozenRule: Rule {
         "unknown",
     ]
 
-    static let guidance = "기능 전용 실패 이유는 그 기능 도메인에 전용 에러 타입을 만들 것 (예: `SubmitFeedError`, `AuthError`)"
+    static let guidance = "기능 전용 실패 이유는 그 기능 도메인에 전용 에러 타입을 만들 것 (예: `SubmitFeedError`, `ReportError` — 기능 케이스 + `.repository(RepositoryError)`)"
 
     func applies(to path: String) -> Bool {
         path.hasSuffix(".swift") && path.contains("/Projects/Domain/") && path.contains("/Sources/")

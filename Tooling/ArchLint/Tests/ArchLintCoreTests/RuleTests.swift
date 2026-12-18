@@ -560,6 +560,15 @@ struct RuleTests {
         #expect(vs.first?.message.contains("forbidden") == true)
     }
 
+    @Test("⑮ 케이스 이름을 바꾸면 빠진 쪽과 새로 생긴 쪽을 각각 error로 잡는다")
+    func repositoryErrorFrozenCatchesRenamedCase() {
+        let src = repositoryErrorSource(removing: "notFound", adding: ["missing"])
+        let vs = lint(source: src, path: Self.repositoryErrorPath, rules: [RepositoryErrorFrozenRule()])
+        #expect(vs.count == 2)
+        #expect(vs.contains { $0.message.contains("notFound") })
+        #expect(vs.contains { $0.message.contains("missing") })
+    }
+
     @Test("⑮ 연관값 케이스·한 줄 여러 케이스도 이름으로 비교한다")
     func repositoryErrorFrozenComparesCaseNames() {
         let src = """
