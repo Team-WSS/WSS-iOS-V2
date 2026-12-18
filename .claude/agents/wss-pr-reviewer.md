@@ -54,12 +54,13 @@ tools: Bash, Read, Grep, Glob
 - **접근제어**: 모듈 경계를 넘는 것만 `public`. Data 구현체 등 내부 타입이 불필요하게 public이면 Warning.
 
 ### C. 레이어별 비동기·상태 모델
-- **Domain / Data**: `async/await` + `throws(RepositoryError)`(typed throws). Combine·콜백·`Result` 반환이 섞이면 지적.
+- **Domain / Data**: `async/await` + `throws(RepositoryError)` 또는 기능 에러(typed throws). Combine·콜백·`Result` 반환이 섞이면 지적.
 - **UI / Feature**: `@Observable`. `ObservableObject`/`@Published`/`@StateObject` ❌.
 
 ### D. 레이어별 핵심 계약 (변경된 레이어만)
 - **Domain**: 비즈니스 정책은 Entity/정책 타입에 위임(UseCase는 조합만). **분기·검증·계산이 있는 새/변경 Entity·정책·UseCase에 테스트가 없으면 🔴**(넘기기만 하는 UseCase는 테스트가 없는 게 맞다). 테스트 이름이 말한 것을 본문이 실제로 확인하는지, 경계값("딱 그 값"·"하나 넘는 값")이 있는지 본다 — 형식은 ArchLint가 검사하니 의미를 본다(`docs/TESTING.md`). 프로토콜 변경 시 Mock 동기화.
-- **Data**: 네트워킹·디코딩·시스템 에러를 **`RepositoryError`로 변환**해 던지는가(원시 에러 누출 = 🔴, 정본 `docs/CONVENTIONS.md`·BaseData). Repository 구현은 internal + **Factory(public) 경유 노출**. DTO↔Entity는 Mapper에서(DTO 누출 금지).
+- **에러 계약(#321)**: 기능 하나에만 있는 실패 이유를 공용 `RepositoryError`에 넣지 않았는가 — 케이스 추가 자체는 ArchLint `repository-error-frozen`이 막지만, 허용 목록(`RepositoryErrorFrozenRule.allowedCases`)을 함께 고친 PR이면 "정말 모든 저장소에 공통인가"를 판정한다(아니면 🔴, 기능 도메인에 `SubmitFeedError` 모양 전용 에러로). 기능 에러를 받는 Feature가 `.repository(let error)`를 풀지 않고 `error as? RepositoryError`로 인증 만료·실패 문구를 가르면 조용히 빠진다(🔴 — 특히 `async let` 묶음 `catch`).
+- **Data**: 네트워킹·디코딩·시스템 에러를 **`RepositoryError`(기능 에러면 `.repository(...)`로 감싸서)로 변환**해 던지는가(원시 에러 누출 = 🔴, 정본 `docs/CONVENTIONS.md`·BaseData). Repository 구현은 internal + **Factory(public) 경유 노출**. DTO↔Entity는 Mapper에서(DTO 누출 금지).
 - **Feature**: View↔VM 계약(`@MainActor @Observable`, 단일 `private(set) var state`, View→VM 입력은 `handle(.action)`), `await` 이후 `state` 변경 전 취소/닫힘 재확인(경합), 생명주기 1회 가드, 강제 언래핑/폰트 등록 누락(SIGTRAP)·탭 트랩(`contentShape`)·디자인시스템 우회. ※ 화면 단위 미세 규칙을 끝까지 파야 하면 `wss-feature-reviewer`를 권고로 언급.
 - **Core / UI / App**: Core 인프라 재진입 함정(예: 토큰 갱신이 다시 토큰 갱신을 부르는 무한루프 가드), UI 디자인 토큰 단일 소스·도메인 의존 유입 금지, App은 레이어 규칙 지키며 Factory로 조립(여기서만 Data 조립 허용).
 

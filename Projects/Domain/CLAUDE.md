@@ -88,7 +88,7 @@ public final class DefaultLoadNovelUseCase: LoadNovelUseCase {
 
 ## 공통 타입 (BaseDomain)
 
-- `RepositoryError`: `networkUnavailable / authenticationRequired / serverUnavailable / invalidData / notFound / unknown`
+- `RepositoryError`: `networkUnavailable / authenticationRequired / serverUnavailable / invalidData / notFound / forbidden / unknown` — **케이스 고정**(ArchLint `repository-error-frozen`, #321). 기능 전용 실패는 그 도메인의 기능 에러(기능 케이스 + `.repository(RepositoryError)`)로 → `docs/CONVENTIONS.md` "기능 에러"
 - `Paginated<T>`, ID 래퍼(`WSSIdentifiers`), `Keyword`, `Rating`, `NovelGenre` 등
 - 공통 UseCase도 일부 존재 (예: `LoadTotalKeywordsUseCase`)
 

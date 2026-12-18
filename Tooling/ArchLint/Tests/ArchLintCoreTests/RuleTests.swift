@@ -566,7 +566,6 @@ struct RuleTests {
         public enum RepositoryError: Error {
             case networkUnavailable, authenticationRequired
             case serverUnavailable, invalidData, notFound, forbidden, unknown
-            case privateProfile, alreadyReported
             case rateLimited(retryAfter: Int)
         }
         """

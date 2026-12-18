@@ -28,9 +28,6 @@ struct RepositoryErrorFrozenRule: Rule {
         "notFound",
         "forbidden",
         "unknown",
-        // ⚠️ #321 이관 중 임시 허용 — 각 기능 에러로 옮긴 뒤 이 두 줄을 지운다.
-        "privateProfile",
-        "alreadyReported",
     ]
 
     static let guidance = "기능 전용 실패 이유는 그 기능 도메인에 전용 에러 타입을 만들 것 (예: `SubmitFeedError`, `AuthError`)"

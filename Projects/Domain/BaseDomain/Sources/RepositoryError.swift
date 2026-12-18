@@ -8,6 +8,9 @@
 
 import Foundation
 
+/// 모든 저장소에 공통인 실패만 둔다. 케이스 목록은 ArchLint `repository-error-frozen`이 고정한다(#321) —
+/// 기능 하나에만 있는 실패 이유는 그 기능 도메인에 전용 에러를 만든다
+/// (`SubmitFeedError`·`ReportError`·`ProfileAccessError`·`LoadUserFeedsError`: 기능 케이스 + `.repository(RepositoryError)`).
 public enum RepositoryError: Error, Equatable, Sendable {
     case networkUnavailable
     case authenticationRequired
@@ -16,10 +19,5 @@ public enum RepositoryError: Error, Equatable, Sendable {
     case notFound
     /// 리소스는 존재하나 접근이 거부됨(HTTP 403 — 숨김 처리, 차단 등).
     case forbidden
-    /// 대상 리소스가 비공개로 설정되어 있어 접근할 수 없음(예: 상대가 프로필을 비공개로 전환).
-    /// 인증 문제(`authenticationRequired`)와 달리 재로그인으로 해결되지 않는다.
-    case privateProfile
-    /// 이미 신고한 피드/댓글에 같은 종류(스포일러/부적절)의 신고를 다시 시도함(서버 `REPORT-002`/`REPORT-004`).
-    case alreadyReported
     case unknown
 }
