@@ -59,6 +59,7 @@
 - 이미 그 단계가 끝났거나 사용자가 명시적으로 다른 길을 택했으면 다시 제안하지 않는다.
 - 각 스킬의 절차·책임 경계는 해당 `.claude/skills/<name>/SKILL.md`가 단일 진실 소스다(여기 복제 ❌).
   GitHub 위키(`Skill-*`·`Agent-*`)와 `skill-archive` 라벨 이슈는 머지 시 자동 생성되는 **사본**이라 거기서 고치면 덮어써진다 — 수정은 원본 파일에서 PR로(→ `docs/WORKFLOW.md` "스킬 아카이브" 절).
+  **새 스킬을 만들면 frontmatter `metadata`에 `category`(분류)를 꼭 적는다** — Discord 포럼 태그와 위키 분류가 이 값으로 정해지고, 빠지면 "기타"로 간다(분류 목록은 `.github/skill-archive.json`).
 
 ---
 
