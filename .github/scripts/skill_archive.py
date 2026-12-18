@@ -32,6 +32,15 @@ DRY_RUN = "--dry-run" in sys.argv
 WEBHOOK = os.environ.get("DISCORD_SKILL_WEBHOOK_URL", "").strip()
 SERVER = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
 
+# 분류 목록(순서·이모지·Discord 포럼 태그 ID — wiki_sync.py와 공유). 없거나 깨져도 아카이브는 계속한다 — 태그만 빠진다.
+CONFIG_PATH = ".github/skill-archive.json"
+try:
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        CONFIG = json.load(f)
+except (OSError, json.JSONDecodeError) as e:
+    print(f"::warning::{CONFIG_PATH}를 읽지 못해 Discord 태그 없이 진행: {e}", flush=True)
+    CONFIG = {}
+
 
 def log(msg):
     print(msg, flush=True)
@@ -62,7 +71,7 @@ def resolve_repo():
 
 
 def read_frontmatter(name, rev):
-    """rev 시점의 SKILL.md frontmatter를 {name, description, short} 으로. 없으면 None."""
+    """rev 시점의 SKILL.md frontmatter를 {name, description, short, category} 으로. 없으면 None."""
     res = subprocess.run(
         ["git", "show", f"{rev}:{SKILLS_DIR}/{name}/SKILL.md"], capture_output=True, text=True
     )
@@ -70,7 +79,7 @@ def read_frontmatter(name, rev):
         return None
     lines = res.stdout.splitlines()
     if not lines or lines[0].strip() != "---":
-        return {"name": name, "description": "", "short": ""}
+        return {"name": name, "description": "", "short": "", "category": ""}
     meta = {}
     for line in lines[1:]:
         if line.strip() == "---":
@@ -82,6 +91,7 @@ def read_frontmatter(name, rev):
         "name": meta.get("name") or name,
         "description": meta.get("description", ""),
         "short": meta.get("short-description", ""),
+        "category": meta.get("category", ""),
     }
 
 
@@ -354,6 +364,13 @@ def open_thread(repo, meta, pr, issue):
     실패하면 다음 처리 때 글이 하나 더 생기므로, 재시도해도 안 되면 스레드 ID를 에러로 크게 남긴다.
     """
     payload = {"thread_name": truncate(f"/{meta['name']}", 100), "embeds": [intro_embed(repo, meta, pr, issue)]}
+    # 포럼 태그는 글을 만들 때만 붙일 수 있다(웹훅은 이후 태그 수정 불가) — 분류 매핑이 없으면 태그 없이 올린다
+    tag_id = next((c.get("discordTag") for c in CONFIG.get("categories", []) if c.get("name") == meta.get("category")), None)
+    if tag_id:
+        payload["applied_tags"] = [tag_id]
+    else:
+        print(f"::warning::/{meta['name']}의 분류('{meta.get('category', '')}')에 맞는 Discord 태그가 없어 태그 없이 올림 "
+              f"— SKILL.md의 category와 {CONFIG_PATH}의 categories를 확인하세요", flush=True)
     thread_id = str(post_webhook(payload).get("channel_id", ""))
     if not thread_id:
         raise RuntimeError("Discord 응답에 스레드 ID가 없음")
