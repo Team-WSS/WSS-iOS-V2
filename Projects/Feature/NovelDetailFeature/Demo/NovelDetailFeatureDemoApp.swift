@@ -625,13 +625,13 @@ private struct DemoLoadFeedDetailUseCase: LoadFeedDetailUseCase {
 
 /// Mock 신고 — 항상 성공(접수 완료 알럿 전환 확인용).
 private struct DemoReportSpoilerFeedUseCase: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {
+    func execute(id: FeedID) async throws(ReportError) {
         try? await Task.sleep(nanoseconds: 300_000_000)
     }
 }
 
 private struct DemoReportImproperFeedUseCase: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {
+    func execute(id: FeedID) async throws(ReportError) {
         try? await Task.sleep(nanoseconds: 300_000_000)
     }
 }

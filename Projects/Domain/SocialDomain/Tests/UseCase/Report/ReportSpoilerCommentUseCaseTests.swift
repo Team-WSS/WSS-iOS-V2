@@ -34,11 +34,11 @@ struct ReportSpoilerCommentUseCaseTests {
     @Test("댓글 스포일러 신고 중 에러가 발생하면 그대로 전달한다")
     func propagatesRepositoryError() async {
         let repo = MockSocialRepository()
-        repo.reportSpoilerCommentResult = .failure(.networkUnavailable)
+        repo.reportSpoilerCommentResult = .failure(.repository(.networkUnavailable))
 
         let sut = DefaultReportSpoilerCommentUseCase(repository: repo)
 
-        await #expect(throws: RepositoryError.networkUnavailable) {
+        await #expect(throws: ReportError.repository(.networkUnavailable)) {
             try await sut.execute(feedID: FeedID(1), commentID: CommentID(7))
         }
 

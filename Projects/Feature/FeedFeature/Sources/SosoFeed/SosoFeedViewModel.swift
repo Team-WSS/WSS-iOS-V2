@@ -806,9 +806,10 @@ final class SosoFeedViewModel {
             }
             state.presentedFeedAlert = spoiler ? .reportSpoilerCompleted : .reportImproperCompleted
         } catch {
-            if error == .alreadyReported {
+            switch error {
+            case .alreadyReported:
                 state.isAlreadyReportedToastPresented = true
-            } else {
+            case .repository:
                 state.isActionFailedToastPresented = true
             }
             logger?.error("피드 신고 실패(\(feedID.value)): \(String(describing: error))")

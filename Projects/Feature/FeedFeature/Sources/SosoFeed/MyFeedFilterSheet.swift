@@ -213,9 +213,9 @@ private struct PreviewDeleteFeedUseCaseForSheet: DeleteFeedUseCase {
 }
 
 private struct PreviewReportSpoilerFeedUseCaseForSheet: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) { }
+    func execute(id: FeedID) async throws(ReportError) { }
 }
 
 private struct PreviewReportImproperFeedUseCaseForSheet: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) { }
+    func execute(id: FeedID) async throws(ReportError) { }
 }

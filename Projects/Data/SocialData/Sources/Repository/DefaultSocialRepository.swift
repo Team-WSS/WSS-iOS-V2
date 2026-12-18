@@ -71,7 +71,7 @@ struct DefaultSocialRepository: SocialRepository {
         }
     }
 
-    public func reportSpoilerFeed(id: FeedID) async throws(RepositoryError) {
+    public func reportSpoilerFeed(id: FeedID) async throws(ReportError) {
         let action = SocialAction.reportSpoilerFeed
 
         do {
@@ -82,14 +82,14 @@ struct DefaultSocialRepository: SocialRepository {
             if case .responseFailure(_, let body) = error, body?.code == "REPORT-002" {
                 throw .alreadyReported
             }
-            throw error.toRepositoryError()
+            throw .repository(error.toRepositoryError())
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
     }
 
-    public func reportImproperFeed(id: FeedID) async throws(RepositoryError) {
+    public func reportImproperFeed(id: FeedID) async throws(ReportError) {
         let action = SocialAction.reportImproperFeed
 
         do {
@@ -100,14 +100,14 @@ struct DefaultSocialRepository: SocialRepository {
             if case .responseFailure(_, let body) = error, body?.code == "REPORT-002" {
                 throw .alreadyReported
             }
-            throw error.toRepositoryError()
+            throw .repository(error.toRepositoryError())
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
     }
 
-    public func reportSpoilerComment(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) {
+    public func reportSpoilerComment(feedID: FeedID, commentID: CommentID) async throws(ReportError) {
         let action = SocialAction.reportSpoilerComment
 
         do {
@@ -118,14 +118,14 @@ struct DefaultSocialRepository: SocialRepository {
             if case .responseFailure(_, let body) = error, body?.code == "REPORT-004" {
                 throw .alreadyReported
             }
-            throw error.toRepositoryError()
+            throw .repository(error.toRepositoryError())
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
     }
 
-    public func reportImproperComment(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) {
+    public func reportImproperComment(feedID: FeedID, commentID: CommentID) async throws(ReportError) {
         let action = SocialAction.reportImproperComment
 
         do {
@@ -136,10 +136,10 @@ struct DefaultSocialRepository: SocialRepository {
             if case .responseFailure(_, let body) = error, body?.code == "REPORT-004" {
                 throw .alreadyReported
             }
-            throw error.toRepositoryError()
+            throw .repository(error.toRepositoryError())
         } catch {
             logger?.logUnknownError(action: action.name, error: error)
-            throw .unknown
+            throw .repository(.unknown)
         }
     }
 }

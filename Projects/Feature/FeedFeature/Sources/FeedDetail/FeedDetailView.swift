@@ -680,19 +680,19 @@ private struct PreviewEditCommentUseCase: EditCommentUseCase {
 }
 
 private struct PreviewReportSpoilerFeedUseCase: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) { }
+    func execute(id: FeedID) async throws(ReportError) { }
 }
 
 private struct PreviewReportImproperFeedUseCase: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) { }
+    func execute(id: FeedID) async throws(ReportError) { }
 }
 
 private struct PreviewReportSpoilerCommentUseCase: ReportSpoilerCommentUseCase {
-    func execute(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) { }
+    func execute(feedID: FeedID, commentID: CommentID) async throws(ReportError) { }
 }
 
 private struct PreviewReportImproperCommentUseCase: ReportImproperCommentUseCase {
-    func execute(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) { }
+    func execute(feedID: FeedID, commentID: CommentID) async throws(ReportError) { }
 }
 
 private struct PreviewLoadProfileUseCase: LoadProfileUseCase {

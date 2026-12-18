@@ -661,13 +661,13 @@ private struct DemoBlockUserUseCase: BlockUserUseCase {
 }
 
 private struct DemoReportSpoilerFeedUseCase: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {
+    func execute(id: FeedID) async throws(ReportError) {
         try? await Task.sleep(nanoseconds: 500_000_000)
     }
 }
 
 private struct DemoReportImproperFeedUseCase: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {
+    func execute(id: FeedID) async throws(ReportError) {
         try? await Task.sleep(nanoseconds: 500_000_000)
     }
 }

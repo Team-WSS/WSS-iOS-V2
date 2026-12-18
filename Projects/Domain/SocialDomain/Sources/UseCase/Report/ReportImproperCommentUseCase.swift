@@ -11,7 +11,7 @@ import Foundation
 import BaseDomain
 
 public protocol ReportImproperCommentUseCase: Sendable {
-    func execute(feedID: FeedID, commentID: CommentID) async throws(RepositoryError)
+    func execute(feedID: FeedID, commentID: CommentID) async throws(ReportError)
 }
 
 public final class DefaultReportImproperCommentUseCase: ReportImproperCommentUseCase {
@@ -21,7 +21,7 @@ public final class DefaultReportImproperCommentUseCase: ReportImproperCommentUse
         self.repository = repository
     }
 
-    public func execute(feedID: FeedID, commentID: CommentID) async throws(RepositoryError) {
+    public func execute(feedID: FeedID, commentID: CommentID) async throws(ReportError) {
         try await repository.reportImproperComment(feedID: feedID, commentID: commentID)
     }
 }

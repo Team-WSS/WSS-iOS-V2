@@ -311,9 +311,9 @@ private struct PreviewFeedLikeUseCase: FeedLikeUseCase {
 }
 
 private struct PreviewReportSpoilerFeedUseCase: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {}
+    func execute(id: FeedID) async throws(ReportError) {}
 }
 
 private struct PreviewReportImproperFeedUseCase: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {}
+    func execute(id: FeedID) async throws(ReportError) {}
 }

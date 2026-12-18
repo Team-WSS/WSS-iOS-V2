@@ -32,11 +32,11 @@ struct ReportSpoilerFeedUseCaseTests {
     @Test("피드 스포일러 신고 중 에러가 발생하면 그대로 전달한다")
     func propagatesRepositoryError() async {
         let repo = MockSocialRepository()
-        repo.reportSpoilerFeedResult = .failure(.serverUnavailable)
+        repo.reportSpoilerFeedResult = .failure(.repository(.serverUnavailable))
 
         let sut = DefaultReportSpoilerFeedUseCase(repository: repo)
 
-        await #expect(throws: RepositoryError.serverUnavailable) {
+        await #expect(throws: ReportError.repository(.serverUnavailable)) {
             try await sut.execute(id: FeedID(3))
         }
 

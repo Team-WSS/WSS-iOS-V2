@@ -377,11 +377,12 @@ final class FeedDetailViewModel {
     }
 
     /// 신고 실패 처리 — 이미 신고한 경우는 대상(피드/댓글)별 전용 토스트, 그 외는 공통 실패 토스트.
-    private func presentReportFailure(_ error: Error, isComment: Bool) {
+    private func presentReportFailure(_ error: ReportError, isComment: Bool) {
         logger?.error("FeedDetail 신고 실패: \(String(describing: error))")
-        if (error as? RepositoryError) == .alreadyReported {
+        switch error {
+        case .alreadyReported:
             state.alreadyReportedTarget = isComment ? .comment : .feed
-        } else {
+        case .repository:
             state.isActionFailedToastPresented = true
         }
     }

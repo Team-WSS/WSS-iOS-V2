@@ -20,8 +20,8 @@ public protocol SocialRepository: Sendable {
     
     // MARK: - Report
     
-    func reportSpoilerFeed(id: FeedID) async throws(RepositoryError)
-    func reportImproperFeed(id: FeedID) async throws(RepositoryError)
-    func reportSpoilerComment(feedID: FeedID, commentID: CommentID) async throws(RepositoryError)
-    func reportImproperComment(feedID: FeedID, commentID: CommentID) async throws(RepositoryError)
+    func reportSpoilerFeed(id: FeedID) async throws(ReportError)
+    func reportImproperFeed(id: FeedID) async throws(ReportError)
+    func reportSpoilerComment(feedID: FeedID, commentID: CommentID) async throws(ReportError)
+    func reportImproperComment(feedID: FeedID, commentID: CommentID) async throws(ReportError)
 }

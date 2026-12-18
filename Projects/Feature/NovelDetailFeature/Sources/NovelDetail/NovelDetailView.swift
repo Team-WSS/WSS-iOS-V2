@@ -974,11 +974,11 @@ private struct PreviewPushAuthorizationChecker: PushAuthorizationChecker {
 }
 
 private struct PreviewReportSpoilerFeedUseCase: ReportSpoilerFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {}
+    func execute(id: FeedID) async throws(ReportError) {}
 }
 
 private struct PreviewReportImproperFeedUseCase: ReportImproperFeedUseCase {
-    func execute(id: FeedID) async throws(RepositoryError) {}
+    func execute(id: FeedID) async throws(ReportError) {}
 }
 
 /// Preview는 온보딩을 항상 "봤음"으로 둬 오버레이가 뜨지 않게 한다(레이아웃 확인이 목적).

@@ -272,16 +272,18 @@ private extension UserFeedListViewModel {
             }
             state.presentedFeedAlert = spoiler ? .reportSpoilerCompleted : .reportImproperCompleted
         } catch {
-            presentActionError(error, context: "피드 신고")
+            switch error {
+            case .alreadyReported:
+                logger?.error("UserFeedList 피드 신고 실패: 이미 신고함")
+                state.isAlreadyReportedToastPresented = true
+            case .repository(let error):
+                presentActionError(error, context: "피드 신고")
+            }
         }
     }
 
     func presentActionError(_ error: Error, context: String) {
         logger?.error("UserFeedList \(context) 실패: \(String(describing: error))")
-        guard (error as? RepositoryError) != .alreadyReported else {
-            state.isAlreadyReportedToastPresented = true
-            return
-        }
         state.hasActionError = true
     }
 }
