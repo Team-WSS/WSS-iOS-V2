@@ -73,7 +73,7 @@ curl -s https://dev.websoso.kr/swagger-ui/openapi3.json | python3 -m json.tool |
 - **에러 코드는 `responses[*].examples`에 있다.** 상태 코드만으론 원인 구분이 안 되므로
   (`400`에 `BAD_REQUEST`/`COLLECTION-002`/`COLLECTION-003`… 공존) `RepositoryError` 매핑은 **code 문자열 기준**으로 짠다.
   - 공용 매핑은 `Projects/Data/BaseData/Sources/Networking/NetworkingError+RepositoryError.swift`의 `toRepositoryError()`.
-    특정 화면에서만 의미가 다른 코드(예: 비공개·차단)는 공용 매핑에 섞지 말고 **그 Data 리포지토리 메서드에서** 개별 변환한다
+    특정 화면에서만 의미가 다른 코드(예: 비공개·차단)는 공용 매핑에 섞지 말고 **그 Data 리포지토리 메서드에서** 개별 변환한다 —
     공용 `RepositoryError`에 케이스를 더하지 않고 그 기능 도메인의 전용 에러로 던진다
     (`ProfileAccessError.privateProfile`·`ReportError.alreadyReported` 선례 — `docs/CONVENTIONS.md` "기능 에러" 절, #321).
 

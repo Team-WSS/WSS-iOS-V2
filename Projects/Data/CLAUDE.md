@@ -37,7 +37,7 @@ Projects/Data/<Module>Data/
 1. `Service` 로 네트워크 호출 → `Response`(DTO) 수신
 2. `Mapper` 로 DTO → Domain Entity 변환
 3. 성공/실패를 `logger` 로 기록
-4. 에러를 **Domain의 `RepositoryError`로 변환**해 throw
+4. 에러를 **Domain의 `RepositoryError`로 변환**해 throw (기능 에러 메서드면 기능 전용 코드만 기능 케이스로, 나머지는 `.repository(...)`로 감싸서 — `docs/CONVENTIONS.md` "기능 에러")
 
 ```swift
 struct DefaultNovelRepository: NovelRepository {   // internal — 외부는 Factory가 반환하는 Domain 프로토콜만 본다
@@ -74,6 +74,7 @@ struct DefaultNovelRepository: NovelRepository {   // internal — 외부는 Fac
   - `NetworkingError` → `error.toRepositoryError()`
   - `MappingError` → `.invalidData`
   - 그 외 → `.unknown`
+  - 기능 에러(`ReportError`·`ProfileAccessError` 등)를 던지는 메서드는 서버 비즈니스 코드로 기능 케이스만 가르고, 나머지는 위 변환 결과를 `.repository(...)`로 감싼다(#321).
   - 모든 catch 분기에서 logger 기록.
 - **Service**: `protocol XxxService` + `DefaultXxxService(client:)`. 함수는 `async throws`(타입 미지정) 로 두고, RepositoryError 변환은 Repository가 담당.
 - **DTO**: `Response`(서버→앱), `Query`(앱→서버) 분리. Entity와 혼용 금지.

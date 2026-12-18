@@ -111,9 +111,12 @@ root `CLAUDE.md` Non-negotiable #2가 **정본**. 여기선 **throwing 규약만
 | 403 | `.forbidden` |
 | 404 | `.notFound` |
 | 5xx | `.serverUnavailable` |
-| decoding | `.invalidData` |
+| 그 밖의 상태 코드 | `.unknown` |
+| decoding·requestEncodingFailed | `.invalidData` |
+| invalidURL | `.unknown` |
 | requiresReauthentication | `.authenticationRequired` |
-| unknown | `.networkUnavailable` |
+| unknown(`URLError` 오프라인: `notConnectedToInternet`·`networkConnectionLost`) | `.networkUnavailable` |
+| unknown(그 밖의 통신 실패: 타임아웃·DNS·취소 등) | `.unknown` |
 | `MappingError` | `.invalidData` |
 | 그 외 | `.unknown` |
 
@@ -129,6 +132,7 @@ root `CLAUDE.md` Non-negotiable #2가 **정본**. 여기선 **throwing 규약만
 ### Repository 구현 규칙
 - 모든 `catch` 분기에서 `logger`로 기록 후 변환된 에러를 throw.
 - 패턴: `catch NetworkingError → toRepositoryError()`, `catch MappingError → .invalidData`, `catch → .unknown`.
+  기능 에러를 던지는 메서드면 기능 전용 코드만 기능 케이스로 바꾸고, 나머지는 같은 변환 결과를 `.repository(...)`로 감싼다(위 "기능 에러" 절).
 
 ## 주의사항 (작업 중 발견 시 누적)
 
