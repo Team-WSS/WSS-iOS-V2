@@ -522,4 +522,69 @@ struct RuleTests {
         #expect(vs.count == 1)
         #expect(vs.first?.ruleID == "feature-route-callback")
     }
+
+    // MARK: - ⑮ repository-error-frozen (error)
+
+    private static let repositoryErrorPath = "/Projects/Domain/BaseDomain/Sources/RepositoryError.swift"
+
+    /// 허용 목록 그대로(+추가 케이스)로 `enum RepositoryError` 소스를 만든다 — 목록이 바뀌어도 테스트는 그대로.
+    private func repositoryErrorSource(removing removed: String? = nil, adding added: [String] = []) -> String {
+        let cases = RepositoryErrorFrozenRule.allowedCases.sorted().filter { $0 != removed } + added
+        return "public enum RepositoryError: Error {\n"
+            + cases.map { "    case \($0)" }.joined(separator: "\n")
+            + "\n}"
+    }
+
+    @Test("⑮ RepositoryError 케이스가 허용 목록과 같으면 통과")
+    func repositoryErrorFrozenPassesAllowedCases() {
+        let vs = lint(source: repositoryErrorSource(), path: Self.repositoryErrorPath, rules: [RepositoryErrorFrozenRule()])
+        #expect(vs.isEmpty)
+    }
+
+    @Test("⑮ 허용 목록에 없는 케이스를 추가하면 error — 기능 에러로 옮기라고 안내")
+    func repositoryErrorFrozenCatchesAddedCase() {
+        let src = repositoryErrorSource(adding: ["duplicateNickname"])
+        let vs = lint(source: src, path: Self.repositoryErrorPath, rules: [RepositoryErrorFrozenRule()])
+        #expect(vs.count == 1)
+        #expect(vs.first?.ruleID == "repository-error-frozen")
+        #expect(vs.first?.severity == .error)
+        #expect(vs.first?.message.contains("duplicateNickname") == true)
+        #expect(vs.first?.message.contains("SubmitFeedError") == true)
+    }
+
+    @Test("⑮ 허용 목록의 케이스를 빼도 error")
+    func repositoryErrorFrozenCatchesRemovedCase() {
+        let src = repositoryErrorSource(removing: "forbidden")
+        let vs = lint(source: src, path: Self.repositoryErrorPath, rules: [RepositoryErrorFrozenRule()])
+        #expect(vs.count == 1)
+        #expect(vs.first?.message.contains("forbidden") == true)
+    }
+
+    @Test("⑮ 연관값 케이스·한 줄 여러 케이스도 이름으로 비교한다")
+    func repositoryErrorFrozenComparesCaseNames() {
+        let src = """
+        public enum RepositoryError: Error {
+            case networkUnavailable, authenticationRequired
+            case serverUnavailable, invalidData, notFound, forbidden, unknown
+            case privateProfile, alreadyReported
+            case rateLimited(retryAfter: Int)
+        }
+        """
+        let vs = lint(source: src, path: Self.repositoryErrorPath, rules: [RepositoryErrorFrozenRule()])
+        #expect(vs.count == 1)
+        #expect(vs.first?.message.contains("rateLimited") == true)
+    }
+
+    @Test("⑮ 다른 Domain 파일로 옮겨도 검사하고, 다른 이름의 enum·Domain 밖은 대상이 아니다")
+    func repositoryErrorFrozenScope() {
+        let added = repositoryErrorSource(adding: ["privateNovel"])
+        let movedPath = "/Projects/Domain/FeedDomain/Sources/Error/RepositoryError.swift"
+        #expect(lint(source: added, path: movedPath, rules: [RepositoryErrorFrozenRule()]).count == 1)
+
+        let featureError = "public enum SubmitFeedError: Error { case unavailableCollection }"
+        #expect(lint(source: featureError, path: movedPath, rules: [RepositoryErrorFrozenRule()]).isEmpty)
+
+        let dataPath = "/Projects/Data/FeedData/Sources/RepositoryError.swift"
+        #expect(lint(source: added, path: dataPath, rules: [RepositoryErrorFrozenRule()]).isEmpty)
+    }
 }

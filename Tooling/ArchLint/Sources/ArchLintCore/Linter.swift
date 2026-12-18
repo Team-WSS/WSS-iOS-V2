@@ -23,6 +23,7 @@ let allRules: [Rule] = [
         requiredSuffix: "Repository"
     ),
     FeatureRouteCallbackRule(),
+    RepositoryErrorFrozenRule(),
     // #293 테스트 = 기능 명세 (TestSpecScope.modules에 든 모듈만)
     TestNamingRule(),
     TestAssertionRule(),
