@@ -76,6 +76,8 @@ root `CLAUDE.md` Non-negotiable #2가 **정본**. 여기선 **throwing 규약만
 - ⚠️ **`async let`·`withThrowingTaskGroup`은 typed throws를 `any Error`로 지운다** → `throws(RepositoryError)`
   함수 안에서 수확하면 컴파일이 깨진다. **병렬성을 포기하고 순차로 펴는 게 아니라** `do/catch`로 되돌린다
   (`catch let error as RepositoryError { throw error } catch { throw .unknown }`).
+  기능 에러 함수(`throws(ReportError)` 등)에서 수확하면 기능 케이스는 그대로 다시 던지고 공용 실패만
+  감싼다(`catch let error as ReportError { throw error } catch let error as RepositoryError { throw .repository(error) } catch { throw .repository(.unknown) }`).
   실제로 이걸 피하려다 홈 로드가 순차로 퇴행한 적이 있다 — 경위·대안 검토는
   [RecommendationDomain](../Projects/Domain/RecommendationDomain/CLAUDE.md)에 남겼다.
 
@@ -106,6 +108,7 @@ root `CLAUDE.md` Non-negotiable #2가 **정본**. 여기선 **throwing 규약만
 | 원인 | 결과 |
 |---|---|
 | 401 | `.authenticationRequired` |
+| 403 | `.forbidden` |
 | 404 | `.notFound` |
 | 5xx | `.serverUnavailable` |
 | decoding | `.invalidData` |

@@ -295,7 +295,7 @@
 ### 4.7 비공개/알 수 없는 프로필
 
 - ✅ **Keep (수단·감지 방식 차이 확인)** — 비공개 프로필이면 프로필 취향/피드 자리에 "비공개" 안내를 보여준다.
-  - **감지 차이**: V1은 프로필 응답의 **`isProfilePublic == false` 필드**로 판단해 취향·피드 뷰를 `isPrivateUserPage(nickname:)`로 덮는다. V2는 장르/작품취향/피드 조회가 **`RepositoryError.privateProfile`(USER-015)**을 던지는지로 판단.
+  - **감지 차이**: V1은 프로필 응답의 **`isProfilePublic == false` 필드**로 판단해 취향·피드 뷰를 `isPrivateUserPage(nickname:)`로 덮는다. V2는 장르/작품취향/피드 조회가 **`.privateProfile`(USER-015 — #321부터 취향은 `ProfileAccessError`, 피드는 `LoadUserFeedsError`)**을 던지는지로 판단.
   - 근거: V1 `UserPageViewModel.swift:297-327`,`349-350`,`392-396`, `UserPageViewController.swift:179-185` · V2 `UserPageViewModel.swift:312-313`,`365-372`, `UserPageView.swift:98-100`,`200-217`, `CLAUDE.md`(USER-015 감지는 3곳)
 - ✅ **V2 유지 확정** (2026-08-29, 사용자 — `docs/PENDING_DECISIONS.md` 4 닫힘) — **비공개일 때 서재 통계 노출**. V1은 서재 통계 조회(`getUserNovelStatus`)가 비공개 게이팅 밖이라 통계 숫자가 바인딩된다(취향/피드만 비공개 처리).
   - **V2: `isProfilePrivate`가 서면 통계 탭 콘텐츠 전체(서재 섹션 포함)를** 비공개 안내로 대체한다 → 통계 숫자가 안 보인다.
