@@ -1,9 +1,8 @@
 name: Skill Archive
 
-# `.claude/skills/<name>/`가 develop에 머지되면 스킬별로
-#   1) GitHub 이슈(`skill-archive` 라벨) — 정본 아카이브(설명·추가 이유·변경 이력)
-#   2) Discord 포럼 글(스레드) — 팀 공유·보완 논의
-# 를 만들거나, 이미 있으면 같은 이슈/스레드에 변경을 이어 붙인다. 로직은 .github/scripts/skill_archive.py.
+# `.claude/skills/<name>/`가 develop에 머지되면 스킬별로 Discord 포럼 글(스레드)을 만들거나,
+# 이미 있으면 같은 스레드에 변경을 이어 붙인다(정본 기록·팀 논의). 로직은 .github/scripts/skill_archive.py.
+# 스킬 ↔ 스레드 연결은 위키 저장소의 skill-archive-threads.json에 둔다(#347 — 전엔 GitHub 이슈가 이 역할).
 # 추가 이유는 머지된 PR 본문의 `## 💭 Summary` 절을 그대로 쓴다.
 # 별도 job(wiki)이 스킬·서브 에이전트 전체를 GitHub 위키 페이지로 동기화한다(.github/scripts/wiki_sync.py).
 on:
@@ -19,7 +18,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
   pull-requests: read
 
 jobs:
@@ -32,12 +30,26 @@ jobs:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write # 위키 저장소에 연결 파일 push
+      pull-requests: read
+      issues: read # 연결 파일이 없을 때 예전 skill-archive 이슈에서 스레드 ID를 한 번 이어받는다(#347)
     steps:
       # BEFORE..AFTER diff와 스킬 도입 커밋(git log --diff-filter=A) 탐색에 전체 히스토리가 필요.
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # 연결 파일 없이 돌면 수정·삭제가 전부 새 글로 올라가니, 위키를 못 받으면 여기서 멈춘다(fail-loud).
+      - name: 위키 클론 (스킬 ↔ 스레드 연결 파일)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
+            echo "::error::위키 클론 실패 — skill-archive-threads.json을 읽을 수 없어 스킬 아카이브를 멈춤(위 git 에러 확인)"
+            exit 1
+          fi
 
       # 웹훅 시크릿이 없으면 스크립트가 경고만 남기고 성공 종료한다(fail-soft).
       - name: 스킬 아카이브 + Discord 알림
@@ -47,14 +59,41 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
           INPUT_SKILLS: ${{ github.event.inputs.skills }}
+          THREADS_FILE: wiki/skill-archive-threads.json
         run: python3 .github/scripts/skill_archive.py
+
+      # 스크립트가 중간에 실패해도 그때까지 만든 스레드의 연결은 남겨야 중복 글이 안 생긴다 → always().
+      # 다른 실행(연달아 머지·위키 job)이 먼저 push했으면 rebase 후 재시도한다.
+      - name: 연결 파일 push
+        if: always()
+        working-directory: wiki
+        run: |
+          [ -f skill-archive-threads.json ] || exit 0
+          git add skill-archive-threads.json
+          if git diff --cached --quiet; then
+            echo "연결 변경 없음"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "스킬 ↔ Discord 스레드 연결 갱신 (${GITHUB_SHA::8})"
+          for i in 1 2 3; do
+            if git pull --rebase -q && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 3
+          done
+          echo "::error::연결 파일 push 실패 — 아래 내용을 위키 저장소의 skill-archive-threads.json에 직접 반영하세요(안 하면 다음 수정 때 글이 중복돼요)"
+          cat skill-archive-threads.json
+          exit 1
 
   # 스킬·서브 에이전트를 위키 페이지로 전체 재생성(멱등) → diff가 있을 때만 커밋·push.
   # 위키 저장소는 웹에서 첫 페이지를 한 번 만들어야 생긴다 — 없으면 경고만 남기고 건너뛴다(fail-soft).
   # 위키는 매번 develop 전체로 다시 만드니, 대기 실행이 최신 것으로 대체돼도 잃는 게 없다.
+  # archive가 연결 파일을 먼저 갱신해야 스킬 페이지의 Discord 글 링크가 최신이 된다 → archive 뒤에 돈다.
+  # archive가 실패해도 위키 동기화는 한다(always).
   wiki:
     name: Sync Wiki
-    if: github.ref == 'refs/heads/develop'
+    needs: archive
+    if: always() && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
