@@ -58,7 +58,7 @@ enum SearchMapper {
 
     static func detailSearchQuery(from filter: SearchFilter, page: Int) -> DetailSearchQuery {
         DetailSearchQuery(
-            genres: filter.genres.map { mapNovelGenreString(from: $0) },
+            genres: filter.genres.map(\.serverKey),
             platformNames: filter.platforms.map { mapNovelPlatformString(from: $0) },
             isCompleted: filter.publicationStatus.map { $0 == .completed },
             novelRatingStart: filter.ratingRange?.min ?? NovelRatingRange.bounds.lowerBound,
@@ -67,20 +67,6 @@ enum SearchMapper {
             page: page,
             size: 20
         )
-    }
-
-    private static func mapNovelGenreString(from genre: NovelGenre) -> String {
-        switch genre {
-        case .lightNovel:      return "lightNovel"
-        case .wuxia:           return "wuxia"
-        case .fantasy:         return "fantasy"
-        case .romance:         return "romance"
-        case .BL:              return "BL"
-        case .romanceFantasy:  return "romanceFantasy"
-        case .modernFantasy:   return "modernFantasy"
-        case .drama:           return "drama"
-        case .mystery:         return "mystery"
-        }
     }
 
     // UI 라벨은 "리디"지만 서버로는 "리디북스"를 보낸다 — 표기 불일치는 의도된 것(#185, 사용자 확정).
