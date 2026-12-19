@@ -18,4 +18,9 @@ public enum NovelGenre: CaseIterable, Sendable {
     case modernFantasy
     case drama
     case mystery
+    case action
+    case daily
+    case comedy
+    case sports
+    case GL
 }
