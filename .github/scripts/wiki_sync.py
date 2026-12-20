@@ -35,6 +35,7 @@ except (OSError, json.JSONDecodeError, KeyError, TypeError) as e:
     print(f"::warning::{CONFIG_PATH}를 읽지 못해 분류 없이 한 목록으로 만듦: {e}", flush=True)
     CATEGORIES = []
 OTHER = ("기타", "📁")
+THREADS_FILE = "skill-archive-threads.json"  # 위키 저장소 루트 — skill_archive.py가 쓰고 여기선 읽기만 한다
 BRANCH = "develop"
 NOTICE = (
     "> 🤖 `skill-archive` 워크플로가 레포 원본에서 자동 생성한 페이지예요. "
@@ -100,8 +101,7 @@ def category_label(category):
     return f"{emoji} {category}".strip() if emoji is not None else f"{OTHER[1]} {OTHER[0]}"
 
 
-def skill_page(name, meta, body, src):
-    issue_q = f"{SERVER}/{REPO}/issues?q=label%3Askill-archive+%22%5BSkill%5D+{name}%22+in%3Atitle"
+def skill_page(name, meta, body, src, discord_url=None):
     lines = [
         f"# /{name}",
         "",
@@ -115,7 +115,8 @@ def skill_page(name, meta, body, src):
         meta.get("description", "(description 없음)"),
         "",
         f"- 원본: [{src}]({blob(src)})",
-        f"- 추가 이유·변경 이력: [아카이브 이슈]({issue_q}) (Discord 스레드 링크도 거기 있어요)",
+        f"- 추가 이유·변경 이력·논의: [Discord 포럼 글]({discord_url})" if discord_url
+        else "- 추가 이유·변경 이력·논의: Discord 포럼 `/" + name + "` 글 (아직 연결 정보 없음)",
         f"- 호출: Claude Code에서 `/{name}` 또는 설명의 트리거 문구로 요청",
         "",
         "---",
@@ -199,12 +200,23 @@ def main():
         sys.exit("사용: wiki_sync.py <위키_클론_디렉터리>")
     wiki = sys.argv[1]
     pages = {}
+    # skill_archive.py가 위키에 남기는 스킬 ↔ Discord 스레드 연결(#347) — 스킬 페이지에 글 링크를 단다. 없으면 링크만 생략
+    try:
+        with open(os.path.join(wiki, THREADS_FILE), encoding="utf-8") as f:
+            threads = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        threads = {}
+    guild = threads.get("guild", "")
+
+    def discord_url(name):
+        entry = threads.get("skills", {}).get(name) or {}
+        return f"https://discord.com/channels/{guild}/{entry['thread']}" if guild and entry.get("thread") else None
 
     skill_rows = []
     for path in sorted(glob.glob(f"{SKILLS_DIR}/*/SKILL.md")):
         name = path.split("/")[2]
         meta, body = parse(path)
-        pages[f"Skills/Skill-{name}.md"] = skill_page(name, meta, body, path)
+        pages[f"Skills/Skill-{name}.md"] = skill_page(name, meta, body, path, discord_url(name))
         skill_rows.append((name, meta.get("short-description") or first_sentence(meta.get("description", "")), meta.get("category", "")))
 
     agent_rows = []
