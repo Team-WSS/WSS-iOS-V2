@@ -100,4 +100,14 @@ public extension NovelGenre {
     static let onboardingGenre: [NovelGenre] = [
         .romance, .romanceFantasy, .modernFantasy, .fantasy, .wuxia, .BL, .lightNovel, .drama, .mystery
     ]
+
+    /// 서재 필터 시트 장르 탭 전용 순서.
+    static let libraryFilterGenre: [NovelGenre] = [
+        .fantasy, .modernFantasy, .romance, .romanceFantasy, .wuxia, .mystery, .drama, .lightNovel, .BL
+    ]
+
+    /// 상세탐색 필터(정보 탭) 장르 그리드 전용 순서.
+    static let detailSearchGenre: [NovelGenre] = [
+        .fantasy, .modernFantasy, .romance, .romanceFantasy, .wuxia, .mystery, .drama, .lightNovel, .BL
+    ]
 }

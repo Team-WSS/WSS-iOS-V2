@@ -202,8 +202,8 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 - 🔧 **Improve 확정** (2026-08-28, 사용자) — **정보 탭 활성 점(`new` 인디케이터)이 플랫폼 선택을 반영**: V1 `showInfoNewImageView`는 장르·연재상태·별점만 OR로 계산하고 **플랫폼을 빠뜨렸다**(플랫폼만 골라도 점이 안 켜짐 = 버그).
   - V2: `hasActiveInfoFilter`가 장르·플랫폼·연재상태·별점 4종을 모두 본다(`DetailSearchFilterViewModel`의 `Derived`).
   - 근거: V1 `DetailSearchViewModel.swift:386-392`(platform 누락) · V2 `CLAUDE.md`(hasActiveInfoFilter 4종)
-- ✅ **Keep (순서 출처 상이)** — 정보 탭 장르 그리드는 V1 `NovelGenre.detailSearchGenres`, V2 `WSSComponent.NovelGenre.myFeedFilter`(Figma 실측 재확정). 둘 다 9종, `searchGenre`(브라우즈용)와는 다른 목록.
-  - 근거: V1 `NovelGenre.swift:217`(detailSearchGenres) · V2 `SearchDomain/CLAUDE.md`(myFeedFilter)
+- ✅ **Keep (순서 출처 상이)** — 정보 탭 장르 그리드는 V1 `NovelGenre.detailSearchGenres`, V2 `WSSComponent.NovelGenre.detailSearchGenre`(Figma 실측 재확정 — 순서는 `myFeedFilter`와 같음, #329에서 전용 목록으로 분리). 둘 다 9종, `searchGenre`(브라우즈용)와는 다른 목록.
+  - 근거: V1 `NovelGenre.swift:217`(detailSearchGenres) · V2 `SearchDomain/CLAUDE.md`(detailSearchGenre)
 
 ### 3.3 키워드 탭 필터
 
