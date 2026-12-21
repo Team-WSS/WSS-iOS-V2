@@ -1,8 +1,19 @@
 {
   "images" : [
     {
-      "filename" : "icGenreA.svg",
-      "idiom" : "universal"
+      "filename" : "genre=icGenreA.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "genre=icGenreA@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "genre=icGenreA@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
     }
   ],
   "info" : {
