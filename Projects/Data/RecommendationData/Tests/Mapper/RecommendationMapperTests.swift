@@ -309,15 +309,18 @@ struct RecommendationMapperTests {
         #expect(result.first?.publicationStatus == .onGoing)
     }
 
-    @Test("알 수 없는 장르 문자열이면 매핑에 실패한다")
-    func throwsWhenGenreIsUnknown() {
+    @Test("서버가 앱이 모르는 장르의 작품을 섞어 보내도 오늘의 발견은 나머지 작품으로 정상적으로 나온다")
+    func skipsNovelWithUnknownGenre() throws {
         let dto = TodayDiscoveryNovelsResponse(
-            popularNovels: [makeTodayDiscoveryNovelResponse(genreName: "새로운장르")]
+            popularNovels: [
+                makeTodayDiscoveryNovelResponse(novelId: 1, genreName: "새로운장르"),
+                makeTodayDiscoveryNovelResponse(novelId: 2, genreName: "romance")
+            ]
         )
 
-        #expect(throws: MappingError.invalidConversion(type: "NovelGenre", value: "새로운장르")) {
-            try RecommendationMapper.todayDiscoveryNovels(from: dto)
-        }
+        let result = try RecommendationMapper.todayDiscoveryNovels(from: dto)
+
+        #expect(result.map(\.novelID) == [NovelID(2)])
     }
 
     @Test("여러 TodayDiscovery를 배열로 변환한다")
@@ -367,6 +370,20 @@ struct RecommendationMapperTests {
 
         #expect(result.first?.novelTitle == "우아한 오브리")
         #expect(result.first?.novelGenre == .romanceFantasy)
+    }
+
+    @Test("서버가 앱이 모르는 장르의 작품에 연결된 글을 섞어 보내도 지금 뜨는 글은 나머지 글로 정상적으로 나온다")
+    func skipsTrendingFeedWithUnknownGenre() throws {
+        let dto = TrendingFeedsResponse(
+            popularFeeds: [
+                makeTrendingFeedResponse(feedId: 1, novelGenre: "새로운장르"),
+                makeTrendingFeedResponse(feedId: 2, novelGenre: "comedy")
+            ]
+        )
+
+        let result = try RecommendationMapper.trendingFeeds(from: dto)
+
+        #expect(result.map(\.feedID) == [FeedID(2)])
     }
 
     @Test("isSpoiler 값이 그대로 매핑된다")

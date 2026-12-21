@@ -17,11 +17,13 @@
     프리페치가 익명 200으로 슬롯을 채우던 세션 전환 함정도 함께 닫힌다 → `SplashDomain/CLAUDE.md`). 소소픽만 공개
     API(`withoutToken`)로 남아 있다. **`usesTokenIfAvailable`로 되돌리지 말 것** — 함정이 부활한다.
 - 홈 데이터 합성은 Domain의 `LoadHomeDataUseCase` 책임 — 여기선 개별 fetch만 구현.
-- ⚠️ **홈 응답의 장르는 영문 케이스명**(`romanceFantasy`·`BL`·`modernFantasy`)으로 온다 — 작품 상세
-  응답이 한글(`로판`·`판타지`)이라 **`NovelMapper`의 장르 매핑을 재사용할 수 없다**(값 자체가 다름).
-  그래서 `RecommendationMapper.novelGenre(from:)`를 따로 둔다. `ProfileMapper`의 것과는 같은 영문 표다.
-  - 매핑 실패는 `MappingError` → `.invalidData`로 **홈 전체가 실패**한다(레이어 고정 규칙). 서버가 장르를
-    새로 추가하면 홈이 통째로 안 뜨므로, 그때는 이 표에 케이스를 더해야 한다.
+- ⚠️ **홈 응답의 장르는 영문 서버 값**(`romanceFantasy`·`BL`·`modernFantasy`)으로 온다 — 작품 상세 응답만
+  한글(`로판`·`판타지`)이다. 변환은 BaseData의 `NovelGenre(serverKey:)`이고, `RecommendationMapper.novelGenre(from:)`는
+  실패를 `MappingError`로 드러내도록 감쌀 뿐이다.
+  - ⚠️ **목록 매핑(`todayDiscoveryNovels`·`trendingFeeds`)은 앱이 모르는 장르의 항목만 미리 걸러 건너뛴다** —
+    실패로 두면 장르 하나 때문에 홈 섹션 전체가 안 뜬다. 그 밖의 손상(유저 정보 일부 누락 등)은 여전히
+    `MappingError` → `.invalidData`로 목록 전체를 실패시킨다(레이어 고정 규칙) — 장르만 예외다. 걸러진 항목은
+    조용히 빠지므로, 서버가 장르를 늘리면 BaseData `NovelGenre+Mapper.swift`에 케이스를 더해야 홈에 다시 나온다.
 - ⚠️ **오늘의 발견 카드의 본문 필드가 형태마다 다르다** — 작품 소개 카드(`nickname`·`avatarImage`가 null)는
   `novelDescription`을, 유저 한마디 카드는 그 유저의 `feedContent`를 본문으로 쓴다. 서버가 소개 카드의
   `feedContent`에도 같은 소개글을 넣어주는 경우가 있어 **항상 `feedContent`만 써도 겉보기엔 맞아 보이지만**
