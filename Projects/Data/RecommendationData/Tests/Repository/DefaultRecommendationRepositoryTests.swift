@@ -167,6 +167,7 @@ private final class MockRecommendationService: RecommendationService, @unchecked
                 genreName: "romance",
                 isNovelCompleted: false,
                 keywords: ["빙의"],
+                contentType: nil,
                 novelDescription: "작품 소개글",
                 avatarImage: nil,
                 nickname: nil,

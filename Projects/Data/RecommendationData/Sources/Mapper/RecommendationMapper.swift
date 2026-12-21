@@ -61,6 +61,7 @@ enum RecommendationMapper {
         }
 
         return TodayDiscovery(
+            contentType: ContentType(serverKey: dto.contentType),
             novelID: NovelID(dto.novelId),
             novelTitle: dto.title,
             novelThumbnailImage: novelImageURL,
@@ -137,6 +138,7 @@ enum RecommendationMapper {
         let novelAuthorArray: [String] = dto.author.components(separatedBy: ",")
  
         return PreferenceGenreNovel(
+            contentType: ContentType(serverKey: dto.contentType),
             novelID: NovelID(dto.novelId),
             novelTitle: dto.title,
             novelThumbnailImage: novelImageURL,

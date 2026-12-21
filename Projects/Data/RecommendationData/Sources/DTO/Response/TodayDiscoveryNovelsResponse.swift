@@ -22,6 +22,7 @@ struct TodayDiscoveryNovelResponse: Decodable {
     public let genreName: String
     public let isNovelCompleted: Bool
     public let keywords: [String]
+    public let contentType: String?
 
     /// 작품 소개글. 유저 한마디가 없는 카드의 본문이 된다.
     public let novelDescription: String
