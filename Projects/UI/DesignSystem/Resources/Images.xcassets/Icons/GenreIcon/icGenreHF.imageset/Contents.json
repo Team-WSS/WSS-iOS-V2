@@ -1,19 +1,8 @@
 {
   "images" : [
     {
-      "filename" : "genre=icGenreHF.png",
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
-      "filename" : "genre=icGenreHF@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "genre=icGenreHF@3x.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename" : "icGenreHF.svg",
+      "idiom" : "universal"
     }
   ],
   "info" : {
