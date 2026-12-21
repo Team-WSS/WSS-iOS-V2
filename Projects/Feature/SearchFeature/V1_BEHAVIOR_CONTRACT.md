@@ -119,11 +119,11 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 
 ### 2.3 장르별 검색
 
-- ✅ **Keep** — 장르 그리드(9종)를 나열하고, 셀 탭 → `SearchFilter(genres: [genre])` 하나로 상세검색 **결과 화면**을 push한다(필터 화면 안 거치고 바로 결과).
-  - V2: `genreItem` 탭 → `DetailSearchNavigation(filter: SearchFilter(genres: [genre]))` → `navigationDestination`으로 `DetailSearchResultView` push. (V1 `entryType: .genreOnly` 상당.)
-  - 근거: V1 `NormalSearchViewModel.swift:300-308`, `NormalSearchViewController.swift:307-327` · V2 `NormalSearchView.swift:230-246`,`113-119`
-- ✅ **Keep (순서 출처 상이)** — V1은 하드코딩 `NovelGenre.normalSearchGenres`(9종), V2는 `WSSComponent.NovelGenre.searchGenre`(웹툰 확장 장르까지 14종, Figma 순서). 순서·개수가 다른 것은 의도된 변경.
-  - 근거: V1 `NovelGenre.swift:219` · V2 `NormalSearchView.swift:221`, `CLAUDE.md`(searchGenre)
+- ✅ **Keep** — 장르 그리드를 나열하고(V1 9종, V2 14종 — 아래 항목), 셀 탭 → `SearchFilter(genres: [genre])` 하나로 상세검색 **결과 화면**을 push한다(필터 화면 안 거치고 바로 결과).
+  - V2: `genreItem` 탭 → `onRoute(.detailSearchResult(SearchFilter(genres: [genre])))`로 `DetailSearchResultView` push. (V1 `entryType: .genreOnly` 상당.)
+  - 근거: V1 `NormalSearchViewModel.swift:300-308`, `NormalSearchViewController.swift:307-327` · V2 `NormalSearchView.swift:273-276`
+- ✅ **Keep (순서 출처 상이)** — V1은 하드코딩 `NovelGenre.normalSearchGenres`(9종), V2는 `WSSComponent.NovelGenre.searchGenre`(웹툰 확장 장르까지 14종, 디자인 확정 순서). 순서·개수가 다른 것은 의도된 변경.
+  - 근거: V1 `NovelGenre.swift:219` · V2 `NormalSearchView.swift:265`, `CLAUDE.md`(searchGenre)
 - 🔧 **배선 대기→App** (2026-08-28: 상세검색 진입, App 라우터 담당) — **장르 섹션 "더보기" 헤더 → 상세검색 필터 진입**: V1 장르 헤더 버튼 탭 → 상세검색 **필터 화면**을 push(`pushToDetailSearch`).
   - V2: 헤더 버튼 본문이 `// TODO: - 탐색 정보탭으로 이동`뿐(미배선). 상세검색 필터 화면 자체가 실앱에서 안 열린다(3).
   - 근거: V1 `NormalSearchViewModel.swift:310-318`, `NormalSearchViewController.swift:329-334` · V2 `NormalSearchView.swift:204-212`(TODO)
@@ -202,7 +202,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 - 🔧 **Improve 확정** (2026-08-28, 사용자) — **정보 탭 활성 점(`new` 인디케이터)이 플랫폼 선택을 반영**: V1 `showInfoNewImageView`는 장르·연재상태·별점만 OR로 계산하고 **플랫폼을 빠뜨렸다**(플랫폼만 골라도 점이 안 켜짐 = 버그).
   - V2: `hasActiveInfoFilter`가 장르·플랫폼·연재상태·별점 4종을 모두 본다(`DetailSearchFilterViewModel`의 `Derived`).
   - 근거: V1 `DetailSearchViewModel.swift:386-392`(platform 누락) · V2 `CLAUDE.md`(hasActiveInfoFilter 4종)
-- ✅ **Keep (순서 출처 상이)** — 정보 탭 장르 그리드는 V1 `NovelGenre.detailSearchGenres`, V2 `WSSComponent.NovelGenre.detailSearchGenre`(Figma 순서, 웹툰 확장 장르까지 14종 — V1은 9종). `searchGenre`(브라우즈용)와는 별개 목록.
+- ✅ **Keep (순서 출처 상이)** — 정보 탭 장르 그리드는 V1 `NovelGenre.detailSearchGenres`, V2 `WSSComponent.NovelGenre.detailSearchGenre`(디자인 확정 순서, 웹툰 확장 장르까지 14종 — V1은 9종). `searchGenre`(브라우즈용)와는 별개 목록.
   - 근거: V1 `NovelGenre.swift:217`(detailSearchGenres) · V2 `SearchDomain/CLAUDE.md`(detailSearchGenre)
 
 ### 3.3 키워드 탭 필터
@@ -285,7 +285,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 
 | 파라미터 | V1 전송 규칙 | V2 전송 규칙 | 상태 |
 |---|---|---|---|
-| `genres` | `NovelGenre.rawValue` 콤마조인(빈 배열도 빈 문자열로 전송) | `NovelGenre.serverKey` 배열(값 동일, #329 전엔 `mapNovelGenreString`). `[String]` non-optional이라 빈 배열도 `?genres=` 빈값 전송 — **V1과 동일**(서재 `UserLibraryV2Query`만 `Optional`로 생략) | ✅ Keep (V1 parity, [C2 3-4](../../../docs/V1_PARAM_MAPPING_C2.md)) |
+| `genres` | `NovelGenre.rawValue` 콤마조인(빈 배열도 빈 문자열로 전송) | `NovelGenre.serverKey` 배열(값 동일). `[String]` non-optional이라 빈 배열도 `?genres=` 빈값 전송 — **V1과 동일**(서재 `UserLibraryV2Query`만 `Optional`로 생략) | ✅ Keep (V1 parity, [C2 3-4](../../../docs/V1_PARAM_MAPPING_C2.md)) |
 | `platformNames` | `NovelPlatform.title` — **`.ridi`가 "리디"** | `mapNovelPlatformString` — **`.ridibooks`가 "리디북스"** | 🔧 Improve 확정 (실서버 실측 2026-08-28: `platformNames=리디북스` 41,203건 / `리디` 0건 / 무필터 95,086건) — ⚠️ 서버는 모르는 값에 에러 없이 0건을 준다(조용한 실패) |
 | `keywordIds` | `KeywordData.keywordId` 콤마조인 | `keyword.id.value` 배열 | ✅ Keep |
 | `novelRatingStart`/`End` | `lower`/`upper`(**항상** 전송, 기본 0.0~5.0) | `ratingRange?.min ?? 0.0` / `?? 5.0`(항상 전송) | ✅ Keep |

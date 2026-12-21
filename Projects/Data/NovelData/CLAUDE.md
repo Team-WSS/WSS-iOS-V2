@@ -29,7 +29,7 @@
   - V2 쿼리(`UserLibraryV2Query`) 함정 — 아래 4가지는 **양쪽 조회에 공통**이다:
     - **미적용 필터는 nil로 보내 파라미터를 생략**한다. 예전엔 빈 배열이 `?genres=`(빈 값)로 직렬화돼 서버가 `[""]` 필터로 오해하는 함정이 있었으나 **#256부터 `QueryItemConvertible`이 빈 배열도 쿼리에서 생략**해 그 함정 자체는 사라졌다 — "미적용 = nil" 관례는 의도를 드러내는 표기라 유지한다.
     - **`isInterest`는 true일 때만 전송** — false를 보내면 "비관심 작품만" 필터가 되어버린다(관심 토글 OFF ≠ 비관심 필터).
-    - **`genres`는 영문 라벨**(BaseData `NovelGenre.serverKey` — 서버 DB `genreName`이 영문), **`keywords`는 한글 `keywordName`** — 검색 API의 `keywordIds`(ID 배열)와 다르다.
+    - **`genres`는 영문 서버 값**(BaseData `NovelGenre.serverKey` — 서버 DB `genreName`이 영문), **`keywords`는 한글 `keywordName`** — 검색 API의 `keywordIds`(ID 배열)와 다르다.
     - 정렬 문자열은 `created_desc/created_asc/title/read_date/rating_desc/rating_asc` (서버 `UserNovelSortType`). 타유저 서재도 같은 문자열을 쓴다(`userLibraryV2Query`가 정렬만 싣고 나머지는 nil).
   - **`size` 상한은 100으로 보고 호출 전에 자른다**(`LibraryPageSizePolicy.maxSize` — NovelDomain). 근거 수준을 구분해 적어둔다 — **실측된 것**: dev 서버에 `size=101·150·500`을 보내도 **400이 아니라 200**이 온다(2026-08-18). **미확인**: 100을 넘겼을 때 서버가 잘라서 주는지 요청대로 다 주는지 — dev에 100건 넘는 서재를 가진 유저가 없어 두 경우가 구분되지 않는다. 어느 쪽이든 `nextCursor`가 실제 응답 기준이라 커서 정합성은 깨지지 않으므로, **클라가 먼저 자르는 것**으로 동작을 결정론적으로 만든 상태다.
   - ⚠️ **`size`는 두 조회가 서로 다르다** — 내 서재는 **호출자(화면)가 넘긴 값을 그대로 싣고**, 타유저 서재만 상수(`userLibraryPageSize` 15)다. 내 서재는 재진입 갱신이 "보고 있던 개수만큼" 한 번에 받아야 해서 페이지 크기가 고정이 아니다(이유는 [NovelDomain](../../Domain/NovelDomain/CLAUDE.md)). **통일한다고 내 서재를 상수로 되돌리지 말 것** — 갱신 경로가 조용히 한 페이지로 잘린다.

@@ -41,7 +41,7 @@
   전부 같은 `IDWrapper<Int>`라 그렇게 하면 의미 없는 `FeedID.withdrawn`까지 새어버린다. 센티널은
   `Author.swift` 안 `private` 상수로만 존재한다 — 다른 곳에서 `-1` 리터럴로 재판정하지 말고 이 프로퍼티를
   재사용할 것(Feature 4곳 — `SosoFeedView`/`FeedDetailView`/`NovelDetailFeedTab`/`CollectionDetailView`(#311) — 이 이미 이걸 쓴다).
-- `NovelGenre.myFeedFilter`(피드 필터용, 구 `filterGenre`)·`.searchGenre`(검색 화면 장르 그리드용)·`.onboardingGenre`(온보딩 3x3 배지 그리드용, #178)·`.profileEditGenre`(프로필 편집)·`.libraryFilterGenre`(서재 필터)·`.detailSearchGenre`(상세탐색 필터, 둘 다 #329)는 **의도적으로 다른 순서**의 별개 목록 — 한쪽을 고친다고 다른 쪽까지 맞추지 말 것.
+- `NovelGenre.myFeedFilter`(피드 필터용, 구 `filterGenre`)·`.searchGenre`(검색 화면 장르 그리드용)·`.onboardingGenre`(온보딩 배지 그리드용, #178)·`.profileEditGenre`(프로필 편집)·`.libraryFilterGenre`(서재 필터)·`.detailSearchGenre`(상세탐색 필터, 둘 다 #329)는 **의도적으로 다른 순서**의 별개 목록 — 한쪽을 고친다고 다른 쪽까지 맞추지 말 것.
 - **`KeywordCategory`는 `AttractivePoint`와 동일 패턴**(raw value 없는 순수 enum, `CaseIterable`) — 카테고리명·아이콘 같은 표시값은 도메인에 두지 않고 `WSSComponent`의 `DomainPresentation` 확장이 담당한다.
   - ⚠️ **매력포인트 표시 순서는 `AttractivePoint.allCases`(enum 선언 순서)가 정본이다** — enum 선언 순서 자체를 디자인 정본(**필력이 3번째**)에 맞춰뒀다(2026-09-09, 과거엔 WSSComponent의 `displayOrder` 별도 배열이 이 역할을 했으나 enum 순서를 정본으로 승격하며 제거). 감상평 작성·서재 필터·서재 리스트 셀(사용자 평가 매력포인트 정렬)이 전부 이 단일 순서를 공유한다(NovelGenre가 화면별로 여러 순서를 갖는 것과 달리 매력포인트는 하나). **케이스 선언 순서를 바꾸면 화면 표시 순서가 통째로 바뀌므로** 함부로 재정렬하지 말 것. 서버 응답의 `categoryImage`(카테고리 아이콘 URL)는 **의도적으로 매핑하지 않는다** — 아이콘은 로컬 고정 에셋(카테고리가 5종으로 고정)이라 서버 값을 매번 받을 필요가 없다는 판단.
 - ⚠️ **`RepositoryError`에 케이스를 추가하지 않는다**(#321) — 케이스 목록은 ArchLint `repository-error-frozen`이 허용 목록과 정확히 같은지 검사한다(`Tooling/ArchLint`). 기능 하나에만 있는 실패(비공개 프로필·중복 신고 등)는 그 기능 도메인의 전용 에러(`SubmitFeedError`·`ReportError`·`ProfileAccessError`·`LoadUserFeedsError` — 기능 케이스 + `.repository(RepositoryError)`)로 둔다.
