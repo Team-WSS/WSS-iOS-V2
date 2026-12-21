@@ -13,6 +13,7 @@ import BaseDomain
 import FeedDomain
 import ProfileDomain
 import SocialDomain
+import WSSComponent
 import Logger
 import Analytics
 
@@ -40,7 +41,7 @@ final class SosoFeedViewModel {
 
         /// 실제 fetch에 사용되는 커밋된 필터.
         var myFeedOption: MyFeedOption = MyFeedOption(
-            genres: NovelGenre.allCases,
+            genres: NovelGenre.myFeedFilter,
             includesUncategorized: true,
             visibilityType: .all,
             sortType: .recent
@@ -48,7 +49,7 @@ final class SosoFeedViewModel {
 
         /// 필터 시트가 편집하는 임시 버퍼. CTA로 commit 되기 전까지 fetch에 영향 없음.
         var myFeedOptionDraft: MyFeedOption = MyFeedOption(
-            genres: NovelGenre.allCases,
+            genres: NovelGenre.myFeedFilter,
             includesUncategorized: true,
             visibilityType: .all,
             sortType: .recent
