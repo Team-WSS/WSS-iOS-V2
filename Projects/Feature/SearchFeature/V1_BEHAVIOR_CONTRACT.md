@@ -277,6 +277,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 | `query` | 검색어 문자열 | `query` 동일 | ✅ Keep |
 | `page` | 0부터 정수 | 동일 | ✅ Keep |
 | `size` | `20`(고정) | `20` 계열 | ✅ Keep (V2 실측값 확인 권장) |
+| `contentType` | 미전송 | `ALL`(웹툰 포함) | 🔧 Improve (웹툰 확장, #329) |
 | 인가 | `accessTokenHeader` | `.usesTokenIfAvailable`(#165 — 토큰 있으면 최근검색어 기록) | ✅ Keep (이유는 `SearchData/CLAUDE.md`) |
 
 - 근거: V1 `SearchService.swift:95-119`, `SearchRepository.swift:39-43` · V2 `SearchMapper.swift:35-57`, `NormalSearchQuery.swift`, `SearchData/CLAUDE.md`

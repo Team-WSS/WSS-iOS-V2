@@ -14,16 +14,19 @@ struct NormalSearchQuery: QueryItemConvertible {
     public let page: Int
     public let size: Int
     public let recordRecentSearch: Bool
+    public let contentType: String
 
     public init(
         query: String,
         page: Int,
         size: Int,
-        recordRecentSearch: Bool
+        recordRecentSearch: Bool,
+        contentType: String
     ) {
         self.query = query
         self.page = page
         self.size = size
         self.recordRecentSearch = recordRecentSearch
+        self.contentType = contentType
     }
 }
