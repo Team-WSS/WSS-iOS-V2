@@ -57,7 +57,7 @@ struct DefaultProfileService: ProfileService {
     }
 
     func getGenrePreferences(userID: Int) async throws -> GenrePreferenceResponse {
-        let endpoint = ProfileEndpoint.getGenrePreferences(userID: userID)
+        let endpoint = ProfileEndpoint.getGenrePreferences(userID: userID, query: .allContentTypes)
         return try await client.request(endpoint, decodeTo: GenrePreferenceResponse.self)
     }
 

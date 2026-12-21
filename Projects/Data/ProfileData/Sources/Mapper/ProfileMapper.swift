@@ -19,7 +19,7 @@ enum ProfileMapper {
         // 여기서 하나라도 못 알아듣는 장르 문자열 때문에 전체 프로필 매핑이 실패하면, 정작 필요한
         // 닉네임/소개/이미지까지 함께 버려진다(#255 QA 실측 — 비공개 유저 상단 정보가 이 이유로 안 보일
         // 뻔했다).
-        let genrePreferences = response.genrePreferences.compactMap { try? novelGenre(from: $0) }
+        let genrePreferences = response.genrePreferences.compactMap { NovelGenre(serverKey: $0) }
         return Profile(
             nickname: response.nickname,
             introduction: response.intro,
@@ -29,12 +29,10 @@ enum ProfileMapper {
         )
     }
 
-    static func genrePreferences(from preferences: [GenrePreferences]) throws -> [GenrePreference] {
-        try preferences.map { pref in
-            GenrePreference(
-                genre: try novelGenre(from: pref.genreName),
-                count: pref.genreCount
-            )
+    static func genrePreferences(from preferences: [GenrePreferences]) -> [GenrePreference] {
+        preferences.compactMap { pref in
+            guard let genre = NovelGenre(serverKey: pref.genreName) else { return nil }
+            return GenrePreference(genre: genre, count: pref.genreCount)
         }
     }
     
@@ -75,8 +73,8 @@ enum ProfileMapper {
         from response: UserProfileResponse,
         characterID: Int
     ) throws -> ProfileDraft {
-        let genrePreferences = try response.genrePreferences.map {
-            GenrePreference(genre: try novelGenre(from: $0), count: 0)
+        let genrePreferences = response.genrePreferences.compactMap { key in
+            NovelGenre(serverKey: key).map { GenrePreference(genre: $0, count: 0) }
         }
         return ProfileDraft(
             characterID: characterID,
@@ -101,22 +99,6 @@ enum ProfileMapper {
         )
     }
 
-    static func novelGenre(from text: String) throws -> NovelGenre {
-        switch text {
-        case "lightNovel":         return .lightNovel
-        case "wuxia":              return .wuxia
-        case "fantasy":            return .fantasy
-        case "romance":            return .romance
-        case "BL":                 return .BL
-        case "romanceFantasy":     return .romanceFantasy
-        case "modernFantasy":      return .modernFantasy
-        case "drama":              return .drama
-        case "mystery":            return .mystery
-        default:
-            throw MappingError.invalidConversion(type: "NovelGenre", value: text)
-        }
-    }
-
     static func attractivePoint(from text: String) throws -> AttractivePoint {
         switch text {
         case "worldview":       return .worldview
@@ -136,20 +118,6 @@ enum ProfileMapper {
         case "F":   return .female
         default:
             throw MappingError.invalidConversion(type: "Gender", value: text)
-        }
-    }
-
-    static func novelGenreRawValue(from genre: NovelGenre) -> String {
-        switch genre {
-        case .lightNovel:       return "lightNovel"
-        case .wuxia:            return "wuxia"
-        case .fantasy:          return "fantasy"
-        case .romance:          return "romance"
-        case .BL:               return "BL"
-        case .romanceFantasy:   return "romanceFantasy"
-        case .modernFantasy:    return "modernFantasy"
-        case .drama:            return "drama"
-        case .mystery:          return "mystery"
         }
     }
 

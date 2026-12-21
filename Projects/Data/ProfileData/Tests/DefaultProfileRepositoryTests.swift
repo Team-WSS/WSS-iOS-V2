@@ -141,6 +141,25 @@ struct DefaultProfileRepositoryTests {
         #expect(service.getUserProfileUserIDs == [55])
     }
 
+    // MARK: - fetchGenrePreferences
+
+    @Test("서버가 앱이 모르는 장르를 섞어 보내도 장르 통계는 아는 장르만으로 정상적으로 나온다")
+    func fetchGenrePreferences_unknownGenre_skipsOnlyThatGenre() async throws {
+        let (sut, service, _) = makeRepository()
+        service.getGenrePreferencesResult = .success(
+            GenrePreferenceResponse(genrePreferences: [
+                GenrePreferences(genreName: "romance", genreImage: "", genreCount: 3),
+                GenrePreferences(genreName: "horror", genreImage: "", genreCount: 9),
+                GenrePreferences(genreName: "sports", genreImage: "", genreCount: 1)
+            ])
+        )
+
+        let result = try await sut.fetchGenrePreferences(.user(UserID(1)))
+
+        #expect(result.map(\.genre) == [.romance, .sports])
+        #expect(result.map(\.count) == [3, 1])
+    }
+
     // MARK: - loadInitialProfile
 
     @Test("loadInitialProfile 성공 시 localStorage와 API 데이터 결합")
