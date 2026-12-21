@@ -409,7 +409,7 @@ jobs:
               layers[next((l for l in layers if m.endswith(l)), "기타")].append(m)
           for layer, names in layers.items():
               if names:
-                  lines += [f"<details><summary><b>{layer}</b> · {len(names)}개</summary>", ""] + section(names) + ["</details>", ""]
+                  lines += [f"#### {layer} · {len(names)}개", ""] + section(names)
 
           with open("coverage.md", "w", encoding="utf-8") as out:
               out.write("\n".join(lines))
