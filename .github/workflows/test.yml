@@ -31,6 +31,7 @@ jobs:
       contains(github.event.comment.body, '/domain-test'))
     outputs:
       modules_json: ${{ steps.set-matrix.outputs.modules_json }}
+      changed_json: ${{ steps.set-matrix.outputs.changed_json }}
     steps:
       # 선택적 테스트의 git diff(merge-base..HEAD)를 위해 PR head + 전체 히스토리가 필요.
       - name: Checkout
@@ -75,6 +76,7 @@ jobs:
               return sorted(set(res))
 
           TEST_MODULES = modules_with_tests()
+          changed_code_modules = []  # 커버리지 코멘트의 "이 PR에서 수정한 모듈"용(Swift 코드가 바뀐 모듈)
 
           def emit(modules, reason):
               sel = sorted(set(modules) & set(TEST_MODULES))
@@ -82,6 +84,7 @@ jobs:
               print("실행 모듈:", sel)
               with open(os.environ["GITHUB_OUTPUT"], "a") as f:
                   f.write("modules_json=" + json.dumps(sel) + "\n")
+                  f.write("changed_json=" + json.dumps(changed_code_modules) + "\n")
               summ = os.environ.get("GITHUB_STEP_SUMMARY")
               if summ:
                   with open(summ, "a") as f:
@@ -102,6 +105,9 @@ jobs:
               print(f"변경 파일 {len(changed)}건")
               for c in changed[:50]:
                   print("  ", c)
+              # Projects/<Layer>/<Module>/… — App만 레이어 폴더 없이 Projects/App/… 구조다.
+              paths = [c.split("/") for c in changed if c.startswith("Projects/") and c.endswith(".swift")]
+              changed_code_modules = sorted({"App" if p[1] == "App" else p[2] for p in paths if len(p) > 3})
 
               # 인프라/빌드시스템 변경 → 전 모듈(그래프 전체가 흔들릴 수 있음).
               # Plugins/ 전체(DependencyPlugin·ConfigurationPlugin·EnvironmentPlugin 등)·Tuist·워크플로우·
@@ -267,6 +273,7 @@ jobs:
           xcrun simctl boot "$SIM_UDID" 2>/dev/null || true
 
       - name: Run ${{ matrix.module }} Tests
+        id: run-tests
         run: |
           set -o pipefail
           mkdir -p TestResults
@@ -285,6 +292,7 @@ jobs:
         run: |
           set -euo pipefail
           MODULE="${{ matrix.module }}"
+          OUTCOME="${{ steps.run-tests.outcome }}"
           RESULT_PATH="TestResults/${MODULE}.xcresult"
 
           mkdir -p CoverageParts
@@ -305,12 +313,12 @@ jobs:
             COV_JSON=$(xcrun xccov view --report --json "$RESULT_PATH" 2>/dev/null || echo "")
             if [ -n "$COV_JSON" ]; then
               PERCENT=$(echo "$COV_JSON" | python3 /tmp/parse_cov.py "$MODULE")
-              echo "${MODULE}|${PERCENT}" > "CoverageParts/${MODULE}.txt"
+              echo "${MODULE}|${PERCENT}|${OUTCOME}" > "CoverageParts/${MODULE}.txt"
             else
-              echo "${MODULE}|⚠️ Report unavailable" > "CoverageParts/${MODULE}.txt"
+              echo "${MODULE}|N/A|${OUTCOME}" > "CoverageParts/${MODULE}.txt"
             fi
           else
-            echo "${MODULE}|❌ Test failed" > "CoverageParts/${MODULE}.txt"
+            echo "${MODULE}|N/A|${OUTCOME}" > "CoverageParts/${MODULE}.txt"
           fi
 
       - name: Upload xcresult
@@ -347,31 +355,68 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "## 테스트 커버리지 리포트" > coverage.md
-          echo "" >> coverage.md
-          echo "| Module | Coverage |" >> coverage.md
-          echo "|--------|----------|" >> coverage.md
-
           python3 - << 'PY'
           import json, os
           modules = json.loads(r'''${{ needs.discover.outputs.modules_json }}''')
-          lines = []
-          for d in modules:
-            p = os.path.join("coverage_parts", f"{d}.txt")
-            if os.path.exists(p):
-              with open(p, "r", encoding="utf-8") as f:
-                raw = f.read().strip()
-              module, cov = raw.split("|", 1) if "|" in raw else (d, "N/A")
-              lines.append((module, cov))
-            else:
-              lines.append((d, "⚠️ Missing coverage"))
-          with open("coverage.md", "a", encoding="utf-8") as out:
-            for m, c in lines:
-              out.write(f"| {m} | {c} |\n")
+          changed = json.loads(r'''${{ needs.discover.outputs.changed_json }}''' or "[]")
+          run_url = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          coverage, failed = {}, []
+          for m in modules:
+              p = os.path.join("coverage_parts", f"{m}.txt")
+              raw = open(p, encoding="utf-8").read().strip() if os.path.exists(p) else f"{m}|N/A|missing"
+              _, cov, outcome = raw.split("|")
+              coverage[m] = None if cov == "N/A" else float(cov.rstrip("%"))
+              if outcome != "success":
+                  failed.append(m)
+
+          def section(names):
+              measured = sorted((m for m in names if coverage[m]), key=lambda m: coverage[m])
+              zero = [m for m in names if coverage[m] == 0]
+              unknown = [m for m in names if coverage[m] is None]
+              out = []
+              if measured:
+                  out += ["| 모듈 | 커버리지 | |", "|:--|--:|:--|"]
+                  for m in measured:
+                      filled = int(coverage[m] // 10)
+                      out.append(f"| {m} | {coverage[m]:.1f}% | `{'█' * filled}{'░' * (10 - filled)}` |")
+                  out.append("")
+              if zero:
+                  out += [f"⚪ 아직 실제 테스트 없음 (0%): {', '.join(zero)}", ""]
+              if unknown:
+                  out += [f"⚠️ 커버리지를 읽지 못함: {', '.join(unknown)}", ""]
+              return out
+
+          lines = ["## 🧪 테스트 커버리지", ""]
+          if not modules:
+              lines += ["➖ 이 PR에 영향받는 테스트 모듈이 없어요.", ""]
+          elif failed:
+              lines += [f"❌ **{len(modules)}개 모듈 중 {len(failed)}개가 통과하지 못했어요** · [실행 로그]({run_url})", ""]
+              lines += [f"- {m}" for m in failed] + [""]
+          else:
+              lines += [f"✅ **{len(modules)}개 모듈 테스트 통과**", ""]
+
+          if changed:
+              lines += ["### 이 PR에서 수정한 모듈", ""] + section([m for m in changed if m in coverage])
+              untested = [m for m in changed if m not in coverage]
+              if untested:
+                  lines += [f"➖ CI 테스트가 없는 모듈 (직접 확인 필요): {', '.join(untested)}", ""]
+
+          if modules:
+              lines += ["### 전체 모듈", ""]
+          layers = {"Domain": [], "Data": [], "Feature": [], "기타": []}
+          for m in modules:
+              layers[next((l for l in layers if m.endswith(l)), "기타")].append(m)
+          for layer, names in layers.items():
+              if names:
+                  lines += [f"<details><summary><b>{layer}</b> · {len(names)}개</summary>", ""] + section(names) + ["</details>", ""]
+
+          with open("coverage.md", "w", encoding="utf-8") as out:
+              out.write("\n".join(lines))
           PY
 
           echo "" >> coverage.md
-          echo "<sub>Generated by CI on $(TZ='Asia/Seoul' date '+%Y-%m-%d %H:%M KST')</sub>" >> coverage.md
+          echo "<sub>커버리지는 테스트가 실행한 코드 줄의 비율이에요 · $(TZ='Asia/Seoul' date '+%Y-%m-%d %H:%M KST')</sub>" >> coverage.md
 
           cat coverage.md >> "$GITHUB_STEP_SUMMARY"
 
