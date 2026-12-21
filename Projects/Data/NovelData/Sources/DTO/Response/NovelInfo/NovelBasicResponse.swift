@@ -26,4 +26,5 @@ struct NovelBasicResponse: Decodable {
     public let startDate: String?
     public let endDate: String?
     public let isUserNovelInterest: Bool
+    public let contentType: String?
 }
