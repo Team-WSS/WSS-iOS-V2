@@ -20,6 +20,7 @@ Data 레이어의 **공통 인프라**. 거의 모든 Data 모듈이 의존한�
 ## 주의사항 (작업 중 발견 시 누적)
 
 - **서버 장르 문자열 ↔ `NovelGenre` 변환은 `Genre/NovelGenre+Mapper.swift` 한 곳뿐이다** — Novel·Feed·Profile·Recommendation·Search 매퍼가 모두 이것을 쓴다. 서버는 같은 장르를 **영문 서버 값**(`serverKey`, 대부분의 API)과 **한글 이름**(`koreanName`, 작품 상세 basic의 `novelGenres`만)으로 섞어 보낸다. 모르는 문자열은 throw가 아니라 **nil** — 호출하는 매퍼가 그 항목만 건너뛴다(서버가 앱보다 먼저 장르를 늘려도 화면 전체가 실패하지 않게). 읽을 때 앞뒤 공백·줄바꿈은 무시한다 — 모르는 값처럼 공백도 장르를 조용히 빠뜨리기 때문이다(그래서 `NovelMapper`는 `/`로 쪼개기만 하고 공백 처리는 여기 맡긴다). ⚠️ 서재 필터 로컬 저장 토큰(`MyLibraryFilterSnapshotMapper`)은 **일부러 여기 묶지 않는다**(서버 문자열이 바뀌어도 사용자 저장값이 깨지지 않게 — `NovelData/CLAUDE.md`). 장르를 추가하면 이 파일의 두 `switch`와 토큰 쪽 두 `switch`(`genreToken`·`genre(fromToken:)`)를 함께 고칠 것.
+- **작품 유형 변환은 `Novel/ContentType+Mapper.swift` 한 곳뿐이다** — 장르와 달리 값이 없거나 모르는 값이면 건너뛰지 않고 **웹소설**로 본다(서버 기본값이 `NOVEL`이고, 작품 자체를 숨길 이유는 없어서). ⚠️ 응답 필드명은 `contentType`인데 **피드 상세만 `novelContentType`**이다. DTO 필드는 옵셔널로 둘 것 — 이 필드가 아직 없는 서버에서도 화면이 떠야 한다. ⚠️ 엔티티 init의 기본값이 `.webnovel`이라, 새 매퍼에서 빠뜨리면 컴파일 에러 없이 웹툰이 웹소설로 표시된다.
 - **`ImageURLResolver.displayScale`은 UI 컨텍스트(루트 뷰 `@Environment(\.displayScale)`)에서 1회 주입**해야 한다 — 매퍼(백그라운드)에서 `UITraitCollection.current`를 읽으면 0이 나올 수 있어 값 주입 방식을 택했다. 미주입 시 기본 3(@3x — 전 기기에서 다운스케일이라 안전).
 - **plist 키(`BASE_URL` 등)는 Tuist `ModuleInfoPlist`가 featureDemo/data 타깃에만 주입**한다 — 새 키를 추가하면 xcconfig뿐 아니라 `Tuist/ProjectDescriptionHelpers/ModuleInfoPlist.swift`에도 넣어야 Bundle에서 읽힌다(빼먹으면 조용히 빈 문자열).
 - ⚠️ **`NetworkingConfig.amplitudeAPIKey`/`clarityProjectID`(#249)가 Debug 빌드에서 빈 문자열인 건 버그가
