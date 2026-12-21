@@ -49,7 +49,7 @@ struct GenreSelectionView: View {
     }
 
     private var content: some View {
-        VStack(spacing: 0) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 titleSection
                     .padding(.horizontal, 20)   // 타이틀은 기존 좌우 여백(20) 유지 — 그리드만 39로 인셋
@@ -60,9 +60,9 @@ struct GenreSelectionView: View {
                     .padding(.horizontal, Self.gridHorizontalMargin)   // 그리드 좌우 여백 39
             }
             .padding(.top, 50)
-
-            Spacer()
+            .padding(.bottom, 24)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.wssWhite)
         .overlay {
@@ -100,6 +100,10 @@ private extension GenreSelectionView {
                 HStack(spacing: Self.columnSpacing) {  // 열 간격 24
                     ForEach(row, id: \.self) { genre in
                         genreBadge(genre)
+                    }
+                    // 마지막 행이 3개보다 적어도 앞 열부터 채우도록 빈 칸으로 열 폭을 맞춘다.
+                    ForEach(row.count..<Int(Self.columnCount), id: \.self) { _ in
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
                     }
                 }
             }
@@ -188,7 +192,7 @@ private extension GenreSelectionView {
         return (gridWidth - Self.columnSpacing * (Self.columnCount - 1)) / Self.columnCount
     }
 
-    /// `NovelGenre.onboardingGenre`(9개)를 3개씩 끊어 3x3 그리드 행으로.
+    /// `NovelGenre.onboardingGenre`를 3개씩 끊어 그리드 행으로.
     var genreRows: [[NovelGenre]] {
         stride(from: 0, to: NovelGenre.onboardingGenre.count, by: 3).map {
             Array(NovelGenre.onboardingGenre[$0..<min($0 + 3, NovelGenre.onboardingGenre.count)])

@@ -122,7 +122,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 - ✅ **Keep** — 장르 그리드(9종)를 나열하고, 셀 탭 → `SearchFilter(genres: [genre])` 하나로 상세검색 **결과 화면**을 push한다(필터 화면 안 거치고 바로 결과).
   - V2: `genreItem` 탭 → `DetailSearchNavigation(filter: SearchFilter(genres: [genre]))` → `navigationDestination`으로 `DetailSearchResultView` push. (V1 `entryType: .genreOnly` 상당.)
   - 근거: V1 `NormalSearchViewModel.swift:300-308`, `NormalSearchViewController.swift:307-327` · V2 `NormalSearchView.swift:230-246`,`113-119`
-- ✅ **Keep (순서 출처 상이)** — 장르 목록 자체는 9종으로 동일. V1은 하드코딩 `NovelGenre.normalSearchGenres`, V2는 `WSSComponent.NovelGenre.searchGenre`(Figma 실측으로 순서 재확정). 순서가 미세하게 다를 수 있으나 의도된 재정렬.
+- ✅ **Keep (순서 출처 상이)** — V1은 하드코딩 `NovelGenre.normalSearchGenres`(9종), V2는 `WSSComponent.NovelGenre.searchGenre`(웹툰 확장 장르까지 14종, Figma 순서). 순서·개수가 다른 것은 의도된 변경.
   - 근거: V1 `NovelGenre.swift:219` · V2 `NormalSearchView.swift:221`, `CLAUDE.md`(searchGenre)
 - 🔧 **배선 대기→App** (2026-08-28: 상세검색 진입, App 라우터 담당) — **장르 섹션 "더보기" 헤더 → 상세검색 필터 진입**: V1 장르 헤더 버튼 탭 → 상세검색 **필터 화면**을 push(`pushToDetailSearch`).
   - V2: 헤더 버튼 본문이 `// TODO: - 탐색 정보탭으로 이동`뿐(미배선). 상세검색 필터 화면 자체가 실앱에서 안 열린다(3).
@@ -202,7 +202,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 - 🔧 **Improve 확정** (2026-08-28, 사용자) — **정보 탭 활성 점(`new` 인디케이터)이 플랫폼 선택을 반영**: V1 `showInfoNewImageView`는 장르·연재상태·별점만 OR로 계산하고 **플랫폼을 빠뜨렸다**(플랫폼만 골라도 점이 안 켜짐 = 버그).
   - V2: `hasActiveInfoFilter`가 장르·플랫폼·연재상태·별점 4종을 모두 본다(`DetailSearchFilterViewModel`의 `Derived`).
   - 근거: V1 `DetailSearchViewModel.swift:386-392`(platform 누락) · V2 `CLAUDE.md`(hasActiveInfoFilter 4종)
-- ✅ **Keep (순서 출처 상이)** — 정보 탭 장르 그리드는 V1 `NovelGenre.detailSearchGenres`, V2 `WSSComponent.NovelGenre.detailSearchGenre`(Figma 실측 재확정 — 순서는 `myFeedFilter`와 같음, #329에서 전용 목록으로 분리). 둘 다 9종, `searchGenre`(브라우즈용)와는 다른 목록.
+- ✅ **Keep (순서 출처 상이)** — 정보 탭 장르 그리드는 V1 `NovelGenre.detailSearchGenres`, V2 `WSSComponent.NovelGenre.detailSearchGenre`(Figma 순서, 웹툰 확장 장르까지 14종 — V1은 9종). `searchGenre`(브라우즈용)와는 별개 목록.
   - 근거: V1 `NovelGenre.swift:217`(detailSearchGenres) · V2 `SearchDomain/CLAUDE.md`(detailSearchGenre)
 
 ### 3.3 키워드 탭 필터

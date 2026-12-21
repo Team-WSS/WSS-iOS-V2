@@ -113,7 +113,8 @@ public extension NovelGenre {
     ]
 
     static let searchGenre: [NovelGenre] = [
-        .fantasy, .modernFantasy, .romanceFantasy, .romance, .wuxia, .BL, .lightNovel, .drama, .mystery
+        .fantasy, .modernFantasy, .wuxia, .romance, .romanceFantasy, .BL,
+        .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL
     ]
 
     /// 프로필 편집 화면(마이페이지) 장르 선택 전용 순서 — 다른 목록들과 의도적으로 다른 별개 목록.
@@ -121,9 +122,10 @@ public extension NovelGenre {
         .romance, .romanceFantasy, .fantasy, .modernFantasy, .wuxia, .BL, .lightNovel, .mystery, .drama
     ]
 
-    /// 온보딩 장르 선택 화면(3x3 배지 그리드) 전용 순서 — `myFeedFilter`/`searchGenre`와 의도적으로 다른 별개 목록.
+    /// 온보딩 장르 선택 화면(3열 배지 그리드) 전용 순서 — 다른 목록들과 의도적으로 다른 별개 목록.
     static let onboardingGenre: [NovelGenre] = [
-        .romance, .romanceFantasy, .modernFantasy, .fantasy, .wuxia, .BL, .lightNovel, .drama, .mystery
+        .fantasy, .modernFantasy, .wuxia, .romance, .romanceFantasy, .BL,
+        .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL
     ]
 
     /// 서재 필터 시트 장르 탭 전용 순서.
@@ -133,6 +135,7 @@ public extension NovelGenre {
 
     /// 상세탐색 필터(정보 탭) 장르 그리드 전용 순서.
     static let detailSearchGenre: [NovelGenre] = [
-        .fantasy, .modernFantasy, .romance, .romanceFantasy, .wuxia, .mystery, .drama, .lightNovel, .BL
+        .fantasy, .modernFantasy, .wuxia, .romance, .romanceFantasy, .BL,
+        .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL
     ]
 }
