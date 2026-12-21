@@ -83,7 +83,7 @@ private extension PreferenceGenreSection {
                 WSSNovelGridCell(
                     thumbnailImage: novel.novelThumbnailImage,
                     title: novel.novelTitle,
-                    author: novel.novelAuthors.joined(separator: ", "),
+                    author: "\(novel.novelFormat.displayName) · \(novel.novelAuthors.joined(separator: ", "))",
                     interestCount: novel.interestCount,
                     rating: novel.rating,
                     ratingCount: novel.ratingCount

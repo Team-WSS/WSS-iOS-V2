@@ -168,7 +168,7 @@ struct DetailSearchResultView: View {
                                 WSSNovelGridCell(
                                     thumbnailImage: novel.thumbnailImage,
                                     title: novel.title,
-                                    author: novel.authors.joined(separator: ", "),
+                                    author: "\(novel.novelFormat.displayName) · \(novel.authors.joined(separator: ", "))",
                                     interestCount: novel.interestCount,
                                     rating: novel.rating,
                                     ratingCount: novel.ratingCount
