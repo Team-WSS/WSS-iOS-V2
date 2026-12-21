@@ -29,13 +29,13 @@
   - V2 쿼리(`UserLibraryV2Query`) 함정 — 아래 4가지는 **양쪽 조회에 공통**이다:
     - **미적용 필터는 nil로 보내 파라미터를 생략**한다. 예전엔 빈 배열이 `?genres=`(빈 값)로 직렬화돼 서버가 `[""]` 필터로 오해하는 함정이 있었으나 **#256부터 `QueryItemConvertible`이 빈 배열도 쿼리에서 생략**해 그 함정 자체는 사라졌다 — "미적용 = nil" 관례는 의도를 드러내는 표기라 유지한다.
     - **`isInterest`는 true일 때만 전송** — false를 보내면 "비관심 작품만" 필터가 되어버린다(관심 토글 OFF ≠ 비관심 필터).
-    - **`genres`는 영문 라벨**(`mapNovelGenreString` — 서버 DB `genreName`이 영문), **`keywords`는 한글 `keywordName`** — 검색 API의 `keywordIds`(ID 배열)와 다르다.
+    - **`genres`는 영문 라벨**(BaseData `NovelGenre.serverKey` — 서버 DB `genreName`이 영문), **`keywords`는 한글 `keywordName`** — 검색 API의 `keywordIds`(ID 배열)와 다르다.
     - 정렬 문자열은 `created_desc/created_asc/title/read_date/rating_desc/rating_asc` (서버 `UserNovelSortType`). 타유저 서재도 같은 문자열을 쓴다(`userLibraryV2Query`가 정렬만 싣고 나머지는 nil).
   - **`size` 상한은 100으로 보고 호출 전에 자른다**(`LibraryPageSizePolicy.maxSize` — NovelDomain). 근거 수준을 구분해 적어둔다 — **실측된 것**: dev 서버에 `size=101·150·500`을 보내도 **400이 아니라 200**이 온다(2026-08-18). **미확인**: 100을 넘겼을 때 서버가 잘라서 주는지 요청대로 다 주는지 — dev에 100건 넘는 서재를 가진 유저가 없어 두 경우가 구분되지 않는다. 어느 쪽이든 `nextCursor`가 실제 응답 기준이라 커서 정합성은 깨지지 않으므로, **클라가 먼저 자르는 것**으로 동작을 결정론적으로 만든 상태다.
   - ⚠️ **`size`는 두 조회가 서로 다르다** — 내 서재는 **호출자(화면)가 넘긴 값을 그대로 싣고**, 타유저 서재만 상수(`userLibraryPageSize` 15)다. 내 서재는 재진입 갱신이 "보고 있던 개수만큼" 한 번에 받아야 해서 페이지 크기가 고정이 아니다(이유는 [NovelDomain](../../Domain/NovelDomain/CLAUDE.md)). **통일한다고 내 서재를 상수로 되돌리지 말 것** — 갱신 경로가 조용히 한 페이지로 잘린다.
 - 서재 커서는 서버 발급 opaque 문자열(`nextCursor`)을 그대로 왕복 — 클라에서 해석·조립하지 말 것.
 
-- **작품 상세 응답의 `novelGenres`는 배열이 아니라 `/`로 이은 한 문자열**(`"로맨스/로판"`)이다 — `author`가 콤마 문자열인 것과 **구분자가 다르다**. DTO를 `[String]`으로 두면 디코딩이 통째로 실패해 화면이 "네트워크 연결 실패"로 뜬다(실제 원인은 `.invalidData`라 원인 찾기 어렵다). Mapper가 `/`로 쪼개 `NovelGenre`로 매핑하고, UI는 반대로 `displayName`을 `/`로 이어 되돌린다.
+- **작품 상세 응답의 `novelGenres`는 배열이 아니라 `/`로 이은 한 문자열**(`"로맨스/로판"`)이다 — `author`가 콤마 문자열인 것과 **구분자가 다르다**. DTO를 `[String]`으로 두면 디코딩이 통째로 실패해 화면이 "네트워크 연결 실패"로 뜬다(실제 원인은 `.invalidData`라 원인 찾기 어렵다). Mapper가 `/`로 쪼개 `NovelGenre(koreanName:)`(BaseData)로 매핑하고, UI는 반대로 `displayName`을 `/`로 이어 되돌린다. ⚠️ **이 응답만 장르가 한글**이고 나머지 API는 영문 서버 값이다. 앱이 모르는 장르는 **건너뛴다** — throw하면 장르 하나 때문에 작품 상세 전체가 실패하고, 건너뛴 장르는 로그도 남지 않는다.
 - **`novelImage`(표지)와 `novelGenreImage`(장르 아이콘 경로, 예 `/icGenre/BL`)는 다른 필드**다 — 상세 매핑이 표지에 `novelGenreImage`를 넣고 있었다(#154에서 수정). 서재 매퍼는 처음부터 `novelImage`를 쓴다.
 - **이미지 필드(표지 `novelImage`·`platformImage`)는 버킷 상대 경로로 올 수 있다** — `URL(string:)` 직조립 금지, `ImageURLResolver.resolve(from:)`(BaseData) 경유(full URL/경로 혼재를 흡수하고 경로엔 `@{scale}x.png`를 붙인다). 표지(서재·상세)와 `platformImage` 모두 경유 완료. ⚠️ 단 `platformUrl`(플랫폼 사이트 주소)은 **이미지가 아니라 외부 링크**라 resolver 대상이 아니다 — `URL(string:)` 유지(실패 시 `MappingError.invalidPlatformUrl` throw).
 - **`Novel.isInterested`는 nil = "비로그인" 의미** — 매퍼가 이 인자를 안 넘기면 기본값 nil이 되어 관심 버튼이 **에러·로그 없이 no-op**이 된다(엔티티 정책 + VM 가드가 조용히 스킵). `basicDTO.isUserNovelInterest` 매핑 필수(#154에서 수정).

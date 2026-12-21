@@ -41,6 +41,13 @@ struct MyLibraryFilterSnapshotTests {
         #expect(restored == original)
     }
 
+    @Test("서재에서 고른 장르 필터는 앱을 다시 켜도 모든 장르가 그대로 남는다")
+    func everyGenreRoundTripsThroughJSON() throws {
+        let original = MyLibraryFilter(genres: NovelGenre.allCases, sortType: .registeredNewest)
+
+        #expect(try roundTrip(original) == original)
+    }
+
     @Test("별점 미설정(nil)이 왕복 후에도 nil로 남는다")
     func nilRatingRoundTrips() throws {
         let original = MyLibraryFilter(rating: nil, sortType: .registeredOldest)

@@ -116,6 +116,11 @@ private extension MyLibraryFilterSnapshotMapper {
         case .modernFantasy:  "modernFantasy"
         case .drama:          "drama"
         case .mystery:        "mystery"
+        case .action:         "action"
+        case .daily:          "daily"
+        case .comedy:         "comedy"
+        case .sports:         "sports"
+        case .GL:             "GL"
         }
     }
 
@@ -130,6 +135,11 @@ private extension MyLibraryFilterSnapshotMapper {
         case "modernFantasy":  .modernFantasy
         case "drama":          .drama
         case "mystery":        .mystery
+        case "action":         .action
+        case "daily":          .daily
+        case "comedy":         .comedy
+        case "sports":         .sports
+        case "GL":             .GL
         default:               nil
         }
     }

@@ -227,7 +227,7 @@
 |---|---|---|---|
 | `isInterest` | `interestedOption ? true : nil` (true일 때만) | `filter.isInterest ? true : nil` | ✅ Keep |
 | `readStatuses` | 비어있지 않을 때 `rawValue` 배열 | 비어있지 않을 때 `mapReadingStatusString` | ✅ Keep |
-| `genres` | 비어있지 않을 때 `rawValue` 배열 | 비어있지 않을 때 `mapNovelGenreString`(영문) | ✅ Keep (값 동일성 확인 권장) |
+| `genres` | 비어있지 않을 때 `rawValue` 배열 | 비어있지 않을 때 `NovelGenre.serverKey`(영문) | ✅ Keep (값 동일성 확인 권장) |
 | `isCompleted` | `publicationStatusOptions.count == 1`일 때만 | `publicationStatus.map { $0 == .completed }` (단일) | 🔧 Improve (1.3) |
 | 별점 | `notStarRated` 우선 → `unratedOnly=true`, 아니면 기본범위 아닐 때 `ratingMin/Max` | `switch rating` 동일 | ✅ Keep |
 | `attractivePoints` | 비어있지 않을 때 `rawValue` 배열 | 비어있지 않을 때 `mapAttractivePointString` | ✅ Keep |
