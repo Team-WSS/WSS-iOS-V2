@@ -12,10 +12,10 @@ import Networking
 import BaseData
 
 enum RecommendationEndpoint: Endpoint {
-    case getTodayDiscovery
+    case getTodayDiscovery(RecommendationQuery)
     case getTrendingFeeds
     case getInterestFeeds
-    case getPreferenceGenreNovels
+    case getPreferenceGenreNovels(RecommendationQuery)
     case sosopickNovels
     
     var baseURL: URL {
@@ -34,7 +34,14 @@ enum RecommendationEndpoint: Endpoint {
     
     var method: HTTPMethod { .get }
 
-    var query: QueryParameters { .none }
+    var query: QueryParameters {
+        switch self {
+        case .getTodayDiscovery(let query), .getPreferenceGenreNovels(let query):
+            return .convertible(query)
+        case .getTrendingFeeds, .getInterestFeeds, .sosopickNovels:
+            return .none
+        }
+    }
 
     var additionalHeaders: [String: String]? { nil }
 

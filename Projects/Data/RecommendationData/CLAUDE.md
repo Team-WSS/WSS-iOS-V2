@@ -17,6 +17,7 @@
     프리페치가 익명 200으로 슬롯을 채우던 세션 전환 함정도 함께 닫힌다 → `SplashDomain/CLAUDE.md`). 소소픽만 공개
     API(`withoutToken`)로 남아 있다. **`usesTokenIfAvailable`로 되돌리지 말 것** — 함정이 부활한다.
 - 홈 데이터 합성은 Domain의 `LoadHomeDataUseCase` 책임 — 여기선 개별 fetch만 구현.
+- ⚠️ **오늘의 발견과 선호장르 추천은 `contentType=ALL`을 보낸다** — 생략하면 서버가 구버전 앱을 위해 웹소설만 준다. 소소픽은 아직 보내지 않아 웹소설만 나온다.
 - ⚠️ **홈 응답의 장르는 영문 서버 값**(`romanceFantasy`·`BL`·`modernFantasy`)으로 온다 — 작품 상세 응답만
   한글(`로판`·`판타지`)이다. 변환은 BaseData의 `NovelGenre(serverKey:)`이고, `RecommendationMapper.novelGenre(from:)`는
   실패를 `MappingError`로 드러내도록 감쌀 뿐이다.

@@ -10,9 +10,9 @@ import Foundation
 import Networking
 
 protocol RecommendationService: Sendable {
-    func getTodayDiscovery() async throws -> TodayDiscoveryNovelsResponse
+    func getTodayDiscovery(query: RecommendationQuery) async throws -> TodayDiscoveryNovelsResponse
     func getTrendingFeeds() async throws -> TrendingFeedsResponse
     func getInterestFeeds() async throws -> InterestFeedsResponse
-    func getPreferenceGenreNovels() async throws -> PreferenceGenreNovelsResponse
+    func getPreferenceGenreNovels(query: RecommendationQuery) async throws -> PreferenceGenreNovelsResponse
     func getSosopickNovels() async throws -> SosopickNovelsResponse
 }

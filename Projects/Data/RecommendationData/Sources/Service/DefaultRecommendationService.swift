@@ -17,9 +17,9 @@ struct DefaultRecommendationService: RecommendationService {
         self.network = network
     }
     
-    public func getTodayDiscovery() async throws -> TodayDiscoveryNovelsResponse {
+    public func getTodayDiscovery(query: RecommendationQuery) async throws -> TodayDiscoveryNovelsResponse {
         try await network.request(
-            RecommendationEndpoint.getTodayDiscovery,
+            RecommendationEndpoint.getTodayDiscovery(query),
             decodeTo: TodayDiscoveryNovelsResponse.self
         )
     }
@@ -38,9 +38,9 @@ struct DefaultRecommendationService: RecommendationService {
         )
     }
     
-    public func getPreferenceGenreNovels() async throws -> PreferenceGenreNovelsResponse {
+    public func getPreferenceGenreNovels(query: RecommendationQuery) async throws -> PreferenceGenreNovelsResponse {
         try await network.request(
-            RecommendationEndpoint.getPreferenceGenreNovels,
+            RecommendationEndpoint.getPreferenceGenreNovels(query),
             decodeTo: PreferenceGenreNovelsResponse.self
         )
     }
