@@ -13,9 +13,9 @@ import BaseDomain
 import FeedDomain
 import ProfileDomain
 import SocialDomain
-import WSSComponent
-import Logger
 import Analytics
+import Logger
+import WSSComponent
 
 enum FeedTab {
     case myFeed

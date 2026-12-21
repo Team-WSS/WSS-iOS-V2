@@ -9,18 +9,18 @@ import Foundation
 
 import BaseDomain
 
-/// 서버 장르 문자열 ↔ `NovelGenre` 변환의 **단일 진실 소스**(#329).
+/// 서버 장르 문자열 ↔ `NovelGenre` 변환의 **단일 진실 소스**.
 ///
 /// 서버는 같은 장르를 두 형식으로 보낸다(서버 `GenreName`의 `label`/`koreanLabel`).
 /// - **영문 서버 값**(`"romanceFantasy"`): 홈 추천·피드·프로필·검색/서재 필터 쿼리 등 대부분
 /// - **한글 이름**(`"로판"`): 작품 상세 basic의 `novelGenres`(`"로맨스/로판"`처럼 `/`로 이어짐)
 ///
-/// 모르는 문자열이면 `nil`을 돌려준다 — **throw하지 않는다.** 서버가 앱보다 먼저 장르를 늘리면
-/// 매핑 실패가 화면 전체 실패로 번지던 문제(#329)를 막기 위해, 각 매퍼가 그 항목만 건너뛰게 한다.
+/// 모르는 문자열이면 `nil`을 돌려준다 — **throw하지 않는다.** 서버가 앱보다 먼저 장르를 늘려도
+/// 매핑 실패가 화면 전체 실패로 번지지 않게, 각 매퍼가 그 항목만 건너뛰게 한다.
 /// 읽을 때 앞뒤 공백·줄바꿈은 무시한다 — 공백 하나로 장르가 조용히 빠지지 않게.
 public extension NovelGenre {
 
-    /// 서버 영문 값으로 만든다. 앞뒤 공백은 무시한다. 모르는 값이면 `nil`.
+    /// 영문 서버 값으로 만든다. 앞뒤 공백은 무시한다. 모르는 값이면 `nil`.
     init?(serverKey: String) {
         let key = serverKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let genre = Self.allCases.first(where: { $0.serverKey == key }) else { return nil }

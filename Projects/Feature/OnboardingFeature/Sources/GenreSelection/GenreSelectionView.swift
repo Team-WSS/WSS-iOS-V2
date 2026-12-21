@@ -168,6 +168,7 @@ private extension GenreSelectionView {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+        .background(Color.wssWhite)
     }
 }
 
@@ -194,8 +195,9 @@ private extension GenreSelectionView {
 
     /// `NovelGenre.onboardingGenre`를 3개씩 끊어 그리드 행으로.
     var genreRows: [[NovelGenre]] {
-        stride(from: 0, to: NovelGenre.onboardingGenre.count, by: 3).map {
-            Array(NovelGenre.onboardingGenre[$0..<min($0 + 3, NovelGenre.onboardingGenre.count)])
+        let columns = Int(Self.columnCount)
+        return stride(from: 0, to: NovelGenre.onboardingGenre.count, by: columns).map {
+            Array(NovelGenre.onboardingGenre[$0..<min($0 + columns, NovelGenre.onboardingGenre.count)])
         }
     }
 

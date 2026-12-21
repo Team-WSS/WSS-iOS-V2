@@ -294,13 +294,13 @@ struct ProfileDataDemoView: View {
 
     private func fetchMyGenrePreferences() async {
         isLoading = true; defer { isLoading = false }
-        let url = "/users/\(myUserID)/preferences/genres"
+        let url = "/users/\(myUserID)/preferences/genres?contentType=ALL"
         do {
             let genres = try await repository.fetchGenrePreferences(.me)
             let list = genres.map { "\($0.genre): \($0.count)" }.joined(separator: "\n")
-            log = "endpoint: .getGenrePreferences(userID: \(myUserID))\n[GET] \(url)\n\n\(list)"
+            log = "endpoint: .getGenrePreferences(userID: \(myUserID), query: .allContentTypes)\n[GET] \(url)\n\n\(list)"
         } catch {
-            log = "endpoint: .getGenrePreferences(userID: \(myUserID))\n[GET] \(url)\n\n장르 선호도 조회 실패\n\(error)"
+            log = "endpoint: .getGenrePreferences(userID: \(myUserID), query: .allContentTypes)\n[GET] \(url)\n\n장르 선호도 조회 실패\n\(error)"
         }
     }
 
@@ -392,13 +392,13 @@ struct ProfileDataDemoView: View {
         guard let userID = Int(otherUserIDText) else { log = "유저 ID를 입력해주세요."; return }
         otherUserIDText = ""
         isLoading = true; defer { isLoading = false }
-        let url = "/users/\(userID)/preferences/genres"
+        let url = "/users/\(userID)/preferences/genres?contentType=ALL"
         do {
             let genres = try await repository.fetchGenrePreferences(.user(UserID(userID)))
             let list = genres.map { "\($0.genre): \($0.count)" }.joined(separator: "\n")
-            log = "endpoint: .getGenrePreferences(userID: \(userID))\n[GET] \(url)\n\n\(list)"
+            log = "endpoint: .getGenrePreferences(userID: \(userID), query: .allContentTypes)\n[GET] \(url)\n\n\(list)"
         } catch {
-            log = "endpoint: .getGenrePreferences(userID: \(userID))\n[GET] \(url)\n\n장르 선호도 조회 실패\n\(error)"
+            log = "endpoint: .getGenrePreferences(userID: \(userID), query: .allContentTypes)\n[GET] \(url)\n\n장르 선호도 조회 실패\n\(error)"
         }
     }
 

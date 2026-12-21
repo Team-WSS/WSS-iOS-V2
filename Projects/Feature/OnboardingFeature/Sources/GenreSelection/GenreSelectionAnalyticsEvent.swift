@@ -9,7 +9,7 @@
 import BaseDomain
 import Analytics
 
-/// 온보딩 선호장르 선택 이벤트(#249, 전부 V1 백로그 — 실제 배포된 적 없음). 장르 9종 각각 별도 이벤트.
+/// 온보딩 선호장르 선택 이벤트(#249, 전부 V1 백로그 — 실제 배포된 적 없음). 이벤트 이름이 정해진 장르 9종만 각각 별도 이벤트.
 enum GenreSelectionAnalyticsEvent: String, AnalyticsEvent {
     case romanceSelected = "onboding_prefer_R"
     case romanceFantasySelected = "onboding_prefer_RF"
