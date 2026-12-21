@@ -21,7 +21,8 @@ enum GenreSelectionAnalyticsEvent: String, AnalyticsEvent {
     case mysterySelected = "onboding_prefer_M"
     case lightNovelSelected = "onboding_prefer_LN"
 
-    init(genre: NovelGenre) {
+    /// 이벤트 이름이 정해지지 않은 장르는 nil — 트래킹을 건너뛴다.
+    init?(genre: NovelGenre) {
         switch genre {
         case .romance:         self = .romanceSelected
         case .romanceFantasy:  self = .romanceFantasySelected
@@ -32,6 +33,8 @@ enum GenreSelectionAnalyticsEvent: String, AnalyticsEvent {
         case .drama:            self = .dramaSelected
         case .mystery:          self = .mysterySelected
         case .lightNovel:       self = .lightNovelSelected
+        case .action, .daily, .comedy, .sports, .GL:
+            return nil
         }
     }
 }
