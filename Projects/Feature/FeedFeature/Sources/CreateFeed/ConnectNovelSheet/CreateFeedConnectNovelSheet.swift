@@ -119,7 +119,7 @@ struct CreateFeedConnectNovelSheet: View {
                     WSSNovelSelectRow(
                         imageURL: novel.thumbnailImage,
                         title: novel.title,
-                        author: novel.authors.joined(separator: ", "),
+                        author: "\(novel.novelFormat.displayName) · \(novel.authors.joined(separator: ", "))",
                         isSelected: selectedNovelID == novel.id,
                         action: { onSelect(novel) }
                     )

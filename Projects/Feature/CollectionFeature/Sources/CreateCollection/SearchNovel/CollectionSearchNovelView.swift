@@ -245,7 +245,7 @@ private extension CollectionSearchNovelView {
                     .foregroundStyle(Color.wssBlack)
                     .lineLimit(1)
 
-                Text(novel.authors.joined(separator: ", "))
+                Text("\(novel.novelFormat.displayName) · \(novel.authors.joined(separator: ", "))")
                     .applyWSSFont(.body5)
                     .foregroundStyle(Color.wssGray200)
                     .lineLimit(1)
