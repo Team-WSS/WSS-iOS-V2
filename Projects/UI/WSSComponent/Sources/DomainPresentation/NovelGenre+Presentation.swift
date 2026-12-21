@@ -22,6 +22,11 @@ public extension NovelGenre {
         case .romance:          "로맨스"
         case .romanceFantasy:   "로판"
         case .BL:               "BL"
+        case .action:           "액션"
+        case .daily:            "일상"
+        case .comedy:           "개그"
+        case .sports:           "스포츠"
+        case .GL:               "GL"
         }
     }
     
@@ -36,6 +41,11 @@ public extension NovelGenre {
         case .romance:          WSSImage.icGenreR.swiftUIImage
         case .romanceFantasy:   WSSImage.icGenreRF.swiftUIImage
         case .BL:               WSSImage.icGenreBL.swiftUIImage
+        case .action:           WSSImage.icGenreA.swiftUIImage
+        case .daily:            WSSImage.icGenreL.swiftUIImage
+        case .comedy:           WSSImage.icGenreC.swiftUIImage
+        case .sports:           WSSImage.icGenreS.swiftUIImage
+        case .GL:               WSSImage.icGenreGL.swiftUIImage
         }
     }
     
@@ -50,6 +60,11 @@ public extension NovelGenre {
         case .romance:          WSSImage.icGenremarkR.swiftUIImage
         case .romanceFantasy:   WSSImage.icGenremarkRF.swiftUIImage
         case .BL:               WSSImage.icGenremarkBL.swiftUIImage
+        case .action:           WSSImage.icGenremarkA.swiftUIImage
+        case .daily:            WSSImage.icGenremarkL.swiftUIImage
+        case .comedy:           WSSImage.icGenremarkC.swiftUIImage
+        case .sports:           WSSImage.icGenremarkS.swiftUIImage
+        case .GL:               WSSImage.icGenremarkGL.swiftUIImage
         }
     }
     
@@ -64,6 +79,11 @@ public extension NovelGenre {
         case .drama:            WSSColor.dramaLink.swiftUIColor
         case .lightNovel:       WSSColor.lightLink.swiftUIColor
         case .BL:               WSSColor.blLink.swiftUIColor
+        case .action:           WSSColor.actionLink.swiftUIColor
+        case .daily:            WSSColor.dailyLink.swiftUIColor
+        case .comedy:           WSSColor.comedyLink.swiftUIColor
+        case .sports:           WSSColor.sportsLink.swiftUIColor
+        case .GL:               WSSColor.glLink.swiftUIColor
         }
     }
     
@@ -78,6 +98,11 @@ public extension NovelGenre {
         case .drama:            WSSColor.dramaBlock.swiftUIColor
         case .lightNovel:       WSSColor.lightBlock.swiftUIColor
         case .BL:               WSSColor.blBlock.swiftUIColor
+        case .action:           WSSColor.actionBlock.swiftUIColor
+        case .daily:            WSSColor.dailyBlock.swiftUIColor
+        case .comedy:           WSSColor.comedyBlock.swiftUIColor
+        case .sports:           WSSColor.sportsBlock.swiftUIColor
+        case .GL:               WSSColor.glBlock.swiftUIColor
         }
     }
 }
