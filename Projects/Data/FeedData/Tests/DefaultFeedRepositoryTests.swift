@@ -306,6 +306,7 @@ private extension DefaultFeedRepositoryTests {
             novelThumbnailImage: genre.map { _ in "https://example.com/novel.jpg" },
             novelGenre: genre,
             novelAuthor: nil,
+            novelContentType: nil,
             feedWriterNovelRating: nil,
             novelDescription: genre.map { _ in "소설 설명" },
             collection: nil
