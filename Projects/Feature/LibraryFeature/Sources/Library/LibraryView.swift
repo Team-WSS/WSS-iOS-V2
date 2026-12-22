@@ -487,6 +487,7 @@ private extension LibraryView {
     func hasActiveFilter(_ tab: LibraryFilterTab) -> Bool {
         let filter = viewModel.state.filter
         switch tab {
+        case .novelFormat:       return filter.novelFormat != nil
         case .readingStatus:     return !filter.readingStatus.isEmpty
         case .genre:             return !filter.genres.isEmpty
         case .publicationStatus: return filter.publicationStatus != nil
@@ -500,6 +501,8 @@ private extension LibraryView {
     func chipSummary(_ tab: LibraryFilterTab) -> String {
         let filter = viewModel.state.filter
         switch tab {
+        case .novelFormat:
+            return filter.novelFormat?.displayName ?? "작품 유형"
         case .readingStatus:
             return summary(values: filter.readingStatus.map(\.statusName), fallback: "읽기상태")
         case .genre:

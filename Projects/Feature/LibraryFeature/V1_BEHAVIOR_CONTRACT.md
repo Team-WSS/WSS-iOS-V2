@@ -138,6 +138,7 @@
   - 근거: V1 `MyLibraryViewModel.swift:227-233` · V2 `LibraryViewModel`(선택은 View→onNovelSelected)
 - ✅ **Keep** — 그리드↔리스트 표시 토글(기본 그리드). 표시 모드는 **영속화하지 않는다**(세션 내 상태).
   - 근거: V1 `MyLibraryViewModel.swift:72`,`170-174` · V2 `LibraryDisplayMode`, `CLAUDE.md`
+- 🔧 **Improve** — 필터 시트 첫 탭에 작품 유형(`웹툰`·`웹소설`, 단일 선택, 다시 누르면 해제)을 추가하고 메인 칩 행 맨 앞(관심 다음)에 유형 칩을 둔다. 읽기상태는 두 번째 탭이 된다. 웹툰 확장, #329.
 - 🔧 **Improve** — 리스트 셀 제목 오른쪽에 작품 유형(`웹소설`/`웹툰`, body5·gray200, 간격 6)을 붙인다. 제목이 길면 제목만 말줄임하고 유형은 항상 보인다(기획 확인 전 임시). 그리드 셀엔 없다. 웹툰 확장, #329.
 - ✅ **Keep** — 등록 버튼·빈 화면 CTA → 검색 화면으로 이동.
   - V2: `onRegisterTapped`/`onSearchTapped` 콜백.
