@@ -202,7 +202,7 @@ private final class MockRecommendationService: RecommendationService, @unchecked
         return PreferenceGenreNovelsResponse(tasteNovels: [])
     }
 
-    func getSosopickNovels() async throws -> SosopickNovelsResponse {
+    func getSosopickNovels(query: RecommendationQuery) async throws -> SosopickNovelsResponse {
         fatalError("이 테스트에서 호출되면 안 된다")
     }
 }

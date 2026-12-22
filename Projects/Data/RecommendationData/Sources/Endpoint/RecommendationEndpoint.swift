@@ -16,7 +16,7 @@ enum RecommendationEndpoint: Endpoint {
     case getTrendingFeeds
     case getInterestFeeds
     case getPreferenceGenreNovels(RecommendationQuery)
-    case sosopickNovels
+    case sosopickNovels(RecommendationQuery)
     
     var baseURL: URL {
         URL(string: NetworkingConfig.baseURL) ?? URL(string: "")!
@@ -36,9 +36,9 @@ enum RecommendationEndpoint: Endpoint {
 
     var query: QueryParameters {
         switch self {
-        case .getTodayDiscovery(let query), .getPreferenceGenreNovels(let query):
+        case .getTodayDiscovery(let query), .getPreferenceGenreNovels(let query), .sosopickNovels(let query):
             return .convertible(query)
-        case .getTrendingFeeds, .getInterestFeeds, .sosopickNovels:
+        case .getTrendingFeeds, .getInterestFeeds:
             return .none
         }
     }

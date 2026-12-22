@@ -14,5 +14,5 @@ protocol RecommendationService: Sendable {
     func getTrendingFeeds() async throws -> TrendingFeedsResponse
     func getInterestFeeds() async throws -> InterestFeedsResponse
     func getPreferenceGenreNovels(query: RecommendationQuery) async throws -> PreferenceGenreNovelsResponse
-    func getSosopickNovels() async throws -> SosopickNovelsResponse
+    func getSosopickNovels(query: RecommendationQuery) async throws -> SosopickNovelsResponse
 }

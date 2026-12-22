@@ -122,7 +122,7 @@ struct DefaultRecommendationRepository: RecommendationRepository {
         let action = RecommendationAction.fetchSosoPick
         
         do {
-            let response = try await service.getSosopickNovels()
+            let response = try await service.getSosopickNovels(query: RecommendationQuery(contentType: NovelFormat.allServerKey))
             return RecommendationMapper.sosopickNovels(from: response)
         } catch let error as NetworkingError {
             logger?.logNetworkError(action: action.name, error: error)

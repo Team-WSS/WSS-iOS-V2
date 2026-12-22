@@ -45,9 +45,9 @@ struct DefaultRecommendationService: RecommendationService {
         )
     }
     
-    public func getSosopickNovels() async throws -> SosopickNovelsResponse {
+    public func getSosopickNovels(query: RecommendationQuery) async throws -> SosopickNovelsResponse {
         try await network.request(
-            RecommendationEndpoint.sosopickNovels,
+            RecommendationEndpoint.sosopickNovels(query),
             decodeTo: SosopickNovelsResponse.self
         )
     }
