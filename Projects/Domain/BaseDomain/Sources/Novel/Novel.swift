@@ -10,7 +10,7 @@ import Foundation
 
 public struct Novel: Sendable {
     
-    public let contentType: ContentType
+    public let novelFormat: NovelFormat
     public let id: NovelID
     
     public let thumbnailImage: URL?
@@ -25,7 +25,7 @@ public struct Novel: Sendable {
     public private(set) var isInterested: Bool?
     
     public init(
-        contentType: ContentType = .webnovel,
+        novelFormat: NovelFormat = .webnovel,
         id: NovelID,
         thumbnailImage: URL?,
         title: String,
@@ -36,7 +36,7 @@ public struct Novel: Sendable {
         ratingCount: Int,
         isInterested: Bool? = nil
     ) {
-        self.contentType = contentType
+        self.novelFormat = novelFormat
         self.id = id
         self.thumbnailImage = thumbnailImage
         self.title = title

@@ -55,7 +55,7 @@ extension NovelMapper {
         }
         
         return LibraryNovel(
-            contentType: ContentType(serverKey: dto.contentType),
+            novelFormat: NovelFormat(serverKey: dto.contentType),
             id: NovelID(dto.novelId),
             title: dto.title,
             thumbnailImage: novelImageURL,
@@ -111,7 +111,7 @@ extension NovelMapper {
             .compactMap { NovelGenre(koreanName: $0) }
 
         let novel = Novel(
-            contentType: ContentType(serverKey: basicDTO.contentType),
+            novelFormat: NovelFormat(serverKey: basicDTO.contentType),
             id: id,
             thumbnailImage: ImageURLResolver.resolve(from: basicDTO.novelImage),
             title: basicDTO.novelTitle,

@@ -1,5 +1,5 @@
 //
-//  ContentTypeMapperTests.swift
+//  NovelFormatMapperTests.swift
 //  BaseDataTests
 //
 //  Copyright © 2026 kr.websoso.app. All rights reserved.
@@ -11,16 +11,16 @@ import BaseData
 import BaseDomain
 
 @Suite("서버가 보낸 작품 유형")
-struct ContentTypeMapperTests {
+struct NovelFormatMapperTests {
 
     @Test("서버가 보낸 작품 유형을 웹소설과 웹툰으로 구분해 읽는다", arguments: [
-        ("NOVEL", ContentType.webnovel),
+        ("NOVEL", NovelFormat.webnovel),
         ("WEBTOON", .webtoon)
     ])
-    func readsServerValue(value: String, expected: ContentType) {
-        let contentType = ContentType(serverKey: value)
+    func readsServerValue(value: String, expected: NovelFormat) {
+        let novelFormat = NovelFormat(serverKey: value)
 
-        #expect(contentType == expected)
+        #expect(novelFormat == expected)
     }
 
     @Test("작품 유형이 없거나 앱이 모르는 유형이면 웹소설로 읽는다", arguments: [
@@ -28,8 +28,8 @@ struct ContentTypeMapperTests {
         "AUDIOBOOK"    // 서버가 앱보다 먼저 유형을 늘린 경우
     ])
     func readsMissingOrUnknownValueAsWebnovel(value: String?) {
-        let contentType = ContentType(serverKey: value)
+        let novelFormat = NovelFormat(serverKey: value)
 
-        #expect(contentType == .webnovel)
+        #expect(novelFormat == .webnovel)
     }
 }

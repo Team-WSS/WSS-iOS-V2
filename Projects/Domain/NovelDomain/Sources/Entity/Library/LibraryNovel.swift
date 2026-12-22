@@ -13,7 +13,7 @@ import BaseDomain
 public struct LibraryNovel: Sendable {
     
     // 작품 정보
-    public let contentType: ContentType
+    public let novelFormat: NovelFormat
     public let id: NovelID
     public let title: String
     public let thumbnailImage: URL?
@@ -27,7 +27,7 @@ public struct LibraryNovel: Sendable {
     public let writtenFeeds: [String]
     
     public init(
-        contentType: ContentType = .webnovel,
+        novelFormat: NovelFormat = .webnovel,
         id: NovelID,
         title: String, 
         thumbnailImage: URL?,
@@ -36,7 +36,7 @@ public struct LibraryNovel: Sendable {
         userReview: UserNovelReview?,
         writtenFeeds: [String]
     ) {
-        self.contentType = contentType
+        self.novelFormat = novelFormat
         self.id = id
         self.title = title
         self.thumbnailImage = thumbnailImage

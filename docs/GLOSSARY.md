@@ -12,7 +12,7 @@
 | 관심 | `Novel.isInterested` / `addNovelInterest` | 작품 찜(관심 등록). 관심 수 = `interestCount` |
 | 등록 작품 통계 | `RegisteredNovelStats` | 사용자가 서재에 등록한 작품 통계 |
 | 장르 | `NovelGenre` | BL/로맨스/판타지/무협 등 |
-| 작품 유형 | `ContentType` | 웹소설/웹툰. HTTP 헤더용 `Networking.ContentType`과 다른 타입 |
+| 작품 유형 | `NovelFormat` | 웹소설/웹툰. 서버 필드명은 `contentType`(피드 상세만 `novelContentType`) |
 | 평점 | `Rating` | 작품 별점 |
 | 독서 상태 | `ReadingStatus` | 보는 중/봤음 등 (`watching`/`watched`...) |
 | 매력 포인트 | `AttractivePoint` | 세계관/캐릭터 등 작품 매력 태그 |
