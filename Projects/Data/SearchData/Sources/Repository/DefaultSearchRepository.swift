@@ -81,7 +81,11 @@ struct DefaultSearchRepository: RecentSearchRepository, SearchAutoCompletionRepo
         let action = SearchAction.searchAutoCompletionWords
 
         do {
-            let query = SearchAutoCompletionQuery(query: searchText, size: Self.autoCompletionSize, contentType: "ALL")
+            let query = SearchAutoCompletionQuery(
+                query: searchText,
+                size: Self.autoCompletionSize,
+                contentType: NovelFormat.allServerKey
+            )
             let response = try await service.getAutoCompletionWords(query: query)
             let result = SearchMapper.searchAutoCompletionWords(from: response)
             logger?.logSuccess(action: action.name)
@@ -109,7 +113,7 @@ struct DefaultSearchRepository: RecentSearchRepository, SearchAutoCompletionRepo
             page: page,
             size: 20,
             recordRecentSearch: recordRecentSearch,
-            contentType: "ALL"
+            contentType: NovelFormat.allServerKey
         )
 
         do {
