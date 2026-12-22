@@ -369,8 +369,9 @@ Core/Analytics는 `AnalyticsTracker` 프로토콜만 알고 이 SDK들을 모른
     헬퍼 파일 상단 주석 참조.
   - ⚠️ **iOS 26 + '투명도 줄이기'에선 `.hidesTabBar`만으로 탭바가 다 사라지지 않는다** — 흰 배경과 하단 safe area(iPhone 12 기준 83pt)가
     남아 push 화면 아래를 가리고 터치도 막는다(1.10.6 QA, 글 작성의 "컬렉션 불러오기" 잘림, iOS 27에선 재현 안 됨). 그래서 각 탭 Root의
-    destination `Group`에 `.reassertsHiddenTabBar()`를 함께 건다 — 화면이 붙을 때 UIKit `setTabBarHidden(true)`를 다시 불러 바로잡고,
-    숨김만 하므로 위의 복귀 지연은 생기지 않는다. 새 탭 Root를 만들 때 두 modifier를 같이 붙일 것.
+    destination `Group`에 `.reassertsHiddenTabBar()`를 함께 건다 — push된 화면의 `viewDidAppear`에서만 UIKit `setTabBarHidden(true)`를
+    다시 불러 바로잡고, 숨김만 하므로 위의 복귀 지연은 생기지 않는다. ⚠️ SwiftUI update(`updateUIViewController`)에서 부르면 pop 도중
+    늦게 불려 root 탭바가 안 돌아올 수 있어 넣지 않았고, 스택에 root만 남았으면 걸지 않는다(`viewControllers.count > 1`). 새 탭 Root를 만들 때 두 modifier를 같이 붙일 것.
   - **같은 화면이라도 "흔한 진입 경로"와 "흔치 않은 부가 정보를 들고 들어오는 경로"는 옵셔널 파라미터
     하나로 합치지 말고 별도 `Destination` case로 분리한다**(사용자 확정, #197 — 예:
     `createFeed`(연필 아이콘, 파라미터 없음) vs `createFeedFromNovel(ConnectedNovel)`(작품 상세 "나도
