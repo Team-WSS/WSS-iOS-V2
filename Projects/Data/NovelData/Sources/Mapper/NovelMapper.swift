@@ -220,7 +220,8 @@ extension NovelMapper {
             attractivePoints: filter.attractivePoint.isEmpty
                 ? nil : filter.attractivePoint.map { mapAttractivePointString(from: $0) },
             // 서재 키워드 필터는 서버가 keywordName(한글명) 매칭 — 검색의 keywordIds와 다르다.
-            keywords: filter.keywords.isEmpty ? nil : filter.keywords.map { $0.name }
+            keywords: filter.keywords.isEmpty ? nil : filter.keywords.map { $0.name },
+            contentType: filter.novelFormat?.serverKey
         )
     }
 
@@ -242,7 +243,8 @@ extension NovelMapper {
             ratingMax: nil,
             unratedOnly: nil,
             attractivePoints: nil,
-            keywords: nil
+            keywords: nil,
+            contentType: nil
         )
     }
     

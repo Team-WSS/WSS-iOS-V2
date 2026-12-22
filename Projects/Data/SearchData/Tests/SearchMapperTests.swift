@@ -44,6 +44,30 @@ struct SearchMapperTests {
 
         #expect(query.isCompleted == false)
     }
+
+    // MARK: - detailSearchQuery: 작품 유형 → contentType 매핑
+
+    @Test("작품 유형을 선택하지 않으면 웹소설과 웹툰을 모두 요청한다")
+    func novelFormatNilRequestsAll() {
+        let filter = SearchFilter()
+
+        let query = SearchMapper.detailSearchQuery(from: filter, page: 0)
+
+        #expect(query.contentType == "ALL")
+    }
+
+    @Test("작품 유형을 선택하면 그 유형만 요청한다", arguments: [
+        (NovelFormat.webtoon, "WEBTOON"),
+        (.webnovel, "NOVEL")
+    ])
+    func selectedNovelFormatRequestsOnlyThatFormat(format: NovelFormat, expected: String) {
+        var filter = SearchFilter()
+        filter.selectNovelFormat(format)
+
+        let query = SearchMapper.detailSearchQuery(from: filter, page: 0)
+
+        #expect(query.contentType == expected)
+    }
 }
 
 private extension SearchMapperTests {
