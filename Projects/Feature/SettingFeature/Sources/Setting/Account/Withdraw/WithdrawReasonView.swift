@@ -105,6 +105,7 @@ struct WithdrawReasonView: View {
         .scrollIndicators(.hidden)
         }
         .wssCustomNavigationBar()
+        .showWSSToast(isPresented: errorToastBinding, type: .unknownError)
         .onChange(of: viewModel.state.shouldDismiss) { _, shouldDismiss in
             guard shouldDismiss else { return }
             onWithdrawSuccess()
@@ -239,6 +240,13 @@ struct WithdrawReasonView: View {
 // MARK: - Presentation
 
 private extension WithdrawReasonView {
+    var errorToastBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.state.presentedError != nil },
+            set: { if !$0 { viewModel.handle(.dismissError) } }
+        )
+    }
+
     var customReasonTextBinding: Binding<String> {
         Binding(
             get: { viewModel.state.draft.customReasonText },
