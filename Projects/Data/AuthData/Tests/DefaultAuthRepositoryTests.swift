@@ -313,6 +313,21 @@ struct DefaultAuthRepositoryTests {
         #expect(logger.debugMessages.contains { $0.contains("withdraw succeeded") })
     }
 
+    @Test("탈퇴 사유를 고르지 않으면 서버에 요청하지 않고 토큰을 유지한 채 invalidData를 던진다")
+    func withdrawWithoutReasonThrowsInvalidData() async throws {
+        let service = MockAuthService()
+        let tokenStore = MockTokenStore()
+        try tokenStore.saveRefreshToken("refresh")
+        let sut = makeRepository(service: service, tokenStore: tokenStore)
+
+        await #expect(throws: RepositoryError.invalidData) {
+            try await sut.withdraw(draft: WithdrawalReasonDraft())
+        }
+
+        #expect(service.requestedWithdraw == nil)
+        #expect(tokenStore.savedRefreshToken == "refresh")
+    }
+
     @Test("회원 탈퇴 성공 시 사용자 스코프 캐시를 모두 지운다")
     func withdrawClearsUserScopedCache() async throws {
         let appStorage = makeAppStorageWithUserCache()
