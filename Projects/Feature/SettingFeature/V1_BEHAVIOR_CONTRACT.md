@@ -252,7 +252,7 @@
   - V2: `WithdrawUseCase`(서버 `postWithdraw` + `clearTokens`) → `shouldDismiss` → `onWithdrawSuccess`(세션 종료·전환은 App). 수단 변경: V1 `throttle(3s)` → V2 `guard !isSubmitting`. (V1은 성공 시 Amplitude `withdraw` 이벤트도 track — V2는 `logger`.)
   - 근거: V1 `MyPageDeleteIDViewModel.swift:130-163` · V2 `WithdrawReasonViewModel.swift:88-107`, `DefaultAuthRepository.swift:91-108`
 - 🔧 **Improve** — **탈퇴 실패 피드백**. V1은 `onError`에서 `print`만. V2는 `presentedError` 토스트.
-  - 근거: V1 `MyPageDeleteIDViewModel.swift:159-161` · V2 `WithdrawReasonViewModel.swift:104-105,112-116`
+  - 근거: V1 `MyPageDeleteIDViewModel.swift:159-161` · V2 `WithdrawReasonViewModel.swift`(`presentError`), `WithdrawReasonView.swift`(`errorToastBinding`)
 - 🔧 **Improve** — **사유 문자열 오타 정정**. V1은 "원하는 작품이 없어서" 사유의 rawValue에 **선행 공백**(`" 원하는 작품이 없어서"`)이 있어 그대로 서버에 전송된다. V2 매퍼는 공백 없는 값을 보낸다.
   - 근거: V1 `StringLiterals+MyPage.swift:103`(`case fourth = " 원하는 작품이 없어서"`) · V2 `AuthMapper.swift:33`(`"원하는 작품이 없어서"`)
 
