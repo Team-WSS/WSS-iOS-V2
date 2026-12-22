@@ -115,6 +115,7 @@
 - ✅ **Keep** — 제목(최대 3줄 말줄임) + 메타 줄(`장르  ·  연재상태  ·  작가`) + 카운트 3종(관심수·별점(횟수)·피드수). **작가만 개별 밑줄 버튼**(다작가면 이름별 버튼, 구분자 `, `는 비탭)이고 탭 시 작가 검색으로.
   - V2: `metaRow`가 앞부분(장르·연재상태)은 한 `Text`, 작가는 이름마다 `Button`, 구분자는 비탭 `Text`로 분해 — V1의 `authorStackView`(라벨별 tap gesture)와 같은 결. 작가 목적지는 6.2.
   - 근거: V1 `NovelDetailHeaderNovelInfoView.swift:125-186`(메타·카운트·작가별 라벨) · V2 `NovelDetailHeaderView.swift:133-223`, `CLAUDE.md`(작가만 개별 밑줄 버튼)
+- 🔧 **Improve** — 메타 줄 맨 앞에 작품 유형(`웹소설`/`웹툰`)을 붙인다(`유형  ·  장르  ·  연재상태  ·  작가`). 웹툰 확장, #329.
 - ✅ **Keep** — 연재상태 표기 `완결작`/`연재작`(V1 `isNovelCompleted`), 별점 `%.1f (횟수)`, 장르 나열은 `/` 구분.
   - 근거: V1 `NovelDetailHeaderNovelInfoView.swift:126-134` · V2 `NovelDetailHeaderView.swift:185-207`
 

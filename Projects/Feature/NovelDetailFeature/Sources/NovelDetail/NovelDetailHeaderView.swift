@@ -151,9 +151,9 @@ struct NovelDetailHeaderView: View {
         }
     }
 
-    /// "로판/로맨스  ·  완결작  ·  이보라, 김작가" — 장르 나열 / 연재 상태 / 작가.
+    /// "웹툰  ·  로판/로맨스  ·  완결작  ·  이보라, 김작가" — 작품 유형 / 장르 나열 / 연재 상태 / 작가.
     /// 작가만 개별 밑줄 버튼(탭 → 작가 검색)이라 세 값을 단일 `Text`로 합치지 못하고 HStack으로 분해한다.
-    /// 앞부분(장르·연재상태)은 한 `Text`, 작가는 이름마다 `Button`, 구분자(`  ·  `/`, `)는 탭 대상이 아닌 텍스트.
+    /// 앞부분(유형·장르·연재상태)은 한 `Text`, 작가는 이름마다 `Button`, 구분자(`  ·  `/`, `)는 탭 대상이 아닌 텍스트.
     private var metaRow: some View {
         HStack(spacing: 0) {
             Text(nonAuthorMetaText)
@@ -187,10 +187,10 @@ struct NovelDetailHeaderView: View {
         }
     }
 
-    /// 작가를 뺀 앞부분 = 장르 나열 / 연재 상태. 연재 상태는 항상 포함이라 절대 비지 않는다
+    /// 작가를 뺀 앞부분 = 작품 유형 / 장르 나열 / 연재 상태. 유형과 연재 상태는 항상 포함이라 절대 비지 않는다
     /// → `metaRow`가 작가 앞 `  ·  ` 구분자를 안전하게 붙일 수 있다.
     private var nonAuthorMetaText: String {
-        var parts: [String] = []
+        var parts = [information.novel.novelFormat.displayName]
         if !information.novel.genres.isEmpty {
             parts.append(information.novel.genres.map(\.displayName).joined(separator: "/"))
         }
