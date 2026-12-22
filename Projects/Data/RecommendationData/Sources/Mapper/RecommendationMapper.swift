@@ -17,7 +17,9 @@ enum RecommendationMapper {
     //MARK: - 오늘의 발견
     
     public static func todayDiscoveryNovels(from dto: TodayDiscoveryNovelsResponse) throws -> [TodayDiscovery] {
-        return try dto.popularNovels.map { try todayDiscoveryNovel(from: $0) }
+        return try dto.popularNovels
+            .filter { NovelGenre(serverKey: $0.genreName) != nil }
+            .map { try todayDiscoveryNovel(from: $0) }
     }
 
     static func todayDiscoveryNovel(from dto: TodayDiscoveryNovelResponse) throws -> TodayDiscovery {
@@ -74,7 +76,9 @@ enum RecommendationMapper {
     //MARK: - 지금 뜨는 글
 
     public static func trendingFeeds(from dto: TrendingFeedsResponse) throws -> [TrendingFeed] {
-        return try dto.popularFeeds.map { try trendingFeed(from: $0) }
+        return try dto.popularFeeds
+            .filter { NovelGenre(serverKey: $0.novelGenre) != nil }
+            .map { try trendingFeed(from: $0) }
     }
 
     static func trendingFeed(from dto: TrendingFeedResponse) throws -> TrendingFeed {
@@ -161,21 +165,10 @@ enum RecommendationMapper {
 
     //MARK: - 공통
 
-    /// 홈 응답의 장르는 한글이 아니라 **영문 케이스명**으로 온다(`romanceFantasy`·`BL` 등).
-    /// 한글로 오는 작품 상세(`NovelMapper`)와 값이 달라 그쪽 매핑을 재사용할 수 없다.
     static func novelGenre(from text: String) throws -> NovelGenre {
-        switch text {
-        case "lightNovel":      return .lightNovel
-        case "wuxia":           return .wuxia
-        case "fantasy":         return .fantasy
-        case "romance":         return .romance
-        case "BL":              return .BL
-        case "romanceFantasy":  return .romanceFantasy
-        case "modernFantasy":   return .modernFantasy
-        case "drama":           return .drama
-        case "mystery":         return .mystery
-        default:
+        guard let genre = NovelGenre(serverKey: text) else {
             throw MappingError.invalidConversion(type: "NovelGenre", value: text)
         }
+        return genre
     }
 }

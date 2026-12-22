@@ -52,6 +52,11 @@ public extension Color {
     static let rofanBlock = WSSColor.rofanBlock.swiftUIColor
     static let romanceBlock = WSSColor.romanceBlock.swiftUIColor
     static let wuxiaBlock = WSSColor.wuxiaBlock.swiftUIColor
+    static let actionBlock = WSSColor.actionBlock.swiftUIColor
+    static let dailyBlock = WSSColor.dailyBlock.swiftUIColor
+    static let comedyBlock = WSSColor.comedyBlock.swiftUIColor
+    static let sportsBlock = WSSColor.sportsBlock.swiftUIColor
+    static let glBlock = WSSColor.glBlock.swiftUIColor
 
     // MARK: - Genre Link
 
@@ -64,4 +69,9 @@ public extension Color {
     static let rofanLink = WSSColor.rofanLink.swiftUIColor
     static let romanceLink = WSSColor.romanceLink.swiftUIColor
     static let wuxiaLink = WSSColor.wuxiaLink.swiftUIColor
+    static let actionLink = WSSColor.actionLink.swiftUIColor
+    static let dailyLink = WSSColor.dailyLink.swiftUIColor
+    static let comedyLink = WSSColor.comedyLink.swiftUIColor
+    static let sportsLink = WSSColor.sportsLink.swiftUIColor
+    static let glLink = WSSColor.glLink.swiftUIColor
 }

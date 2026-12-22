@@ -13,6 +13,8 @@
 
 ## 주의사항 (작업 중 발견 시 누적)
 
+- ⚠️ **프로필 편집 초안(`profileDraft`)은 앱이 모르는 장르를 건너뛰고, 저장(`updateProfile`)은 그 목록을 그대로 다시 보낸다** — 즉 앱이 모르는 선호 장르는 편집 저장 한 번으로 서버에서도 빠진다. 모르는 장르는 편집 화면에서 고를 수도 없어 감수한 동작이니, 장르가 늘면 앱을 먼저 맞추는 게 원칙이다. 장르 통계(`genrePreferences`)도 같은 이유로 모르는 장르만 빼고 돌려준다.
+- **장르 통계 조회(`GET /users/{id}/preferences/genres`)는 항상 `contentType=ALL`을 붙인다**(`GenrePreferencesQuery.allContentTypes`) — 서버는 이 값으로 **장르 범위**를 정해서, 생략·`NOVEL`이면 소설 장르 9개만, `WEBTOON`이면 12개(현판·라노벨 제외), `ALL`이면 14개 전체를 준다. 앱은 장르를 작품 유형과 상관없이 한 목록으로 다루기로 해서(이슈 #329 임의 결정) `ALL` 고정이다 — 빼면 웹툰 확장 장르 배지가 마이페이지 통계에서 조용히 사라진다.
 - 로컬/서버 책임이 메서드마다 다름 → 수정 전 `DefaultProfileRepository`에서 해당 메서드가 localStorage를 쓰는지 확인.
 - `GenrePreferences`(DTO) DTO의 `genreImage`는 더 이상 매핑에 쓰이지 않는 죽은 필드다 — `GenrePreference`(Domain)가 서버 이미지 URL 대신 `NovelGenre`의 로컬 에셋(`WSSComponent`)을 쓰도록 바뀌었기 때문. 디코딩만 하고 의도적으로 버림.
 - `ProfileAvatar.avatarProfileLine`(→ `ProfileCharacter.line`)은 `"%s"` 자리표시자를 포함한 포맷 문자열이다(서버가 그대로 내려줌) — 닉네임 치환은 매퍼가 아니라 소비하는 Feature 쪽 책임이니 `profileAvatars(from:)`에서 임의로 치환하지 말 것.

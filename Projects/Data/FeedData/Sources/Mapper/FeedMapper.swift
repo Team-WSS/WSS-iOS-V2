@@ -13,38 +13,6 @@ import BaseData
 
 enum FeedMapper {
 
-    // MARK: - Genre
-
-    static func genreString(from genre: NovelGenre) -> String {
-        switch genre {
-        case .romance:          return "romance"
-        case .romanceFantasy:   return "romanceFantasy"
-        case .fantasy:          return "fantasy"
-        case .modernFantasy:    return "modernFantasy"
-        case .wuxia:            return "wuxia"
-        case .mystery:          return "mystery"
-        case .drama:            return "drama"
-        case .lightNovel:       return "lightNovel"
-        case .BL:               return "BL"
-        }
-    }
-
-    static func genre(from string: String) throws -> NovelGenre {
-        switch string {
-        case "romance":         return .romance
-        case "romanceFantasy": return .romanceFantasy
-        case "fantasy":         return .fantasy
-        case "modernFantasy":  return .modernFantasy
-        case "wuxia":           return .wuxia
-        case "mystery":         return .mystery
-        case "drama":           return .drama
-        case "lightNovel":     return .lightNovel
-        case "BL":              return .BL
-        default:
-            throw MappingError.invalidConversion(type: "NovelGenre", value: string)
-        }
-    }
-
     // MARK: - VisibilityType
 
     /// 내 피드 공개범위 필터를 서버 쿼리 파라미터(isVisible/isUnVisible)로 변환한다.
@@ -79,7 +47,7 @@ enum FeedMapper {
         novelRating: Float?
     ) -> ConnectedNovel? {
         guard let novelId, let title, let genreName,
-              let mappedGenre = try? genre(from: genreName) else { return nil }
+              let mappedGenre = NovelGenre(serverKey: genreName) else { return nil }
         return ConnectedNovel(
             id: NovelID(novelId),
             title: title,
@@ -137,7 +105,7 @@ enum FeedMapper {
         if let novelId = response.novelId,
            let title = response.title,
            let novelGenre = response.novelGenre,
-           let mappedGenre = try? genre(from: novelGenre),
+           let mappedGenre = NovelGenre(serverKey: novelGenre),
            let thumbnailImage = response.novelThumbnailImage,
            let description = response.novelDescription {
             let basicInfo = ConnectedNovel(

@@ -47,8 +47,7 @@ struct DetailSearchFilterView: View {
     private let keywordTabContent: KeywordTabContentBuilder
     private let onSearch: (SearchFilter) -> Void
 
-    /// Figma 실측 — `WSSComponent.NovelGenre.myFeedFilter`와 노출 순서가 같다(`SearchDomain/CLAUDE.md` 참고).
-    private static let genreOrder = NovelGenre.myFeedFilter
+    private static let genreOrder = NovelGenre.detailSearchGenre
     private static let platformOrder = NovelPlatform.allCases
     private static let publicationStatusOrder: [NovelPublicationStatus] = [.onGoing, .completed]
 

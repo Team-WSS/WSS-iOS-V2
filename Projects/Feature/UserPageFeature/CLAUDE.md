@@ -245,9 +245,9 @@
   컬렉션 미리보기·장르/취향은 전부 독립된 `async let`으로 프로필과 완전히 분리돼 있다 — "비공개 시 실패할
   수 있는 호출은 하나라도 프로필과 같은 do-block에 있으면 안 된다"가 이 반복된 재발의 교훈. 새 병렬 호출을
   이 화면에 추가할 땐 "비공개 유저에게 실제로 403이 오는지"를 문서 서술만 믿지 말고 **실측으로 확인**할 것.
-  ⚠️ **`ProfileMapper.profile(from:)`도 이 김에 방어적으로 고쳤다** — `genrePreferences`(안 쓰는 필드)를
-  `try`가 아니라 `try?`(`compactMap`)로 매핑해, 서버가 이 화면이 모르는 장르 문자열을 보내도 그것 때문에
-  **정작 필요한 닉네임/소개/이미지까지 통째로 실패하지 않게** 했다(`ProfileData/CLAUDE.md` 참고).
+  ⚠️ **`ProfileMapper.profile(from:)`는 `genrePreferences`(안 쓰는 필드)에서 모르는 장르를 건너뛴다**
+  (`compactMap { NovelGenre(serverKey:) }`) — 서버가 이 화면이 모르는 장르 문자열을 보내도 그것 때문에
+  **정작 필요한 닉네임/소개/이미지까지 통째로 실패하지 않는다**(`Data/BaseData/CLAUDE.md` 참고).
 - **컬렉션 섹션(#200)의 타이틀 행은 컬렉션 개수와 무관하게 항상 노출된다**(사용자 확정, 2026-08-25 —
   **이전엔** `viewModel.state.collectionCount > 0`일 때만 섹션 전체를 보여줬다). 0개면 타이틀 행만
   보이고 그 아래 미리보기 행(`CollectionPreviewRow`)만 생략되며, **행 전체를 탭하면**(`.contentShape(Rectangle())`

@@ -22,6 +22,11 @@ public extension NovelGenre {
         case .romance:          "로맨스"
         case .romanceFantasy:   "로판"
         case .BL:               "BL"
+        case .action:           "액션"
+        case .daily:            "일상"
+        case .comedy:           "개그"
+        case .sports:           "스포츠"
+        case .GL:               "GL"
         }
     }
     
@@ -36,6 +41,11 @@ public extension NovelGenre {
         case .romance:          WSSImage.icGenreR.swiftUIImage
         case .romanceFantasy:   WSSImage.icGenreRF.swiftUIImage
         case .BL:               WSSImage.icGenreBL.swiftUIImage
+        case .action:           WSSImage.icGenreA.swiftUIImage
+        case .daily:            WSSImage.icGenreL.swiftUIImage
+        case .comedy:           WSSImage.icGenreC.swiftUIImage
+        case .sports:           WSSImage.icGenreS.swiftUIImage
+        case .GL:               WSSImage.icGenreGL.swiftUIImage
         }
     }
     
@@ -50,6 +60,11 @@ public extension NovelGenre {
         case .romance:          WSSImage.icGenremarkR.swiftUIImage
         case .romanceFantasy:   WSSImage.icGenremarkRF.swiftUIImage
         case .BL:               WSSImage.icGenremarkBL.swiftUIImage
+        case .action:           WSSImage.icGenremarkA.swiftUIImage
+        case .daily:            WSSImage.icGenremarkL.swiftUIImage
+        case .comedy:           WSSImage.icGenremarkC.swiftUIImage
+        case .sports:           WSSImage.icGenremarkS.swiftUIImage
+        case .GL:               WSSImage.icGenremarkGL.swiftUIImage
         }
     }
     
@@ -64,6 +79,11 @@ public extension NovelGenre {
         case .drama:            WSSColor.dramaLink.swiftUIColor
         case .lightNovel:       WSSColor.lightLink.swiftUIColor
         case .BL:               WSSColor.blLink.swiftUIColor
+        case .action:           WSSColor.actionLink.swiftUIColor
+        case .daily:            WSSColor.dailyLink.swiftUIColor
+        case .comedy:           WSSColor.comedyLink.swiftUIColor
+        case .sports:           WSSColor.sportsLink.swiftUIColor
+        case .GL:               WSSColor.glLink.swiftUIColor
         }
     }
     
@@ -78,6 +98,11 @@ public extension NovelGenre {
         case .drama:            WSSColor.dramaBlock.swiftUIColor
         case .lightNovel:       WSSColor.lightBlock.swiftUIColor
         case .BL:               WSSColor.blBlock.swiftUIColor
+        case .action:           WSSColor.actionBlock.swiftUIColor
+        case .daily:            WSSColor.dailyBlock.swiftUIColor
+        case .comedy:           WSSColor.comedyBlock.swiftUIColor
+        case .sports:           WSSColor.sportsBlock.swiftUIColor
+        case .GL:               WSSColor.glBlock.swiftUIColor
         }
     }
 }
@@ -88,7 +113,8 @@ public extension NovelGenre {
     ]
 
     static let searchGenre: [NovelGenre] = [
-        .fantasy, .modernFantasy, .romanceFantasy, .romance, .wuxia, .BL, .lightNovel, .drama, .mystery
+        .fantasy, .modernFantasy, .wuxia, .romance, .romanceFantasy, .BL,
+        .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL
     ]
 
     /// 프로필 편집 화면(마이페이지) 장르 선택 전용 순서 — 다른 목록들과 의도적으로 다른 별개 목록.
@@ -96,8 +122,20 @@ public extension NovelGenre {
         .romance, .romanceFantasy, .fantasy, .modernFantasy, .wuxia, .BL, .lightNovel, .mystery, .drama
     ]
 
-    /// 온보딩 장르 선택 화면(3x3 배지 그리드) 전용 순서 — `myFeedFilter`/`searchGenre`와 의도적으로 다른 별개 목록.
+    /// 온보딩 장르 선택 화면(3열 배지 그리드) 전용 순서 — 다른 목록들과 의도적으로 다른 별개 목록.
     static let onboardingGenre: [NovelGenre] = [
-        .romance, .romanceFantasy, .modernFantasy, .fantasy, .wuxia, .BL, .lightNovel, .drama, .mystery
+        .fantasy, .modernFantasy, .wuxia, .romance, .romanceFantasy, .BL,
+        .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL
+    ]
+
+    /// 서재 필터 시트 장르 탭 전용 순서.
+    static let libraryFilterGenre: [NovelGenre] = [
+        .fantasy, .modernFantasy, .romance, .romanceFantasy, .wuxia, .mystery, .drama, .lightNovel, .BL
+    ]
+
+    /// 상세탐색 필터(정보 탭) 장르 그리드 전용 순서.
+    static let detailSearchGenre: [NovelGenre] = [
+        .fantasy, .modernFantasy, .wuxia, .romance, .romanceFantasy, .BL,
+        .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL
     ]
 }

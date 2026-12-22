@@ -302,7 +302,7 @@ V2: `Sources/Complete/OnboardingCompleteView.swift`
 | `nickname` | `String` (중복확인 통과값) | `ProfileRegistration.nickname` | ✅ Keep |
 | `gender` | `OnboardingGender.rawValue` (`"M"`/`"F"`) | `Gender` (rawValue 매핑은 Data) | ✅ Keep (값 동일성 확인 권장) |
 | `birth` | `Int` (출생년도) | `BirthYear.value` | ✅ Keep |
-| `genrePreferences` | `[NovelGenre].map { $0.rawValue }` | `[NovelGenre]` (영문 토큰 매핑 Data) | ✅ Keep |
+| `genrePreferences` | `[NovelGenre].map { $0.rawValue }` | `[NovelGenre]` (영문 서버 값 변환은 Data) | ✅ Keep |
 
 - 근거: V1 `OnboardingRepository.swift:38-46`, `OnboardingService.swift:46-66`(`URLs.Onboarding.postProfile`) · V2 `GenreSelectionViewModel.swift:126-131`, `ProfileData`(매핑)
 

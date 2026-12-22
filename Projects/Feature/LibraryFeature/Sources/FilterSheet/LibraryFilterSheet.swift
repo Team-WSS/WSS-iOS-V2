@@ -29,11 +29,7 @@ struct LibraryFilterSheet: View {
 
     static let sheetHeight: CGFloat = 516
 
-    /// 서재 필터 시트의 장르 표시 순서(디자인 정본) — 검색 필터의 `filterGenre` 순서와 다르다.
-    private static let genreOrder: [NovelGenre] = [
-        .fantasy, .modernFantasy, .romance, .romanceFantasy, .wuxia,
-        .mystery, .drama, .lightNovel, .BL
-    ]
+    private static let genreOrder = NovelGenre.libraryFilterGenre
 
     init(
         filter: MyLibraryFilter,

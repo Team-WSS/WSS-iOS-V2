@@ -21,7 +21,6 @@ enum NovelMapper {
         case invalidAttractivePoint(String)
         case invalidDateFormat(String)
         case invalidReadingPeriod(start: String, end: String)
-        case invalidNovelGenre(String)
         case invalidPlatformUrl(String)
     }
 }
@@ -106,9 +105,9 @@ extension NovelMapper {
         
         // 장르는 `/`로 이어진 한 문자열("로맨스/로판")로 온다 → 쪼개서 각각 매핑.
         // (UI는 반대로 `displayName`을 `/`로 다시 이어 표기한다.)
-        let genres = try basicDTO.novelGenres
+        let genres = basicDTO.novelGenres
             .components(separatedBy: "/")
-            .map { try mapNovelGenre(from: $0.trimmingCharacters(in: .whitespaces)) }
+            .compactMap { NovelGenre(koreanName: $0) }
 
         let novel = Novel(
             id: id,
@@ -211,7 +210,7 @@ extension NovelMapper {
             readStatuses: filter.readingStatus.isEmpty
                 ? nil : filter.readingStatus.map { mapReadingStatusString(from: $0) },
             genres: filter.genres.isEmpty
-                ? nil : filter.genres.map { mapNovelGenreString(from: $0) },
+                ? nil : filter.genres.map(\.serverKey),
             isCompleted: filter.publicationStatus.map { $0 == .completed },
             ratingMin: ratingMin,
             ratingMax: ratingMax,
@@ -333,35 +332,6 @@ extension NovelMapper {
         }
     }
 
-    static func mapNovelGenreString(from genre: NovelGenre) -> String {
-        switch genre {
-        case .lightNovel:      return "lightNovel"
-        case .wuxia:           return "wuxia"
-        case .fantasy:         return "fantasy"
-        case .romance:         return "romance"
-        case .BL:              return "BL"
-        case .romanceFantasy:  return "romanceFantasy"
-        case .modernFantasy:   return "modernFantasy"
-        case .drama:           return "drama"
-        case .mystery:         return "mystery"
-        }
-    }
-
-    private static func mapNovelGenre(from value: String) throws -> NovelGenre {
-        switch value {
-        case "라노벨":   return .lightNovel
-        case "무협":    return .wuxia
-        case "판타지":   return .fantasy
-        case "로맨스":   return .romance
-        case "BL":     return .BL
-        case "로판":    return .romanceFantasy
-        case "현판":    return .modernFantasy
-        case "드라마":   return .drama
-        case "미스터리":  return .mystery
-        default:        throw MappingError.invalidNovelGenre(value)
-        }
-    }
-    
     private static func mapPublicationStatus(from isCompleted: Bool) -> NovelPublicationStatus {
         isCompleted ? .completed : .onGoing
     }

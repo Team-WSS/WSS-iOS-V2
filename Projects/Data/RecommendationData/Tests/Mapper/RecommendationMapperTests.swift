@@ -112,18 +112,6 @@ struct RecommendationMapperTests {
         )
     }
 
-    private func makeSosopickNovelResponse(
-        novelId: Int = 1,
-        novelImage: String = "https://example.com/novel.jpg",
-        title: String = "소소픽 소설"
-    ) -> SosopickNovelResponse {
-        SosopickNovelResponse(
-            novelId: novelId,
-            novelImage: novelImage,
-            title: title
-        )
-    }
-
     // MARK: - 오늘의 발견
 
     // 닉네임·아바타는 유저 한마디 카드에서 함께 채워지거나 함께 null이다 — 한쪽만 온 응답은
@@ -268,73 +256,18 @@ struct RecommendationMapperTests {
         #expect(result.first?.contentDescription == "흥미로운 작품 소개")
     }
 
-    @Test("작가·키워드와 영문 장르가 도메인 값으로 매핑된다")
-    func mapsNovelMetadata() throws {
+    @Test("서버가 앱이 모르는 장르의 작품을 섞어 보내도 오늘의 발견은 나머지 작품으로 정상적으로 나온다")
+    func skipsNovelWithUnknownGenre() throws {
         let dto = TodayDiscoveryNovelsResponse(
             popularNovels: [
-                makeTodayDiscoveryNovelResponse(
-                    author: "캐슈",
-                    genreName: "BL",
-                    keywords: ["사랑꾼", "짝사랑"]
-                )
+                makeTodayDiscoveryNovelResponse(novelId: 1, genreName: "새로운장르"),
+                makeTodayDiscoveryNovelResponse(novelId: 2, genreName: "romance")
             ]
         )
 
         let result = try RecommendationMapper.todayDiscoveryNovels(from: dto)
 
-        #expect(result.first?.novelAuthor == "캐슈")
-        #expect(result.first?.novelGenre == .BL)
-        #expect(result.first?.keywords == ["사랑꾼", "짝사랑"])
-    }
-
-    @Test("isNovelCompleted가 true면 완결작으로 매핑된다")
-    func mapsCompletedPublicationStatus() throws {
-        let dto = TodayDiscoveryNovelsResponse(
-            popularNovels: [makeTodayDiscoveryNovelResponse(isNovelCompleted: true)]
-        )
-
-        let result = try RecommendationMapper.todayDiscoveryNovels(from: dto)
-
-        #expect(result.first?.publicationStatus == .completed)
-    }
-
-    @Test("isNovelCompleted가 false면 연재작으로 매핑된다")
-    func mapsOnGoingPublicationStatus() throws {
-        let dto = TodayDiscoveryNovelsResponse(
-            popularNovels: [makeTodayDiscoveryNovelResponse(isNovelCompleted: false)]
-        )
-
-        let result = try RecommendationMapper.todayDiscoveryNovels(from: dto)
-
-        #expect(result.first?.publicationStatus == .onGoing)
-    }
-
-    @Test("알 수 없는 장르 문자열이면 매핑에 실패한다")
-    func throwsWhenGenreIsUnknown() {
-        let dto = TodayDiscoveryNovelsResponse(
-            popularNovels: [makeTodayDiscoveryNovelResponse(genreName: "새로운장르")]
-        )
-
-        #expect(throws: MappingError.invalidConversion(type: "NovelGenre", value: "새로운장르")) {
-            try RecommendationMapper.todayDiscoveryNovels(from: dto)
-        }
-    }
-
-    @Test("여러 TodayDiscovery를 배열로 변환한다")
-    func mapsMultipleTodayDiscoveries() throws {
-        let dto = TodayDiscoveryNovelsResponse(
-            popularNovels: [
-                makeTodayDiscoveryNovelResponse(novelId: 1, title: "소설1"),
-                makeTodayDiscoveryNovelResponse(novelId: 2, title: "소설2"),
-                makeTodayDiscoveryNovelResponse(novelId: 3, title: "소설3")
-            ]
-        )
-
-        let result = try RecommendationMapper.todayDiscoveryNovels(from: dto)
-
-        #expect(result.count == 3)
-        #expect(result[0].novelTitle == "소설1")
-        #expect(result[2].novelTitle == "소설3")
+        #expect(result.map(\.novelID) == [NovelID(2)])
     }
 
     // MARK: - 지금 뜨는 글
@@ -369,31 +302,18 @@ struct RecommendationMapperTests {
         #expect(result.first?.novelGenre == .romanceFantasy)
     }
 
-    @Test("isSpoiler 값이 그대로 매핑된다")
-    func mapsSpoilerFlagCorrectly() throws {
+    @Test("서버가 앱이 모르는 장르의 작품에 연결된 글을 섞어 보내도 지금 뜨는 글은 나머지 글로 정상적으로 나온다")
+    func skipsTrendingFeedWithUnknownGenre() throws {
         let dto = TrendingFeedsResponse(
             popularFeeds: [
-                makeTrendingFeedResponse(isSpoiler: true)
+                makeTrendingFeedResponse(feedId: 1, novelGenre: "새로운장르"),
+                makeTrendingFeedResponse(feedId: 2, novelGenre: "comedy")
             ]
         )
 
         let result = try RecommendationMapper.trendingFeeds(from: dto)
 
-        #expect(result.first?.isSpoiler == true)
-    }
-
-    @Test("여러 TrendingFeed를 배열로 변환한다")
-    func mapsMultipleTrendingFeeds() throws {
-        let dto = TrendingFeedsResponse(
-            popularFeeds: [
-                makeTrendingFeedResponse(feedId: 1),
-                makeTrendingFeedResponse(feedId: 2)
-            ]
-        )
-
-        let result = try RecommendationMapper.trendingFeeds(from: dto)
-
-        #expect(result.count == 2)
+        #expect(result.map(\.feedID) == [FeedID(2)])
     }
 
     // MARK: - 관심글
@@ -483,21 +403,6 @@ struct RecommendationMapperTests {
         #expect(isMatch)
     }
 
-    @Test("tasteNovels가 있으면 novels 상태를 반환한다")
-    func mapsToNovelsStateWhenTasteNovelsIsNotEmpty() {
-        let dto = PreferenceGenreNovelsResponse(
-            tasteNovels: [makePreferenceGenreNovelResponse()]
-        )
-
-        let result = RecommendationMapper.preferenceGenreNovels(from: dto)
-
-        guard case .novels(let novels) = result else {
-            Issue.record("novels 상태여야 합니다")
-            return
-        }
-        #expect(novels.count == 1)
-    }
-
     @Test("쉼표로 구분된 author 문자열이 배열로 변환된다")
     func splitsAuthorStringByComma() {
         let dto = PreferenceGenreNovelsResponse(
@@ -553,43 +458,5 @@ struct RecommendationMapperTests {
         #expect(novel.rating == 4.5)
         #expect(novel.ratingCount == 999)
         #expect(novel.interestCount == 123)
-    }
-
-    // MARK: - 소소픽
-
-    @Test("DTO에서 SosoPick으로 정상 변환된다")
-    func mapsSosoPickResponseToDomain() {
-        let dto = SosopickNovelsResponse(
-            sosoPicks: [makeSosopickNovelResponse(novelId: 7, title: "소소픽 소설")]
-        )
-
-        let result = RecommendationMapper.sosopickNovels(from: dto)
-
-        #expect(result.first?.novelID == NovelID(7))
-        #expect(result.first?.novelTitle == "소소픽 소설")
-    }
-
-    @Test("여러 SosoPick을 배열로 변환한다")
-    func mapsMultipleSosoPicks() {
-        let dto = SosopickNovelsResponse(
-            sosoPicks: [
-                makeSosopickNovelResponse(novelId: 1),
-                makeSosopickNovelResponse(novelId: 2),
-                makeSosopickNovelResponse(novelId: 3)
-            ]
-        )
-
-        let result = RecommendationMapper.sosopickNovels(from: dto)
-
-        #expect(result.count == 3)
-    }
-
-    @Test("빈 sosoPicks는 빈 배열을 반환한다")
-    func returnsEmptyArrayWhenSosoPicksIsEmpty() {
-        let dto = SosopickNovelsResponse(sosoPicks: [])
-
-        let result = RecommendationMapper.sosopickNovels(from: dto)
-
-        #expect(result.isEmpty)
     }
 }

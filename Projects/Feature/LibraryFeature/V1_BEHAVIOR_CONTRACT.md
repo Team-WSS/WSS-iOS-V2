@@ -169,8 +169,8 @@
   - 근거: V1 `LibraryFilterViewModel.swift:172-182` · V2 `CLAUDE.md`(필터 시트 순수 입력 VM)
 - ✅ **Keep** — 탭 라벨 옆 활성 점 인디케이터(어떤 탭에 선택이 걸렸는지).
   - 근거: V1 `LibraryFilterViewModel.swift:319-321` · V2 `LibraryFilterSheetViewModel.swift:51-60`(`hasActiveFilter`)
-- ✅ **Keep** — 매력포인트·장르의 시트 표시 순서는 **디자인 전용 로컬 배열**(공용 `allCases` 순서와 다름).
-  - 근거: V1 `LibraryFilterViewModel.swift:127`(`detailSearchGenres`) · V2 `CLAUDE.md`(표시 순서 로컬 배열)
+- ✅ **Keep** — 장르의 시트 표시 순서는 서재 전용 목록(`WSSComponent.NovelGenre.libraryFilterGenre`, `allCases` 순서와 다름), 매력포인트는 `AttractivePoint.allCases` 선언 순서(디자인 정본).
+  - 근거: V1 `LibraryFilterViewModel.swift:127`(`detailSearchGenres`) · V2 `CLAUDE.md`(장르 시트 표시 순서)
 
 ---
 
@@ -227,7 +227,7 @@
 |---|---|---|---|
 | `isInterest` | `interestedOption ? true : nil` (true일 때만) | `filter.isInterest ? true : nil` | ✅ Keep |
 | `readStatuses` | 비어있지 않을 때 `rawValue` 배열 | 비어있지 않을 때 `mapReadingStatusString` | ✅ Keep |
-| `genres` | 비어있지 않을 때 `rawValue` 배열 | 비어있지 않을 때 `mapNovelGenreString`(영문) | ✅ Keep (값 동일성 확인 권장) |
+| `genres` | 비어있지 않을 때 `rawValue` 배열 | 비어있지 않을 때 `NovelGenre.serverKey`(영문) | ✅ Keep (값 동일성 확인 권장) |
 | `isCompleted` | `publicationStatusOptions.count == 1`일 때만 | `publicationStatus.map { $0 == .completed }` (단일) | 🔧 Improve (1.3) |
 | 별점 | `notStarRated` 우선 → `unratedOnly=true`, 아니면 기본범위 아닐 때 `ratingMin/Max` | `switch rating` 동일 | ✅ Keep |
 | `attractivePoints` | 비어있지 않을 때 `rawValue` 배열 | 비어있지 않을 때 `mapAttractivePointString` | ✅ Keep |

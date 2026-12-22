@@ -70,7 +70,7 @@ struct DefaultProfileRepository: ProfileRepository {
                 nickname: profile.nickname,
                 gender: ProfileMapper.genderRawValue(from: profile.gender),
                 birth: profile.birthYear.value,
-                genrePreferences: profile.genrePreferences.map { ProfileMapper.novelGenreRawValue(from: $0) }
+                genrePreferences: profile.genrePreferences.map(\.serverKey)
             )
             try await service.postRegisterProfile(request)
             // 프로필 등록 성공 = 온보딩(가입) 완료 → 로컬 isRegister를 true로 갱신(#257). 이 서버 호출이
@@ -235,7 +235,7 @@ struct DefaultProfileRepository: ProfileRepository {
         do {
             let userID = try resolveUserID(for: target)
             let response = try await service.getGenrePreferences(userID: userID)
-            let result = try ProfileMapper.genrePreferences(from: response.genrePreferences)
+            let result = ProfileMapper.genrePreferences(from: response.genrePreferences)
             logger?.logSuccess(action: action.name)
             return result
         } catch let error as NetworkingError {
@@ -344,7 +344,7 @@ struct DefaultProfileRepository: ProfileRepository {
                 avatarId: profile.isCharacterChanged ? profile.characterID : nil,
                 nickname: profile.isNicknameChanged ? profile.nickname.text : nil,
                 intro: profile.isIntroductionChanged ? profile.introduction : nil,
-                genrePreferences: profile.genrePreferences.map { ProfileMapper.novelGenreRawValue(from: $0.genre) }
+                genrePreferences: profile.genrePreferences.map(\.genre.serverKey)
             )
             try await service.putProfile(request)
             // 로컬 캐시(닉네임/캐릭터ID)는 서버 반영이 확정된 뒤에만 갱신한다 — PATCH보다 먼저 쓰면
