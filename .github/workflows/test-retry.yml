@@ -1,0 +1,50 @@
+name: Retry Unassigned Tests
+
+# macOS 러너를 못 받아 취소된 잡만 다시 돌린다. 진짜 실패가 섞여 있으면 돌리지 않는다(#350).
+on:
+  workflow_run:
+    workflows: [ Run Tests ]
+    types: [ completed ]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    name: Retry Unassigned Jobs
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 5
+    steps:
+      - name: Retry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          # test.yml은 PR마다 하나만 돌아서, 옛 커밋을 재실행하면 새 커밋의 CI가 취소된다.
+          if [ "$(gh api "repos/$REPO/commits/$HEAD_SHA/branches-where-head" --jq length)" = "0" ]; then
+            echo "::notice::새 커밋이 올라와 재시도하지 않음"
+            exit 0
+          fi
+
+          # All Tests Passed는 다른 잡의 결과를 모은 것이라 실패 원인에서 뺀다.
+          JOBS=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100")
+          FAILED=$(jq '[.jobs[] | select(.name != "All Tests Passed" and (.conclusion | IN("success", "skipped") | not))]' <<< "$JOBS")
+          UNASSIGNED=$(jq '[.[] | select(.conclusion == "cancelled" and (.runner_name // "") == "")]' <<< "$FAILED")
+          NAMES=$(jq -r 'map(.name) | join(", ")' <<< "$UNASSIGNED")
+
+          if [ "$(jq length <<< "$UNASSIGNED")" = "0" ] || [ "$(jq length <<< "$FAILED")" != "$(jq length <<< "$UNASSIGNED")" ]; then
+            echo "::notice::러너 부족이 아닌 실패가 있어 재시도하지 않음: $(jq -r 'map(.name) | join(", ")' <<< "$FAILED")"
+            exit 0
+          fi
+
+          gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          echo "::notice::러너를 못 받은 잡 재시도($((ATTEMPT + 1))/5번째 실행): $NAMES"
