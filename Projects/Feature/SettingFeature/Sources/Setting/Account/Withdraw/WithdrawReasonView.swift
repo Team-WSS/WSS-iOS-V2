@@ -155,7 +155,7 @@ struct WithdrawReasonView: View {
                     .applyWSSFont(.body2)
                     .foregroundStyle(WSSColor.wssBlack.swiftUIColor)
                     .multilineTextAlignment(.leading)
-                    .disabled(!viewModel.state.draft.option.requiresText)
+                    .disabled(viewModel.state.draft.option != .custom)
                     .focused($isKeyboardFocused)
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
