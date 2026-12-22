@@ -65,6 +65,7 @@ enum SearchMapper {
             novelRatingStart: filter.ratingRange?.min ?? NovelRatingRange.bounds.lowerBound,
             novelRatingEnd: filter.ratingRange?.max ?? NovelRatingRange.bounds.upperBound,
             keywordIds: filter.keywords.map { $0.id.value },
+            contentType: NovelFormat.allServerKey,
             page: page,
             size: 20
         )

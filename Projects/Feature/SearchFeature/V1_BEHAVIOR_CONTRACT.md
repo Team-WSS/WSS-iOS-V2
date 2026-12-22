@@ -291,6 +291,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 | `keywordIds` | `KeywordData.keywordId` 콤마조인 | `keyword.id.value` 배열 | ✅ Keep |
 | `novelRatingStart`/`End` | `lower`/`upper`(**항상** 전송, 기본 0.0~5.0) | `ratingRange?.min ?? 0.0` / `?? 5.0`(항상 전송) | ✅ Keep |
 | `isCompleted` | **nil이면 생략**, 아니면 `true`/`false` | (수정 전) 항상 `Bool` → **(수정 후) `Bool?` = `publicationStatus.map { $0 == .completed }`, nil이면 생략** | 🔨 회귀 확정→수정 완료 (4.2 · [C2 3-1](../../../docs/V1_PARAM_MAPPING_C2.md)) |
+| `contentType` | 미전송 | `ALL`(웹툰 포함) | 🔧 Improve (웹툰 확장, #329) |
 | `page` | 0부터 정수 | 동일 | ✅ Keep |
 | `size` | `20` | `20` | ✅ Keep |
 | 인가 | `accessTokenHeader` | `.requireToken` | ✅ Keep (`SearchData/CLAUDE.md`) |
