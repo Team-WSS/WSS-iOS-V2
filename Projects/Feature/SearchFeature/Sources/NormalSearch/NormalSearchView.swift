@@ -345,7 +345,7 @@ struct NormalSearchView: View {
                 
                 Spacer().frame(height: 2)
                 
-                Text("다른 독자들이 최근에 찾아본 웹소설이에요")
+                Text("다른 독자들이 최근에 찾아본 작품이에요")
                     .applyWSSFont(.body4)
                     .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
             }

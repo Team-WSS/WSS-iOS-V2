@@ -54,7 +54,7 @@ struct CreateFeedConnectNovelSheet: View {
 
                     Spacer().frame(height: 4)
 
-                    Text("작성 중인 글과 관련된 웹소설을 선택하세요")
+                    Text("작성 중인 글과 관련된 작품을 선택하세요")
                         .applyWSSFont(.body2)
                         .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
                 }

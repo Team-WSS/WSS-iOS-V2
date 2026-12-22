@@ -88,7 +88,7 @@ private extension GenreSelectionView {
 
             Spacer().frame(height: 8)
 
-            Text("선호 장르를 기반으로 웹소설을 추천해드려요")
+            Text("선호 장르를 기반으로 작품을 추천해드려요")
                 .applyWSSFont(.body2)
                 .foregroundStyle(Color.wssGray200)
         }

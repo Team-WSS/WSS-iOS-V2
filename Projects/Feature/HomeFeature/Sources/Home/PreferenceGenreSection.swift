@@ -63,7 +63,7 @@ private extension PreferenceGenreSection {
 
     var sectionTitle: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("이 웹소설은 어때요? (´ヮ`)ﾉ📚")
+            Text("이 작품은 어때요? (´ヮ`)ﾉ📚")
                 .applyWSSFont(.headline1, color: .wssBlack, alignment: .leading)
 
             Spacer().frame(height: Metric.titleSpacing)
@@ -98,7 +98,7 @@ private extension PreferenceGenreSection {
     /// 선호장르 미설정 — 목록이 없는 게 아니라 "아직 고르지 않았다"라서 설정 화면으로 유도한다.
     var settingInduceCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("로맨스, 로판, 판타지, 현판 등\n선호장르를 기반으로 웹소설을 추천해드려요!")
+            Text("로맨스, 로판, 판타지, 현판 등\n선호장르를 기반으로 작품을 추천해드려요!")
                 .applyWSSFont(.body2, color: .wssGray200, alignment: .leading)
 
             Spacer().frame(height: 14)
