@@ -18,6 +18,7 @@ import BaseDomain
 public struct MyLibraryFilter: Equatable, Sendable {
 
     public private(set) var isInterest: Bool
+    public private(set) var novelFormat: NovelFormat?
     public private(set) var readingStatus: [ReadingStatus]
     public private(set) var genres: [NovelGenre]
     public private(set) var publicationStatus: NovelPublicationStatus?
@@ -28,6 +29,7 @@ public struct MyLibraryFilter: Equatable, Sendable {
 
     public init(
         isInterest: Bool = false,
+        novelFormat: NovelFormat? = nil,
         readingStatus: [ReadingStatus] = [],
         genres: [NovelGenre] = [],
         publicationStatus: NovelPublicationStatus? = nil,
@@ -37,6 +39,7 @@ public struct MyLibraryFilter: Equatable, Sendable {
         sortType: LibrarySortType = .registeredNewest
     ) {
         self.isInterest = isInterest
+        self.novelFormat = novelFormat
         self.readingStatus = readingStatus
         self.genres = genres
         self.publicationStatus = publicationStatus
@@ -84,6 +87,16 @@ public struct MyLibraryFilter: Equatable, Sendable {
 
     private mutating func clearGenres() {
         genres.removeAll()
+    }
+
+    // - novel format (작품 유형, 단일 선택)
+
+    public mutating func selectNovelFormat(_ format: NovelFormat) {
+        novelFormat = (novelFormat == format) ? nil : format
+    }
+
+    public mutating func clearNovelFormat() {
+        novelFormat = nil
     }
 
     // - publication status (연재상태, 단일 선택)
@@ -165,6 +178,7 @@ public struct MyLibraryFilter: Equatable, Sendable {
     // - Clear (시트 "초기화" — 관심·정렬은 유지)
 
     public mutating func clearAll() {
+        clearNovelFormat()
         clearReadingStatuses()
         clearGenres()
         clearPublicationStatus()
@@ -173,9 +187,10 @@ public struct MyLibraryFilter: Equatable, Sendable {
         clearKeywords()
     }
 
-    /// 시트 필터 6종 중 하나라도 걸려 있는지 (시트 진입점 뱃지 등 표시용 의미값).
+    /// 시트 필터 7종 중 하나라도 걸려 있는지 (시트 진입점 뱃지 등 표시용 의미값).
     public var hasActiveSheetFilter: Bool {
-        !readingStatus.isEmpty
+        novelFormat != nil
+            || !readingStatus.isEmpty
             || !genres.isEmpty
             || publicationStatus != nil
             || rating != nil

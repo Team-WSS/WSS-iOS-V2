@@ -11,6 +11,7 @@ import BaseDomain
 
 public struct SearchFilter: Sendable, Hashable {
     
+    public private(set) var novelFormat: NovelFormat?
     public private(set) var genres: [NovelGenre]
     public private(set) var platforms: [NovelPlatform]
     public private(set) var publicationStatus: NovelPublicationStatus?
@@ -18,12 +19,14 @@ public struct SearchFilter: Sendable, Hashable {
     public private(set) var keywords: [Keyword]
 
     public init(
+        novelFormat: NovelFormat? = nil,
         genres: [NovelGenre] = [],
         platforms: [NovelPlatform] = [],
         publicationStatus: NovelPublicationStatus? = nil,
         ratingRange: NovelRatingRange? = nil,
         keywords: [Keyword] = []
     ) {
+        self.novelFormat = novelFormat
         self.genres = genres
         self.platforms = platforms
         self.publicationStatus = publicationStatus
@@ -67,6 +70,16 @@ public struct SearchFilter: Sendable, Hashable {
 
     private mutating func clearPlatforms() {
         platforms.removeAll()
+    }
+
+    // - NovelFormat (작품 유형, 단일 선택)
+
+    public mutating func selectNovelFormat(_ format: NovelFormat) {
+        novelFormat = (novelFormat == format) ? nil : format
+    }
+
+    public mutating func clearNovelFormat() {
+        novelFormat = nil
     }
 
     // - PublicationStatus (연재상태)
@@ -129,9 +142,10 @@ public struct SearchFilter: Sendable, Hashable {
 
     // - Clear
 
-    /// 상세탐색 필터 화면의 "정보" 탭 4종(장르·플랫폼·연재상태·별점 범위)만 초기화한다. 키워드는
+    /// 상세탐색 필터 화면의 "정보" 탭 5종(유형·장르·플랫폼·연재상태·별점 범위)만 초기화한다. 키워드는
     /// 별개 탭 소관이라 포함하지 않는다 — 탭별로 "초기화"가 각자 독립적으로 동작해야 해서 나뉘었다(#185, 사용자 확정).
     public mutating func clearInfoFilters() {
+        clearNovelFormat()
         clearGenres()
         clearPlatforms()
         clearPublicationStatus()
@@ -139,6 +153,7 @@ public struct SearchFilter: Sendable, Hashable {
     }
 
     public mutating func clearAll() {
+        clearNovelFormat()
         clearGenres()
         clearPlatforms()
         clearPublicationStatus()

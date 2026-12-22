@@ -167,6 +167,37 @@ struct MyLibraryFilterTests {
         }
     }
 
+    @Suite("작품 유형")
+    struct NovelFormatSelection {
+
+        @Test("작품 유형을 선택하면 그 유형이 선택된다")
+        func selectsFormat() {
+            var filter = MyLibraryFilter()
+
+            filter.selectNovelFormat(.webtoon)
+
+            #expect(filter.novelFormat == .webtoon)
+        }
+
+        @Test("선택된 작품 유형을 다시 선택하면 해제된다")
+        func reselectClearsFormat() {
+            var filter = MyLibraryFilter(novelFormat: .webtoon)
+
+            filter.selectNovelFormat(.webtoon)
+
+            #expect(filter.novelFormat == nil)
+        }
+
+        @Test("작품 유형은 하나만 고를 수 있어 다른 유형을 선택하면 바뀐다")
+        func replacesFormat() {
+            var filter = MyLibraryFilter(novelFormat: .webtoon)
+
+            filter.selectNovelFormat(.webnovel)
+
+            #expect(filter.novelFormat == .webnovel)
+        }
+    }
+
     @Suite("연재 상태")
     struct PublicationStatusSelection {
 
@@ -288,12 +319,13 @@ struct MyLibraryFilterTests {
     @Suite("초기화")
     struct ClearAll {
 
-        @Test("초기화하면 시트 필터(독서 상태·장르·연재 상태·별점·매력 포인트·키워드)를 모두 비운다")
+        @Test("초기화하면 시트 필터(유형·독서 상태·장르·연재 상태·별점·매력 포인트·키워드)를 모두 비운다")
         func clearsSheetFilters() {
             var filter = makeFilterWithEverything()
 
             filter.clearAll()
 
+            #expect(filter.novelFormat == nil)
             #expect(filter.readingStatus.isEmpty)
             #expect(filter.genres.isEmpty)
             #expect(filter.publicationStatus == nil)
@@ -319,6 +351,7 @@ struct MyLibraryFilterTests {
         @Test(
             "시트 필터 중 하나라도 걸리면 필터가 걸린 상태다",
             arguments: [
+                MyLibraryFilter(novelFormat: .webtoon),                // 유형
                 MyLibraryFilter(readingStatus: [.watching]),           // 독서 상태
                 MyLibraryFilter(genres: [.fantasy]),                   // 장르
                 MyLibraryFilter(publicationStatus: .completed),        // 연재 상태
@@ -348,6 +381,7 @@ struct MyLibraryFilterTests {
 private func makeFilterWithEverything() -> MyLibraryFilter {
     MyLibraryFilter(
         isInterest: true,
+        novelFormat: .webtoon,
         readingStatus: [.watching],
         genres: [.fantasy],
         publicationStatus: .completed,
