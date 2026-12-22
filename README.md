@@ -254,7 +254,7 @@ public struct DefaultNotificationRepository: NotificationRepository {
 ### 5. Swift Testing과 CI
 
 테스트는 Swift Testing 기반으로 작성되어 있으며,
-CI는 현재 Domain 스킴 병렬 테스트를 중심으로 검증 흐름을 운영하고 있습니다.
+CI는 PR의 영향을 받는 모듈을 골라 레이어별로 테스트합니다.
 
 ```swift
 @Suite("DefaultNotificationRepository")

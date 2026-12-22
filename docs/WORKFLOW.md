@@ -52,7 +52,7 @@
 
 - 워크플로: `.github/workflows/test.yml` (`Run Tests`). (스킬 아카이브·위키 동기화 `skill-archive.yml`은 위 "스킬 아카이브" 절)
 - 트리거: **develop 또는 main 대상 PR을 올리면 자동 실행**. `/domain-test` 댓글·수동 `workflow_dispatch`는 재실행용.
-- `Project.swift`가 `.tests` 타깃을 선언한 **정식 모듈(Domain·Data·Feature)** 을 자동 스캔해 **레이어별 잡**으로 묶고, 잡 안에서 모듈을 차례로 테스트한다(macOS 러너 동시 5대 한도 때문, #350). 한 모듈이 실패하거나 10분을 넘겨도 나머지는 계속 돌고, 모듈별 결과는 각 잡의 Summary 표에 남는다. 실패를 재실행하면 그 레이어 전체가 다시 돈다.
+- `Project.swift`가 `.tests` 타깃을 선언한 **정식 모듈(Core·Domain·Data·Feature)** 을 자동 스캔해 **레이어별 잡**으로 묶고, 잡 안에서 모듈을 차례로 테스트한다(macOS 러너 동시 5대 한도 때문, #350). 한 모듈이 실패하거나 10분을 넘겨도 나머지는 계속 돌고, 모듈별 결과는 각 잡의 Summary 표에 남는다. 실패를 재실행하면 그 레이어 전체가 다시 돈다.
 - 유령 폴더(레지스트리에 없는 rename/브랜치 잔재)는 `Project.swift`가 없어 자동 제외된다 — 폴더 잔재가 매트릭스를 깨지 않는다.
 - **머지 게이트**: `All Tests Passed` job이 전체 통과를 판정한다. develop 브랜치 보호에서 이 체크를 필수 통과(required status check)로 지정하면 빨간 PR은 머지가 막힌다(GitHub → Settings → Branches → develop → Require status checks → `All Tests Passed`).
 - **아키텍처 검사**: `Architecture Rules` job이 자체 SwiftSyntax 검사기(`Tooling/ArchLint`)로 VM 계약(`ObservableObject` 계열 금지)을 **error**(막음), Service 분기를 **warning**(리포트만)으로 본다. Domain 테스트 명세 규칙과 `TEST_SPEC.md` 최신 여부도 여기서 error로 본다(`docs/TESTING.md`) — ubuntu + 공식 swift 컨테이너라 Xcode 불필요. 이 job(`Architecture Rules`)도 별도 필수 통과 체크로 걸 수 있다(develop이 초록인 걸 확인한 뒤). 규칙 추가·심각도 정책은 `Tooling/ArchLint/README.md`.
