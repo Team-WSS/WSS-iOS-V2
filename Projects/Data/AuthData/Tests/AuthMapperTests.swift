@@ -1,6 +1,7 @@
 import Testing
 @testable import AuthData
 import AuthDomain
+import BaseDomain
 
 @Suite("AuthMapper")
 struct AuthMapperTests {
@@ -57,7 +58,7 @@ struct AuthMapperTests {
     // MARK: - withdrawalReason
 
     @Test("모든 WithdrawalReasonOption을 올바른 텍스트로 매핑한다")
-    func mapsAllWithdrawalReasonOptions() {
+    func mapsAllWithdrawalReasonOptions() throws {
         let cases: [(option: WithdrawalReasonOption, customText: String, expectedReason: String)] = [
             (.notFrequentlyUsed, "", "자주 사용하지 않아서"),
             (.inconvenientAndBuggy, "", "이용이 불편하고 장애가 많아서"),
@@ -68,8 +69,17 @@ struct AuthMapperTests {
 
         for (option, customText, expectedReason) in cases {
             let draft = makeWithdrawalReasonDraft(option: option, customText: customText)
-            let result = AuthMapper.withdrawalReason(from: draft)
+            let result = try AuthMapper.withdrawalReason(from: draft)
             #expect(result.reason == expectedReason)
+        }
+    }
+
+    @Test("탈퇴 항목을 고르지 않은 초안은 요청으로 바꾸지 않고 에러를 던진다")
+    func throwsWhenWithdrawalReasonIsNotSelected() {
+        let draft = WithdrawalReasonDraft()
+
+        #expect(throws: RepositoryError.invalidData) {
+            try AuthMapper.withdrawalReason(from: draft)
         }
     }
 
