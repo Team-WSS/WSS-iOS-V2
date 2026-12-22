@@ -247,6 +247,7 @@ struct LibraryRootView: View {
                         hiatusReturnNotificationListView
                     }
                 }
+                .reassertsHiddenTabBar()
             }
         }
         .hidesTabBar(when: !path.isEmpty)

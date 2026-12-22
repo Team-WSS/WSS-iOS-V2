@@ -261,6 +261,7 @@ struct FeedRootView: View {
                         )
                     }
                 }
+                .reassertsHiddenTabBar()
             }
         }
         .hidesTabBar(when: !path.isEmpty)
