@@ -92,7 +92,7 @@ final class DetailSearchFilterViewModel {
     func handle(_ action: Action) {
         switch action {
         case .selectNovelFormat(let format):
-            state.filter.selectNovelFormat(format)
+            selectNovelFormat(format)
         case .toggleGenre(let genre):
             toggleGenre(genre)
         case .togglePlatform(let platform):
@@ -114,6 +114,13 @@ final class DetailSearchFilterViewModel {
 // MARK: - Action Handling
 
 private extension DetailSearchFilterViewModel {
+    func selectNovelFormat(_ format: NovelFormat) {
+        if state.filter.novelFormat != format {
+            track(.infoNovelFormatSelected)
+        }
+        state.filter.selectNovelFormat(format)
+    }
+
     func toggleGenre(_ genre: NovelGenre) {
         // 이벤트가 "선택"만 의미한다 — 해제로 갈 땐 트래킹하지 않는다.
         if state.filter.genres.contains(genre) {
