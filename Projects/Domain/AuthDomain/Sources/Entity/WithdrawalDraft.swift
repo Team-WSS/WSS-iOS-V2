@@ -7,7 +7,7 @@
 //
 
 public struct WithdrawalReasonDraft: Equatable, Sendable {
-    public private(set) var option: WithdrawalReasonOption = WithdrawalReasonOption.allCases.first ?? .notFrequentlyUsed
+    public private(set) var option: WithdrawalReasonOption?
     public private(set) var customReasonText: String = ""
     public private(set) var policyAgreed: Bool = false
     
@@ -16,6 +16,7 @@ public struct WithdrawalReasonDraft: Equatable, Sendable {
     public static let maxCustomReasonLength = 80
     
     public var isSubmittable: Bool {
+        guard let option else { return false }
         let validOption = !option.requiresText || !customReasonText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         
         return validOption && policyAgreed
@@ -33,7 +34,7 @@ public struct WithdrawalReasonDraft: Equatable, Sendable {
     }
 
     public mutating func setCustomReasonText(_ text: String) {
-        guard option.requiresText else { return }
+        guard let option, option.requiresText else { return }
         self.customReasonText = String(text.prefix(Self.maxCustomReasonLength))
     }
     

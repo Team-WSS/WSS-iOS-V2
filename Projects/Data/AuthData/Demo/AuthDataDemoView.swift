@@ -208,6 +208,7 @@ struct AuthDataDemoView: View {
         logCapture.clear()
         isLoading = true; defer { isLoading = false }
         var draft = WithdrawalReasonDraft()
+        draft.setOption(.notFrequentlyUsed)
         draft.setPolicyAgreed(true)
         do {
             try await repository.withdraw(draft: draft)

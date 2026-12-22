@@ -13,11 +13,11 @@ import AuthDomain
 @Suite("탈퇴 사유 작성")
 struct WithdrawalReasonDraftTests {
 
-    @Test("처음에는 '자주 사용하지 않아서' 항목이 골라져 있고, 탈퇴 이유는 비어 있고, 정책에 동의하지 않은 상태다")
-    func startsWithFirstOptionAndNothingFilled() {
+    @Test("처음에는 아무 항목도 골라져 있지 않고, 탈퇴 이유는 비어 있고, 정책에 동의하지 않은 상태다")
+    func startsWithNothingSelectedOrFilled() {
         let draft = WithdrawalReasonDraft()
 
-        #expect(draft.option == .notFrequentlyUsed)
+        #expect(draft.option == nil)
         #expect(draft.customReasonText == "")
         #expect(draft.policyAgreed == false)
     }
@@ -28,7 +28,8 @@ struct WithdrawalReasonDraftTests {
         @Test(
             "항목을 고르면 그 항목이 골라진다",
             arguments: [
-                WithdrawalReasonOption.inconvenientAndBuggy,
+                WithdrawalReasonOption.notFrequentlyUsed,
+                .inconvenientAndBuggy,
                 .wantToDeleteContent,
                 .noDesiredContent,
                 .custom
@@ -68,6 +69,15 @@ struct WithdrawalReasonDraftTests {
         func nonCustomOptionIgnoresReason(option: WithdrawalReasonOption) {
             var draft = WithdrawalReasonDraft()
             draft.setOption(option)
+
+            draft.setCustomReasonText("읽을 작품이 줄었어요")
+
+            #expect(draft.customReasonText == "")
+        }
+
+        @Test("항목을 고르지 않으면 탈퇴 이유를 작성해도 저장되지 않는다")
+        func unselectedOptionIgnoresReason() {
+            var draft = WithdrawalReasonDraft()
 
             draft.setCustomReasonText("읽을 작품이 줄었어요")
 
@@ -130,6 +140,15 @@ struct WithdrawalReasonDraftTests {
 
     @Suite("제출")
     struct Submission {
+
+        @Test("항목을 고르지 않으면 정책에 동의해도 제출할 수 없다")
+        func cannotSubmitWithoutSelectingOption() {
+            var draft = WithdrawalReasonDraft()
+
+            draft.setPolicyAgreed(true)
+
+            #expect(draft.isSubmittable == false)
+        }
 
         @Test(
             "정책에 동의하지 않으면 어떤 항목을 골라도 제출할 수 없다",
@@ -196,6 +215,7 @@ struct WithdrawalReasonDraftTests {
         @Test("정책 동의를 취소하면 다시 제출할 수 없다")
         func withdrawingPolicyAgreementBlocksSubmit() {
             var draft = WithdrawalReasonDraft()
+            draft.setOption(.notFrequentlyUsed)
             draft.setPolicyAgreed(true)
 
             draft.setPolicyAgreed(false)

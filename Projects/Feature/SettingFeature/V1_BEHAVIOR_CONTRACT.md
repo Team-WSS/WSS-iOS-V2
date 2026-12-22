@@ -239,20 +239,22 @@
 
 - ✅ **Keep** — 탈퇴 사유 5종(자주 안 씀 / 불편·장애 / 삭제할 내용 / 원하는 작품 없음 / **직접 입력**) 중 택1 + 직접 입력 시 자유 텍스트(최대 **80자**).
   - V2: `WithdrawalReasonOption` 5 case + `customReasonText`, `maxCustomReasonLength = 80`. 프리셋 선택 시 텍스트 클리어, 텍스트 입력 시 `custom` 선택으로 전환.
-  - 근거: V1 `MyPageDeleteIDViewModel.swift:19,79-99,107-113`, `StringLiterals+MyPage.swift:99-111` · V2 `WithdrawalReasonOption.swift`, `WithdrawalDraft.swift:16-38`, `WithdrawReasonView.swift:110-130,168-175`
+  - 근거: V1 `MyPageDeleteIDViewModel.swift:19,79-99,107-113`, `StringLiterals+MyPage.swift:99-111` · V2 `WithdrawalReasonOption.swift`, `WithdrawalDraft.swift:16-39`, `WithdrawReasonView.swift:110-130,168-175`
+- 🔧 **Improve 확정** (2026-12-22, 사용자) — **탈퇴 사유 기본 선택 제거**. V1은 첫 항목("자주 사용하지 않아서")이 선택된 채 열려, 고르지 않고 탈퇴해도 그 사유로 집계됐다. V2는 아무것도 선택하지 않은 상태로 열리고, 직접 골라야 "탈퇴하기"가 활성화된다.
+  - 근거: V1 `MyPageDeleteIDViewModel.swift`(`reasonIndexRelay` 초기값 `[0,0]`) · V2 `WithdrawalDraft.swift`(`option` 초기값 `nil`)
 - ✅ **Keep** — "탈퇴하기 전에 확인해주세요" 3개 안내 블록(계정 복구 불가 / 게시글·댓글 자동삭제 안 됨 / 재가입 시 처음부터) + "위 주의사항을 모두 확인했고, 탈퇴에 동의합니다" 동의 체크박스.
   - V2: 문구 동일. (V1은 경고 화면이 아니라 이 화면에 3개 체크리스트 + 동의 버튼이 있음 — V2는 사유 화면에 함께 둔 구조까지 동일.)
   - 근거: V1 `StringLiterals+MyPage.swift:91-97,113-123`, `MyPageDeleteIDViewModel.swift:24,72-77` · V2 `WithdrawReasonView.swift:61-80`
 - ✅ **Keep** — "탈퇴하기" 버튼은 **(사유 유효 + 동의 체크)** 를 모두 만족할 때만 활성화. 직접 입력 사유는 공백만이면 무효.
   - V2: `WithdrawalReasonDraft.isSubmittable`(사유 검증 + `policyAgreed`), 커스텀은 trim 후 비어있지 않아야.
-  - 근거: V1 `MyPageDeleteIDViewModel.swift:165-176`(combineLatest: 동의 + (프리셋 or 공백 아님)) · V2 `WithdrawalDraft.swift:18-22`, `WithdrawReasonView.swift:85-89`
+  - 근거: V1 `MyPageDeleteIDViewModel.swift:165-176`(combineLatest: 동의 + (프리셋 or 공백 아님)) · V2 `WithdrawalDraft.swift:18-23`, `WithdrawReasonView.swift:85-89`
 - ✅ **Keep** — 제출 → 서버 탈퇴 → 세션(토큰·개인정보) 정리 → 로그인 화면으로. 중복 제출 방지.
   - V2: `WithdrawUseCase`(서버 `postWithdraw` + `clearTokens`) → `shouldDismiss` → `onWithdrawSuccess`(세션 종료·전환은 App). 수단 변경: V1 `throttle(3s)` → V2 `guard !isSubmitting`. (V1은 성공 시 Amplitude `withdraw` 이벤트도 track — V2는 `logger`.)
   - 근거: V1 `MyPageDeleteIDViewModel.swift:130-163` · V2 `WithdrawReasonViewModel.swift:88-107`, `DefaultAuthRepository.swift:91-108`
 - 🔧 **Improve** — **탈퇴 실패 피드백**. V1은 `onError`에서 `print`만. V2는 `presentedError` 토스트.
-  - 근거: V1 `MyPageDeleteIDViewModel.swift:159-161` · V2 `WithdrawReasonViewModel.swift:104-105,112-116`
+  - 근거: V1 `MyPageDeleteIDViewModel.swift:159-161` · V2 `WithdrawReasonViewModel.swift`(`presentError`), `WithdrawReasonView.swift`(`errorToastBinding`)
 - 🔧 **Improve** — **사유 문자열 오타 정정**. V1은 "원하는 작품이 없어서" 사유의 rawValue에 **선행 공백**(`" 원하는 작품이 없어서"`)이 있어 그대로 서버에 전송된다. V2 매퍼는 공백 없는 값을 보낸다.
-  - 근거: V1 `StringLiterals+MyPage.swift:103`(`case fourth = " 원하는 작품이 없어서"`) · V2 `AuthMapper.swift:32`(`"원하는 작품이 없어서"`)
+  - 근거: V1 `StringLiterals+MyPage.swift:103`(`case fourth = " 원하는 작품이 없어서"`) · V2 `AuthMapper.swift:33`(`"원하는 작품이 없어서"`)
 
 ---
 
@@ -269,7 +271,7 @@
 | 성공 후 로컬 | UserDefaults(userId·nickname·gender·accessToken·refreshToken) 제거 | `tokenStore.clearTokens()`(도메인 계약이 토큰·개인정보 정리 책임) | ✅ Keep (정리 위치 이동) |
 
 - 사유 매핑값: `자주 사용하지 않아서` / `이용이 불편하고 장애가 많아서` / `삭제하고 싶은 내용이 있어서` / `원하는 작품이 없어서`(V1은 선행 공백) / (custom=직접 입력 텍스트).
-- 근거: V1 `MyPageDeleteIDViewModel.swift:130-163`, `WSSiOS/Source/Data/DTO/AuthResult.swift:30-33`(`WithdrawRequest{reason, refreshToken}`), `WSSiOS/Network/Auth/AuthService.swift:95-113`, `WSSiOS/Resource/Constants/URLs/URLs.swift:15` · V2 `AuthMapper.swift:24-36`, `DTO/Request/WithdrawRequest.swift:9-11`, `AuthEndpoint.swift:20,46,60-61,66-72`
+- 근거: V1 `MyPageDeleteIDViewModel.swift:130-163`, `WSSiOS/Source/Data/DTO/AuthResult.swift:30-33`(`WithdrawRequest{reason, refreshToken}`), `WSSiOS/Network/Auth/AuthService.swift:95-113`, `WSSiOS/Resource/Constants/URLs/URLs.swift:15` · V2 `AuthMapper.swift:25-38`, `DTO/Request/WithdrawRequest.swift:9-11`, `AuthEndpoint.swift:20,46,60-61,66-72`
 
 ### A.2 로그아웃 `POST /auth/logout`
 
