@@ -201,7 +201,7 @@ jobs:
     runs-on: macos-15
     needs: discover
     if: needs.discover.outputs.groups_json != '[]'
-    timeout-minutes: 75
+    timeout-minutes: 45
 
     strategy:
       fail-fast: false
