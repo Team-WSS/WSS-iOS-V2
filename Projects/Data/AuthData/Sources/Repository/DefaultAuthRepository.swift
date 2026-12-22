@@ -117,6 +117,9 @@ struct DefaultAuthRepository: AuthRepository {
             clearUserScopedCache()
             DefaultOnboardingHintRepository(appStorage: appStorage).resetAll()
             logger?.logSuccess(action: action.name)
+        } catch let error as MappingError {
+            logger?.logMappingError(action: action.name, error: error)
+            throw .invalidData
         } catch let error as NetworkingError {
             logger?.logNetworkError(action: action.name, error: error)
             throw error.toRepositoryError()

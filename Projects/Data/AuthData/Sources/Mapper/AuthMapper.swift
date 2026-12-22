@@ -8,7 +8,7 @@
 
 import Foundation
 import AuthDomain
-import BaseDomain
+import BaseData
 
 enum AuthMapper {
     
@@ -32,7 +32,7 @@ enum AuthMapper {
         case .wantToDeleteContent: reason = "삭제하고 싶은 내용이 있어서"
         case .noDesiredContent: reason = "원하는 작품이 없어서"
         case .custom: reason = draft.customReasonText
-        case nil: throw RepositoryError.invalidData
+        case nil: throw MappingError.invalidPayload(reason: "withdrawal reason not selected")
         }
         return WithdrawRequest(reason: reason)
     }

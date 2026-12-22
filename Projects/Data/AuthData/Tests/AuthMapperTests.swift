@@ -1,7 +1,7 @@
 import Testing
 @testable import AuthData
 import AuthDomain
-import BaseDomain
+import BaseData
 
 @Suite("AuthMapper")
 struct AuthMapperTests {
@@ -78,7 +78,7 @@ struct AuthMapperTests {
     func throwsWhenWithdrawalReasonIsNotSelected() {
         let draft = WithdrawalReasonDraft()
 
-        #expect(throws: RepositoryError.invalidData) {
+        #expect(throws: MappingError.invalidPayload(reason: "withdrawal reason not selected")) {
             try AuthMapper.withdrawalReason(from: draft)
         }
     }
