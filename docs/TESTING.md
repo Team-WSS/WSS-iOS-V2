@@ -146,7 +146,7 @@ Projects/Domain/<Module>Domain/
 ## CI
 
 - 트리거: **develop 대상 PR을 올리면 자동 실행**. `/domain-test` 댓글·수동 `workflow_dispatch`는 재실행용. `.github/workflows/test.yml`.
-- `Project.swift`가 `.tests` 타깃을 선언한 **정식 모듈(Domain·Data·Feature)** 을 자동 스캔 → 선언만 하면 자동 포함.
+- `Project.swift`가 `.tests` 타깃을 선언한 **정식 모듈(Core·Domain·Data·Feature)** 을 자동 스캔 → 선언만 하면 자동 포함. 레이어별 잡 안에서 차례로 돈다(→ `WORKFLOW.md` CI 절).
 - 유령 폴더는 `Project.swift`가 없어 자동 제외된다(폴더 잔재가 매트릭스를 깨지 않는다).
 - `All Tests Passed` job이 전체 통과를, `Architecture Rules` job이 ArchLint(테스트 규칙·`TEST_SPEC.md` 최신 여부 포함)를 판정한다.
 - 뮤테이션 도구는 느려서(버그마다 빌드+테스트) CI에 없다 — 로컬에서 수동으로 돌린다.

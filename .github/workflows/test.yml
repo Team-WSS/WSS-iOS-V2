@@ -31,6 +31,7 @@ jobs:
       contains(github.event.comment.body, '/domain-test'))
     outputs:
       modules_json: ${{ steps.set-matrix.outputs.modules_json }}
+      groups_json: ${{ steps.set-matrix.outputs.groups_json }}
       changed_json: ${{ steps.set-matrix.outputs.changed_json }}
     steps:
       # 선택적 테스트의 git diff(merge-base..HEAD)를 위해 PR head + 전체 히스토리가 필요.
@@ -64,7 +65,7 @@ jobs:
 
           # .tests 타깃을 선언한 정식 모듈(Project.swift 보유)만 후보. 유령 폴더는 Project.swift가 없어 제외.
           def modules_with_tests():
-              res = []
+              res = {}  # 모듈명 → 레이어(Projects/<Layer>/<Module>)
               for root, _d, files in os.walk("Projects"):
                   if "Project.swift" not in files:
                       continue
@@ -72,18 +73,21 @@ jobs:
                       c = f.read()
                   m = re.search(r'targets:\s*\[([^\]]*)\]', c, re.S)
                   if m and '.tests' in m.group(1):
-                      res.append(os.path.basename(root))
-              return sorted(set(res))
+                      res[os.path.basename(root)] = root.split(os.sep)[1]
+              return res
 
           TEST_MODULES = modules_with_tests()
           changed_code_modules = []  # 커버리지 코멘트의 "이 PR에서 수정한 모듈"용(Swift 코드가 바뀐 모듈)
 
           def emit(modules, reason):
               sel = sorted(set(modules) & set(TEST_MODULES))
+              layers = sorted({TEST_MODULES[m] for m in sel})
+              groups = [{"layer": l, "modules": " ".join(m for m in sel if TEST_MODULES[m] == l)} for l in layers]
               print(f"::notice::[선택적 테스트] {reason} → {len(sel)}개 모듈")
               print("실행 모듈:", sel)
               with open(os.environ["GITHUB_OUTPUT"], "a") as f:
                   f.write("modules_json=" + json.dumps(sel) + "\n")
+                  f.write("groups_json=" + json.dumps(groups) + "\n")
                   f.write("changed_json=" + json.dumps(changed_code_modules) + "\n")
               summ = os.environ.get("GITHUB_STEP_SUMMARY")
               if summ:
@@ -190,18 +194,19 @@ jobs:
       - name: Print discovered modules
         run: echo '${{ steps.set-matrix.outputs.modules_json }}'
 
-  # 1) 모듈별 테스트 (병렬)
+  # 1) 레이어별 잡에서 모듈을 차례로 테스트 — macOS 러너는 동시 5대가 한도라 모듈마다 잡을 띄우면
+  #    대기하다 취소된다(#350).
   test:
-    name: Test ${{ matrix.module }}
+    name: Test ${{ matrix.group.layer }}
     runs-on: macos-15
     needs: discover
-    if: needs.discover.outputs.modules_json != '[]'
-    timeout-minutes: 30
+    if: needs.discover.outputs.groups_json != '[]'
+    timeout-minutes: 45
 
     strategy:
       fail-fast: false
       matrix:
-        module: ${{ fromJson(needs.discover.outputs.modules_json) }}
+        group: ${{ fromJson(needs.discover.outputs.groups_json) }}
 
     steps:
       - name: Checkout
@@ -246,14 +251,6 @@ jobs:
           tuist install
           tuist generate --no-open
 
-      - name: Cache DerivedData
-        uses: actions/cache@v4
-        with:
-          path: ~/Library/Developer/Xcode/DerivedData
-          key: deriveddata-${{ runner.os }}-${{ hashFiles('**/*.swift', '**/Project.swift') }}
-          restore-keys: |
-            deriveddata-${{ runner.os }}-
-
       - name: Install xcbeautify
         run: brew install xcbeautify
 
@@ -272,30 +269,14 @@ jobs:
           echo "SIM_UDID=$SIM_UDID" >> $GITHUB_ENV
           xcrun simctl boot "$SIM_UDID" 2>/dev/null || true
 
-      - name: Run ${{ matrix.module }} Tests
-        id: run-tests
+      # 한 모듈이 실패하거나 멈춰도 나머지는 계속 돌고, 결과는 모듈이 끝날 때마다 남긴다.
+      - name: Run ${{ matrix.group.layer }} Tests
+        env:
+          MODULES: ${{ matrix.group.modules }}
+          MODULE_TIMEOUT: 600
         run: |
           set -o pipefail
-          mkdir -p TestResults
-
-          xcodebuild test \
-            -workspace WSS-iOS-V2.xcworkspace \
-            -scheme ${{ matrix.module }} \
-            -sdk iphonesimulator \
-            -destination "platform=iOS Simulator,id=$SIM_UDID" \
-            -enableCodeCoverage YES \
-            -resultBundlePath TestResults/${{ matrix.module }}.xcresult \
-          | xcbeautify --renderer github-actions
-
-      - name: Generate per-module coverage snippet
-        if: always()
-        run: |
-          set -euo pipefail
-          MODULE="${{ matrix.module }}"
-          OUTCOME="${{ steps.run-tests.outcome }}"
-          RESULT_PATH="TestResults/${MODULE}.xcresult"
-
-          mkdir -p CoverageParts
+          mkdir -p TestResults CoverageParts
 
           cat > /tmp/parse_cov.py << 'PY'
           import sys, json
@@ -309,32 +290,71 @@ jobs:
           print('N/A')
           PY
 
-          if [ -d "$RESULT_PATH" ]; then
-            COV_JSON=$(xcrun xccov view --report --json "$RESULT_PATH" 2>/dev/null || echo "")
-            if [ -n "$COV_JSON" ]; then
-              PERCENT=$(echo "$COV_JSON" | python3 /tmp/parse_cov.py "$MODULE")
-              echo "${MODULE}|${PERCENT}|${OUTCOME}" > "CoverageParts/${MODULE}.txt"
-            else
-              echo "${MODULE}|N/A|${OUTCOME}" > "CoverageParts/${MODULE}.txt"
+          {
+            echo "### ${{ matrix.group.layer }} 테스트 결과"
+            echo ""
+            echo "| 모듈 | 결과 | 커버리지 | 시간 |"
+            echo "|:--|:--|--:|--:|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          FAILED=""
+          for MODULE in $MODULES; do
+            RESULT_PATH="TestResults/${MODULE}.xcresult"
+            START=$SECONDS
+            STATUS=0
+
+            echo "::group::${MODULE}"
+            # macOS에는 timeout 명령이 없어 perl alarm으로 제한한다(시간 초과 = 종료 코드 142).
+            perl -e 'alarm shift; exec @ARGV or die' "$MODULE_TIMEOUT" \
+              xcodebuild test \
+              -workspace WSS-iOS-V2.xcworkspace \
+              -scheme "$MODULE" \
+              -sdk iphonesimulator \
+              -destination "platform=iOS Simulator,id=$SIM_UDID" \
+              -enableCodeCoverage YES \
+              -resultBundlePath "$RESULT_PATH" \
+            | xcbeautify --renderer github-actions || STATUS=$?
+            echo "::endgroup::"
+
+            case "$STATUS" in
+              0)   OUTCOME=success; LABEL="✅ 통과" ;;
+              142) OUTCOME=timeout; LABEL="⏱️ 시간 초과"
+                   # 멈춘 빌드 서비스·시뮬레이터가 다음 모듈까지 막지 않게 초기화한다.
+                   pkill -x SWBBuildService || true
+                   xcrun simctl shutdown "$SIM_UDID" || true
+                   xcrun simctl boot "$SIM_UDID" || true ;;
+              *)   OUTCOME=failure; LABEL="❌ 실패" ;;
+            esac
+            if [ "$OUTCOME" != "success" ]; then
+              FAILED="$FAILED $MODULE"
+              echo "::error::${MODULE} ${LABEL}"
             fi
-          else
-            echo "${MODULE}|N/A|${OUTCOME}" > "CoverageParts/${MODULE}.txt"
+
+            PERCENT=$(xcrun xccov view --report --json "$RESULT_PATH" 2>/dev/null | python3 /tmp/parse_cov.py "$MODULE" 2>/dev/null) || PERCENT="N/A"
+            echo "${MODULE}|${PERCENT}|${OUTCOME}" > "CoverageParts/${MODULE}.txt"
+            ELAPSED=$((SECONDS - START))
+            echo "| ${MODULE} | ${LABEL} | ${PERCENT} | $((ELAPSED / 60))분 $((ELAPSED % 60))초 |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+          if [ -n "$FAILED" ]; then
+            echo "::error::통과하지 못한 모듈:$FAILED"
+            exit 1
           fi
 
       - name: Upload xcresult
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: xcresult-${{ matrix.module }}
-          path: TestResults/${{ matrix.module }}.xcresult
+          name: xcresult-${{ matrix.group.layer }}
+          path: TestResults
           retention-days: 7
 
       - name: Upload coverage part
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-part-${{ matrix.module }}
-          path: CoverageParts/${{ matrix.module }}.txt
+          name: coverage-part-${{ matrix.group.layer }}
+          path: CoverageParts
           retention-days: 7
 
   # 2) 모든 모듈 결과를 모아서 PR 코멘트 + Summary 작성
@@ -448,7 +468,7 @@ jobs:
           case "${{ needs.test.result }}" in
             success)  echo "✅ 모든 영향 모듈 테스트 통과" ;;
             skipped)  echo "✅ 영향받는 테스트 모듈 없음(선택적 테스트) — 통과" ;;
-            *)        echo "::error::일부 모듈 테스트가 실패했습니다. 위 Test 매트릭스에서 빨간 job을 확인하세요."
+            *)        echo "::error::일부 모듈 테스트가 실패했습니다. 빨간 Test job의 Summary 표에서 실패한 모듈을 확인하세요."
                       exit 1 ;;
           esac
 
