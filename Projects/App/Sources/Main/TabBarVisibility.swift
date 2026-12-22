@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 extension View {
     /// 탭에서 push된 화면이 하단 탭바를 가릴 때 쓴다.
@@ -22,5 +23,50 @@ extension View {
     /// `.hidesTabBar(when: !path.isEmpty)`로 건다. 새 탭 Root를 추가할 때도 이 자리에 붙일 것.
     func hidesTabBar(when hidden: Bool) -> some View {
         toolbar(hidden ? .hidden : .visible, for: .tabBar)
+    }
+
+    /// iOS 26에서 '투명도 줄이기'를 켜면 숨긴 탭바의 배경과 하단 safe area가 남아 화면 아래를 가린다(FB22913365).
+    /// push된 화면이 붙을 때마다 UIKit으로 숨김을 다시 걸어 바로잡는다. 다시 보이는 건 `hidesTabBar(when:)`가 맡는다.
+    func reassertsHiddenTabBar() -> some View {
+        background(HiddenTabBarReasserter())
+    }
+}
+
+private struct HiddenTabBarReasserter: UIViewControllerRepresentable {
+
+    func makeUIViewController(context: Context) -> Controller {
+        Controller()
+    }
+
+    func updateUIViewController(_ uiViewController: Controller, context: Context) {
+        uiViewController.reassert()
+    }
+
+    final class Controller: UIViewController {
+
+        override func loadView() {
+            let view = UIView()
+            view.isUserInteractionEnabled = false
+            self.view = view
+        }
+
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            reassert()
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            reassert()
+        }
+
+        func reassert() {
+            guard #available(iOS 26.0, *) else { return }
+            if #available(iOS 27.0, *) { return }
+            guard UIAccessibility.isReduceTransparencyEnabled,
+                  parent != nil,
+                  let tabBarController else { return }
+            tabBarController.setTabBarHidden(true, animated: false)
+        }
     }
 }

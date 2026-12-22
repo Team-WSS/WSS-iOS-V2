@@ -278,6 +278,7 @@ struct HomeRootView: View {
                         notificationDetailView(notificationID)
                     }
                 }
+                .reassertsHiddenTabBar()
             }
         }
         .hidesTabBar(when: !path.isEmpty)

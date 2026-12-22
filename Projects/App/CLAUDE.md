@@ -367,6 +367,10 @@ Core/Analytics는 `AnalyticsTracker` 프로토콜만 알고 이 SDK들을 모른
     가시성 **값만** 바꾸므로 탭바 복원이 pop과 동기화된다. 다른 탭 Root에 push 네비게이션을 추가할 때
     이 자리도 같이 만들 것(❌ destination 클로저 안에 다시 붙이지 말 것 — 지연이 재발한다). 자세한 사유는
     헬퍼 파일 상단 주석 참조.
+  - ⚠️ **iOS 26 + '투명도 줄이기'에선 `.hidesTabBar`만으로 탭바가 다 사라지지 않는다** — 흰 배경과 하단 safe area(iPhone 12 기준 83pt)가
+    남아 push 화면 아래를 가리고 터치도 막는다(1.10.6 QA, 글 작성의 "컬렉션 불러오기" 잘림, iOS 27에선 재현 안 됨). 그래서 각 탭 Root의
+    destination `Group`에 `.reassertsHiddenTabBar()`를 함께 건다 — 화면이 붙을 때 UIKit `setTabBarHidden(true)`를 다시 불러 바로잡고,
+    숨김만 하므로 위의 복귀 지연은 생기지 않는다. 새 탭 Root를 만들 때 두 modifier를 같이 붙일 것.
   - **같은 화면이라도 "흔한 진입 경로"와 "흔치 않은 부가 정보를 들고 들어오는 경로"는 옵셔널 파라미터
     하나로 합치지 말고 별도 `Destination` case로 분리한다**(사용자 확정, #197 — 예:
     `createFeed`(연필 아이콘, 파라미터 없음) vs `createFeedFromNovel(ConnectedNovel)`(작품 상세 "나도
