@@ -304,8 +304,10 @@ struct DefaultAuthRepositoryTests {
             service: service,
             logger: makeDataLogger(underlying: logger)
         )
+        var draft = WithdrawalReasonDraft()
+        draft.setOption(.notFrequentlyUsed)
 
-        try await sut.withdraw(draft: WithdrawalReasonDraft())
+        try await sut.withdraw(draft: draft)
 
         #expect(service.requestedWithdraw?.reason == "자주 사용하지 않아서")
         #expect(logger.debugMessages.contains { $0.contains("withdraw succeeded") })
@@ -315,8 +317,10 @@ struct DefaultAuthRepositoryTests {
     func withdrawClearsUserScopedCache() async throws {
         let appStorage = makeAppStorageWithUserCache()
         let sut = makeRepository(appStorage: appStorage)
+        var draft = WithdrawalReasonDraft()
+        draft.setOption(.notFrequentlyUsed)
 
-        try await sut.withdraw(draft: WithdrawalReasonDraft())
+        try await sut.withdraw(draft: draft)
 
         expectUserScopedCacheCleared(appStorage)
     }
@@ -326,8 +330,10 @@ struct DefaultAuthRepositoryTests {
         let appStorage = MockAppStorage()
         appStorage.set(.isRegistered, true)
         let sut = makeRepository(appStorage: appStorage)
+        var draft = WithdrawalReasonDraft()
+        draft.setOption(.notFrequentlyUsed)
 
-        try await sut.withdraw(draft: WithdrawalReasonDraft())
+        try await sut.withdraw(draft: draft)
 
         #expect(appStorage.get(.isRegistered) == nil)
     }
@@ -338,8 +344,10 @@ struct DefaultAuthRepositoryTests {
         let hintRepository = DefaultOnboardingHintRepository(appStorage: appStorage)
         OnboardingHint.allCases.forEach { hintRepository.markSeen($0) }
         let sut = makeRepository(appStorage: appStorage)
+        var draft = WithdrawalReasonDraft()
+        draft.setOption(.notFrequentlyUsed)
 
-        try await sut.withdraw(draft: WithdrawalReasonDraft())
+        try await sut.withdraw(draft: draft)
 
         #expect(OnboardingHint.allCases.allSatisfy { !hintRepository.hasSeen($0) })
     }
