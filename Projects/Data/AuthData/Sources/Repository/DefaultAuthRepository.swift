@@ -111,7 +111,7 @@ struct DefaultAuthRepository: AuthRepository {
         let action = AuthAction.withdraw
         
         do {
-            let request = AuthMapper.withdrawalReason(from: draft)
+            let request = try AuthMapper.withdrawalReason(from: draft)
             try await service.postWithdraw(request)
             try tokenStore.clearTokens()
             clearUserScopedCache()
