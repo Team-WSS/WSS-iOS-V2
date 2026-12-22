@@ -9,7 +9,7 @@
 import BaseDomain
 import Analytics
 
-/// 온보딩 선호장르 선택 이벤트(#249, 전부 V1 백로그 — 실제 배포된 적 없음). 이벤트 이름이 정해진 장르 9종만 각각 별도 이벤트.
+/// 온보딩 선호장르 선택 이벤트(#249). 장르마다 별도 이벤트.
 enum GenreSelectionAnalyticsEvent: String, AnalyticsEvent {
     case romanceSelected = "onboding_prefer_R"
     case romanceFantasySelected = "onboding_prefer_RF"
@@ -20,9 +20,13 @@ enum GenreSelectionAnalyticsEvent: String, AnalyticsEvent {
     case dramaSelected = "onboding_prefer_D"
     case mysterySelected = "onboding_prefer_M"
     case lightNovelSelected = "onboding_prefer_LN"
+    case actionSelected = "onboding_prefer_AC"
+    case dailySelected = "onboding_prefer_DA"
+    case comedySelected = "onboding_prefer_CO"
+    case sportsSelected = "onboding_prefer_SP"
+    case glSelected = "onboding_prefer_GL"
 
-    /// 이벤트 이름이 정해지지 않은 장르는 nil — 트래킹을 건너뛴다.
-    init?(genre: NovelGenre) {
+    init(genre: NovelGenre) {
         switch genre {
         case .romance:         self = .romanceSelected
         case .romanceFantasy:  self = .romanceFantasySelected
@@ -33,8 +37,11 @@ enum GenreSelectionAnalyticsEvent: String, AnalyticsEvent {
         case .drama:            self = .dramaSelected
         case .mystery:          self = .mysterySelected
         case .lightNovel:       self = .lightNovelSelected
-        case .action, .daily, .comedy, .sports, .GL:
-            return nil
+        case .action:           self = .actionSelected
+        case .daily:            self = .dailySelected
+        case .comedy:           self = .comedySelected
+        case .sports:           self = .sportsSelected
+        case .GL:               self = .glSelected
         }
     }
 }
