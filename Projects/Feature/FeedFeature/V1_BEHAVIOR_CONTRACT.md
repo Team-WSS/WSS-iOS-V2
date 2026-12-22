@@ -230,6 +230,7 @@
 - ✅ **Keep** — 연결 작품 블록 탭 → 작품 상세로 이동.
   - V2: `onNovelTapped(novel.basicInfo.id)` 콜백 위임(연결 작품이 있고 장르가 있을 때만 블록 표시).
   - 근거: V1 `FeedDetailViewModel.swift:291-297` · V2 `FeedDetailView.swift:144-162`
+- 🔧 **Improve** — 연결 작품 블록의 전체 별점 뒤에 작품 유형을 붙인다(`전체 ★4.3 · 웹툰`, 회색). 웹툰 확장, #329.
 - ✅ **Keep** — 좋아요 토글은 **낙관 반영 + 실패 롤백**.
   - V2: `FeedDetail.toggleLike()` 낙관 → 실패 시 재토글. (V1은 좋아요에 `debounce(200ms)` + 햅틱; V2는 디바운스·햅틱 없음.)
   - 근거: V1 `FeedDetailViewModel.swift:242-270` · V2 `FeedDetailViewModel.swift:341-358`

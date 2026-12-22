@@ -22,6 +22,7 @@ struct FeedDetailLinkNovelBlock: View {
     let title: String
     let novelDescription: String
     let genre: NovelGenre
+    let novelFormat: NovelFormat
     let feedWriteUsername: String
     let feedWriteUserRating: Float
     let totalRating: Float
@@ -80,7 +81,7 @@ struct FeedDetailLinkNovelBlock: View {
                             .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
                             .frame(width: 12, height: 12)
                         
-                        Text(String(totalRating))
+                        Text("\(String(totalRating)) · \(novelFormat.displayName)")
                             .applyWSSFont(.body5)
                             .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
                     }
@@ -116,6 +117,7 @@ struct FeedDetailLinkNovelBlock: View {
         title: "짐승 대공의 부인이 되었습니다",
         novelDescription: "꼰대 사수에게 석 달간 볶여 가며 끝낸 프로젝트에서 거나하게 성과급을 받았는데, 써 보지도 못하고 죽어버렸다. 그것만 해도 어이가 없는데, 눈 떠보니 죽기 전에 읽었던 <괴물 대공님의 부인>에서 남주에게 집착하다 끔살 당한 전처가",
         genre: .modernFantasy,
+        novelFormat: .webtoon,
         feedWriteUsername: "이마세",
         feedWriteUserRating: 3.0,
         totalRating: 4.32
