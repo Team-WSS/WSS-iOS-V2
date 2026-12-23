@@ -13,7 +13,7 @@ import RecommendationDomain
 import DesignSystem
 import WSSComponent
 
-/// "이 웹소설은 어때요?" — 선호장르 기반 추천 그리드.
+/// "이 작품은 어때요?" — 선호장르 기반 추천 그리드.
 /// 장르를 아직 고르지 않은 사용자는 목록 대신 **설정 유도 카드**를 본다(빈 상태가 아니라 별도 분기).
 struct PreferenceGenreSection: View {
 

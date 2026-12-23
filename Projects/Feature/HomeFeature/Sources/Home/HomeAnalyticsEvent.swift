@@ -24,7 +24,7 @@ enum HomeAnalyticsEvent: String, AnalyticsEvent {
     case todayDiscoverySelected = "home_today_ranking"
     /// 추천글(지금 뜨는 수다글) 카드 클릭
     case trendingFeedSelected = "home_hot_feedlist"
-    /// "이 웹소설은 어때요?" 그리드 작품 클릭
+    /// "이 작품은 어때요?" 그리드 작품 클릭
     case preferenceGenreNovelSelected = "home_prefer_novellist"
     /// 선호 장르 설정 유도 버튼 클릭
     case preferenceGenreSettingTapped = "home_to_prefer_btn"
