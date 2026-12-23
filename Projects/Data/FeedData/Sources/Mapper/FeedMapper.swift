@@ -115,6 +115,7 @@ enum FeedMapper {
                 rating: response.novelRating
             )
             connectedNovelDetail = ConnectedNovelDetail(
+                novelFormat: NovelFormat(serverKey: response.novelContentType),
                 basicInfo: basicInfo,
                 thumbnailImageURL: ImageURLResolver.resolve(from: thumbnailImage),
                 descirption: description,

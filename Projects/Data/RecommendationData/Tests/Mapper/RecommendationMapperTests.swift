@@ -39,6 +39,7 @@ struct RecommendationMapperTests {
             genreName: genreName,
             isNovelCompleted: isNovelCompleted,
             keywords: keywords,
+            contentType: nil,
             novelDescription: novelDescription,
             avatarImage: avatarImage,
             nickname: nickname,
@@ -108,7 +109,8 @@ struct RecommendationMapperTests {
             novelImage: novelImage,
             interestCount: interestCount,
             novelRating: novelRating,
-            novelRatingCount: novelRatingCount
+            novelRatingCount: novelRatingCount,
+            contentType: nil
         )
     }
 

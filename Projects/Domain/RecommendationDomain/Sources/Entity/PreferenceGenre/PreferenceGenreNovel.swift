@@ -13,6 +13,7 @@ import BaseDomain
 
 public struct PreferenceGenreNovel: Sendable {
     
+    public let novelFormat: NovelFormat
     public let novelID: NovelID
     
     public let novelTitle: String
@@ -24,6 +25,7 @@ public struct PreferenceGenreNovel: Sendable {
     public let rating: Float
     
     public init(
+        novelFormat: NovelFormat = .webnovel,
         novelID: NovelID,
         novelTitle: String,
         novelThumbnailImage: URL?,
@@ -32,6 +34,7 @@ public struct PreferenceGenreNovel: Sendable {
         ratingCount: Int,
         rating: Float
     ) {
+        self.novelFormat = novelFormat
         self.novelID = novelID
         self.novelTitle = novelTitle
         self.novelThumbnailImage = novelThumbnailImage

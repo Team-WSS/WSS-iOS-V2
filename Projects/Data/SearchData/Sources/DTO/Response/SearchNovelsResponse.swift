@@ -24,4 +24,5 @@ struct SearchNovelResponse: Decodable {
     public let interestCount: Int
     public let novelRating: Float
     public let novelRatingCount: Int
+    public let contentType: String?
 }

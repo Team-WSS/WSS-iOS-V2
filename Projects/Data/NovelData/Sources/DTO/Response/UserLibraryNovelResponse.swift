@@ -28,4 +28,5 @@ struct UserLibraryNovelResponse: Decodable {
     public let endDate: String?
     public let keywords: [String]
     public let myFeeds: [String]
+    public let contentType: String?
 }

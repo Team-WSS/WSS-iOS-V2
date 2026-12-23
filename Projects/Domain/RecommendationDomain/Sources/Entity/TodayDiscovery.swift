@@ -13,6 +13,7 @@ import BaseDomain
 
 public struct TodayDiscovery: Sendable {
 
+    public let novelFormat: NovelFormat
     public let novelID: NovelID
 
     public let novelTitle: String
@@ -33,6 +34,7 @@ public struct TodayDiscovery: Sendable {
     }
 
     public init(
+        novelFormat: NovelFormat = .webnovel,
         novelID: NovelID,
         novelTitle: String,
         novelThumbnailImage: URL?,
@@ -43,6 +45,7 @@ public struct TodayDiscovery: Sendable {
         content: Content,
         contentDescription: String
     ) {
+        self.novelFormat = novelFormat
         self.novelID = novelID
         self.novelTitle = novelTitle
         self.novelThumbnailImage = novelThumbnailImage

@@ -45,6 +45,7 @@ enum SearchMapper {
             .map { $0.trimmingCharacters(in: .whitespaces) }
 
         return Novel(
+            novelFormat: NovelFormat(serverKey: dto.contentType),
             id: NovelID(dto.novelId),
             thumbnailImage: thumbnailImageURL,
             title: dto.title,
