@@ -72,6 +72,37 @@ struct SearchFilterTests {
         #expect(filter.platforms == [.ridibooks])
     }
 
+    // MARK: - Novel Format
+
+    @Test("작품 유형을 선택하면 그 유형이 선택된다")
+    func selectNovelFormat() {
+        var filter = makeFilter()
+
+        filter.selectNovelFormat(.webtoon)
+
+        #expect(filter.novelFormat == .webtoon)
+    }
+
+    @Test("선택된 작품 유형을 다시 선택하면 해제된다")
+    func reselectNovelFormatClears() {
+        var filter = makeFilter()
+        filter.selectNovelFormat(.webtoon)
+
+        filter.selectNovelFormat(.webtoon)
+
+        #expect(filter.novelFormat == nil)
+    }
+
+    @Test("다른 작품 유형을 선택하면 그 유형으로 바뀐다")
+    func selectOtherNovelFormatReplaces() {
+        var filter = makeFilter()
+        filter.selectNovelFormat(.webtoon)
+
+        filter.selectNovelFormat(.webnovel)
+
+        #expect(filter.novelFormat == .webnovel)
+    }
+
     // MARK: - Publication Status
 
     @Test("출판 상태를 설정할 수 있다")
@@ -227,15 +258,17 @@ struct SearchFilterTests {
 
     // MARK: - Clear (탭별)
 
-    @Test("정보 탭 필터(장르·플랫폼·연재상태·별점범위)만 초기화하고 키워드는 남는다")
+    @Test("정보 탭 필터(유형·장르·플랫폼·연재상태·별점범위)만 초기화하고 키워드는 남는다")
     func clearInfoFilters() throws {
         var filter = makeFilter(genres: [.fantasy, .romance], platforms: [.kakaoPage])
+        filter.selectNovelFormat(.webtoon)
         filter.setPublicationStatus(.completed)
         filter.setRatingRange(min: 3.5, max: 4.0)
         try filter.addKeyword(Keyword(id: KeywordID(1), name: "이세계"))
 
         filter.clearInfoFilters()
 
+        #expect(filter.novelFormat == nil)
         #expect(filter.genres.isEmpty)
         #expect(filter.platforms.isEmpty)
         #expect(filter.publicationStatus == nil)
@@ -248,12 +281,14 @@ struct SearchFilterTests {
     @Test("전체 필터를 초기화할 수 있다")
     func clearAll() throws {
         var filter = makeFilter(genres: [.fantasy, .romance], platforms: [.kakaoPage])
+        filter.selectNovelFormat(.webtoon)
         filter.setPublicationStatus(.completed)
         filter.setRatingRange(min: 3.5, max: 4.0)
         try filter.addKeyword(Keyword(id: KeywordID(1), name: "이세계"))
 
         filter.clearAll()
 
+        #expect(filter.novelFormat == nil)
         #expect(filter.genres.isEmpty)
         #expect(filter.platforms.isEmpty)
         #expect(filter.publicationStatus == nil)

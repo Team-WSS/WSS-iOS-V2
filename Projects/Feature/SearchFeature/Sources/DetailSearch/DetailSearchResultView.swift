@@ -205,6 +205,7 @@ private extension DetailSearchResultView {
     var filterSummaryText: String {
         let filter = viewModel.state.filter
         var appliedCategories: [String] = []
+        if filter.novelFormat != nil { appliedCategories.append("유형") }
         if !filter.genres.isEmpty { appliedCategories.append("장르") }
         if !filter.platforms.isEmpty { appliedCategories.append("플랫폼") }
         if !filter.keywords.isEmpty { appliedCategories.append("키워드") }

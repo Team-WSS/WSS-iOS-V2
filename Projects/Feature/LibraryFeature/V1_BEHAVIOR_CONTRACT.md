@@ -138,6 +138,7 @@
   - 근거: V1 `MyLibraryViewModel.swift:227-233` · V2 `LibraryViewModel`(선택은 View→onNovelSelected)
 - ✅ **Keep** — 그리드↔리스트 표시 토글(기본 그리드). 표시 모드는 **영속화하지 않는다**(세션 내 상태).
   - 근거: V1 `MyLibraryViewModel.swift:72`,`170-174` · V2 `LibraryDisplayMode`, `CLAUDE.md`
+- 🔧 **Improve** — 필터 시트 첫 탭에 작품 유형(`웹툰`·`웹소설`, 단일 선택, 다시 누르면 해제)을 추가하고 메인 칩 행 맨 앞(관심 다음)에 유형 칩을 둔다. 읽기상태는 두 번째 탭이 된다. 웹툰 확장, #329.
 - 🔧 **Improve** — 리스트 셀 제목 오른쪽에 작품 유형(`웹소설`/`웹툰`, body5·gray200, 간격 6)을 붙인다. 제목이 길면 제목만 말줄임하고 유형은 항상 보인다(기획 확인 전 임시). 그리드 셀엔 없다. 웹툰 확장, #329.
 - ✅ **Keep** — 등록 버튼·빈 화면 CTA → 검색 화면으로 이동.
   - V2: `onRegisterTapped`/`onSearchTapped` 콜백.
@@ -163,7 +164,7 @@
   - 근거: V1 `LibraryFilterViewModel.swift:234-264` · V2 `LibraryFilterSheetViewModel.swift:188-204`, `NovelDomain/CLAUDE.md`(별점 필터)
 - ✅ **Keep** — 칩 탭 시 해당 필터 해제(칩 = 필터 제거 버튼).
   - 근거: V1 `LibraryFilterViewModel.swift:266-284` · V2 `LibraryFilterSheetViewModel.swift:226-244`
-- ✅ **Keep** — "초기화" 버튼은 **시트 필터 6종만** 리셋(관심·정렬은 시트 소속 아님 → 유지).
+- ✅ **Keep** — "초기화" 버튼은 **시트 필터 7종만** 리셋(관심·정렬은 시트 소속 아님 → 유지).
   - 근거: V1 `LibraryFilterViewModel.swift:286-296`(+`makeResultOption`이 `initialFilterOption.interestedOption` 보존) · V2 `LibraryFilterSheetViewModel.swift:247-252`, `NovelDomain/CLAUDE.md`(clearAll)
 - ✅ **Keep** — 닫기(X)는 편집을 버리고 원래 필터를 반환(취소). "작품 찾기"만 편집본을 적용.
   - V2: 시트가 필터 **복사본**을 편집, "작품 찾기"에서 View가 `onApply`로 올림(ReadingPeriodSheet 패턴).

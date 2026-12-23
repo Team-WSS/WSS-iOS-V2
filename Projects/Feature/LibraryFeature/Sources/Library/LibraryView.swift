@@ -125,7 +125,7 @@ private extension LibraryView {
         .frame(height: 40)
     }
 
-    /// 그리드/리스트 모드 토글 + 필터 칩 행(관심 + 시트 필터 6종).
+    /// 그리드/리스트 모드 토글 + 필터 칩 행(관심 + 시트 필터 7종).
     var controlSection: some View {
         HStack(spacing: 0) {
             displayModeToggle
@@ -301,7 +301,7 @@ private extension LibraryView {
         }
     }
 
-    /// 관심·시트 필터 6종 중 하나라도 걸려 있는지 — 빈 상태 카피를 가르는 기준.
+    /// 관심·시트 필터 7종 중 하나라도 걸려 있는지 — 빈 상태 카피를 가르는 기준.
     /// (정렬은 결과 개수를 바꾸지 않으므로 필터로 치지 않는다.)
     var hasAnyFilter: Bool {
         viewModel.state.filter.hasActiveSheetFilter || viewModel.state.filter.isInterest
@@ -487,6 +487,7 @@ private extension LibraryView {
     func hasActiveFilter(_ tab: LibraryFilterTab) -> Bool {
         let filter = viewModel.state.filter
         switch tab {
+        case .novelFormat:       return filter.novelFormat != nil
         case .readingStatus:     return !filter.readingStatus.isEmpty
         case .genre:             return !filter.genres.isEmpty
         case .publicationStatus: return filter.publicationStatus != nil
@@ -500,6 +501,8 @@ private extension LibraryView {
     func chipSummary(_ tab: LibraryFilterTab) -> String {
         let filter = viewModel.state.filter
         switch tab {
+        case .novelFormat:
+            return filter.novelFormat?.displayName ?? "작품 유형"
         case .readingStatus:
             return summary(values: filter.readingStatus.map(\.statusName), fallback: "읽기상태")
         case .genre:

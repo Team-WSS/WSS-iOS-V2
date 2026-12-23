@@ -190,19 +190,20 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 
 - ✅ **Keep** — 장르(다중 선택)·플랫폼(다중 선택)·연재상태(단일, 다시 누르면 해제)·별점 범위(min~max 슬라이더).
   - V2: `SearchFilter`가 `genres[]`/`platforms[]`/`publicationStatus?`/`ratingRange?` 보유. 연재상태 토글 해제·별점 슬라이더 동일.
-  - 근거: V1 `DetailSearchViewModel.swift:212-266` · V2 `SearchFilter.swift:42-101`, `CLAUDE.md`(정보 탭 4종)
+  - 근거: V1 `DetailSearchViewModel.swift:212-266` · V2 `SearchFilter.swift:42-101`, `CLAUDE.md`(정보 탭 5종)
 - ✅ **Keep** — 플랫폼 라벨 옆 툴팁을 탭으로 열고 닫는다(베타 안내).
   - V2: `icToolTip` 탭 토글, `WSSImage.icPlatformTooltip` 배경(`CLAUDE.md`). V1은 `showPlatformTooltip` 토글.
   - 근거: V1 `DetailSearchViewModel.swift:244-248` · V2 `CLAUDE.md`(플랫폼 툴팁)
-- ✅ **Keep** — "초기화"는 **현재 보고 있는 탭만** 지운다(정보 탭이면 정보 4종만, 키워드 탭이면 키워드만).
+- 🔧 **Improve** — 정보 탭 맨 위에 작품 유형 필터(`웹툰`·`웹소설`, 단일 선택, 다시 누르면 해제)를 추가한다. 웹툰 확장, #329.
+- ✅ **Keep** — "초기화"는 **현재 보고 있는 탭만** 지운다(정보 탭이면 정보 5종만, 키워드 탭이면 키워드만).
   - V2: `selectedTab` 기준으로 `.clearInfoFilters`/`.clearKeywords`. `SearchFilter.clearInfoFilters()`는 키워드를 안 건드림(탭별 독립, 사용자 확정).
   - 근거: V1 `DetailSearchViewModel.swift:164-186` · V2 `SearchFilter.swift:134-139`, `SearchDomain/CLAUDE.md`(clearInfoFilters)
 - ✅ **Keep** — "작품 찾기" 더블탭 가드: V1은 300ms debounce로 감쌈.
   - V2: `DetailSearchFilterView`는 확정 시 `onSearch` 콜백만 호출(pop 안 함, 호출부 책임 — `CLAUDE.md`). 명시적 debounce는 확인 안 됨(순수 입력 VM이라 재진입 push는 호출부가 관리).
   - 근거: V1 `DetailSearchViewModel.swift:188-208` · V2 `CLAUDE.md`(onSearch 콜백)
 - 🔧 **Improve 확정** (2026-08-28, 사용자) — **정보 탭 활성 점(`new` 인디케이터)이 플랫폼 선택을 반영**: V1 `showInfoNewImageView`는 장르·연재상태·별점만 OR로 계산하고 **플랫폼을 빠뜨렸다**(플랫폼만 골라도 점이 안 켜짐 = 버그).
-  - V2: `hasActiveInfoFilter`가 장르·플랫폼·연재상태·별점 4종을 모두 본다(`DetailSearchFilterViewModel`의 `Derived`).
-  - 근거: V1 `DetailSearchViewModel.swift:386-392`(platform 누락) · V2 `CLAUDE.md`(hasActiveInfoFilter 4종)
+  - V2: `hasActiveInfoFilter`가 유형·장르·플랫폼·연재상태·별점 5종을 모두 본다(`DetailSearchFilterViewModel`의 `Derived`). 유형은 웹툰 확장(#329)에서 추가.
+  - 근거: V1 `DetailSearchViewModel.swift:386-392`(platform 누락) · V2 `CLAUDE.md`(hasActiveInfoFilter 5종)
 - ✅ **Keep (순서 출처 상이)** — 정보 탭 장르 그리드는 V1 `NovelGenre.detailSearchGenres`, V2 `WSSComponent.NovelGenre.detailSearchGenre`(디자인 확정 순서, 웹툰 확장 장르까지 14종 — V1은 9종). `searchGenre`(브라우즈용)와는 별개 목록.
   - 근거: V1 `NovelGenre.swift:217`(detailSearchGenres) · V2 `SearchDomain/CLAUDE.md`(detailSearchGenre)
 

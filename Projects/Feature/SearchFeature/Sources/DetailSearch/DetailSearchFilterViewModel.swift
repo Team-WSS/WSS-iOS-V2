@@ -31,9 +31,10 @@ final class DetailSearchFilterViewModel {
 
     // MARK: - Derived
 
-    /// "정보" 탭에 선택된 항목이 하나라도 있는지 — 장르·플랫폼·연재상태·별점 4종만 본다(이 탭이 다루는 필드).
+    /// "정보" 탭에 선택된 항목이 하나라도 있는지 — 유형·장르·플랫폼·연재상태·별점 5종만 본다(이 탭이 다루는 필드).
     var hasActiveInfoFilter: Bool {
-        !state.filter.genres.isEmpty
+        state.filter.novelFormat != nil
+            || !state.filter.genres.isEmpty
             || !state.filter.platforms.isEmpty
             || state.filter.publicationStatus != nil
             || state.filter.ratingRange != nil
@@ -48,6 +49,7 @@ final class DetailSearchFilterViewModel {
     // MARK: - Action
 
     enum Action {
+        case selectNovelFormat(NovelFormat)
         case toggleGenre(NovelGenre)
         case togglePlatform(NovelPlatform)
         case togglePublicationStatus(NovelPublicationStatus)
@@ -89,6 +91,8 @@ final class DetailSearchFilterViewModel {
 
     func handle(_ action: Action) {
         switch action {
+        case .selectNovelFormat(let format):
+            selectNovelFormat(format)
         case .toggleGenre(let genre):
             toggleGenre(genre)
         case .togglePlatform(let platform):
@@ -110,6 +114,13 @@ final class DetailSearchFilterViewModel {
 // MARK: - Action Handling
 
 private extension DetailSearchFilterViewModel {
+    func selectNovelFormat(_ format: NovelFormat) {
+        if state.filter.novelFormat != format {
+            track(.infoNovelFormatSelected)
+        }
+        state.filter.selectNovelFormat(format)
+    }
+
     func toggleGenre(_ genre: NovelGenre) {
         // 이벤트가 "선택"만 의미한다 — 해제로 갈 땐 트래킹하지 않는다.
         if state.filter.genres.contains(genre) {
@@ -153,7 +164,7 @@ private extension DetailSearchFilterViewModel {
         state.filter.setRatingRange(min: min, max: max)
     }
 
-    /// "초기화"(정보 탭) — 이 탭이 소유한 4종(장르·플랫폼·연재상태·별점 범위)만 리셋한다. 키워드 탭은
+    /// "초기화"(정보 탭) — 이 탭이 소유한 5종(유형·장르·플랫폼·연재상태·별점 범위)만 리셋한다. 키워드 탭은
     /// 보고 있는 탭만 각자 초기화되도록 `.clearKeywords`로 독립적으로 처리한다(사용자 확정, #185).
     func clearInfoFilters() {
         state.filter.clearInfoFilters()

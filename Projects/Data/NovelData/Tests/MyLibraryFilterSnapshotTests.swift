@@ -26,6 +26,7 @@ struct MyLibraryFilterSnapshotTests {
     func fullFilterRoundTripsThroughJSON() throws {
         let original = MyLibraryFilter(
             isInterest: true,
+            novelFormat: .webtoon,
             readingStatus: [.watching, .quit],
             genres: [.romance, .BL, .mystery],
             publicationStatus: .completed,
@@ -78,6 +79,7 @@ struct MyLibraryFilterSnapshotTests {
     func unknownTokensAreDroppedOnDecode() {
         let snapshot = MyLibraryFilterSnapshot(
             isInterest: false,
+            novelFormat: "audiobook",               // 앱이 모르는 유형
             readingStatus: ["watching", "bogus"],   // 두 번째는 사라진 케이스 흉내
             genres: ["romance", "???"],
             publicationStatus: "completed",
@@ -89,9 +91,37 @@ struct MyLibraryFilterSnapshotTests {
 
         let filter = MyLibraryFilterSnapshotMapper.filter(from: snapshot)
 
+        #expect(filter.novelFormat == nil)
         #expect(filter.readingStatus == [.watching])
         #expect(filter.genres == [.romance])
         #expect(filter.sortType == .registeredNewest)
+    }
+
+    // MARK: - 유형 필터 이전에 저장된 값
+
+    @Test("유형 필터가 생기기 전에 저장한 서재 필터는 유형 없이 열리고 나머지 필터는 그대로 남는다")
+    func snapshotSavedBeforeNovelFormatKeepsOtherFilters() throws {
+        let savedBeforeNovelFormat = Data("""
+        {
+          "isInterest": true,
+          "readingStatus": ["watching"],
+          "genres": ["romance"],
+          "publicationStatus": "completed",
+          "attractivePoint": [],
+          "keywords": [],
+          "sortType": "title"
+        }
+        """.utf8)
+
+        let snapshot = try JSONDecoder().decode(MyLibraryFilterSnapshot.self, from: savedBeforeNovelFormat)
+        let filter = MyLibraryFilterSnapshotMapper.filter(from: snapshot)
+
+        #expect(filter.novelFormat == nil)
+        #expect(filter.isInterest)
+        #expect(filter.readingStatus == [.watching])
+        #expect(filter.genres == [.romance])
+        #expect(filter.publicationStatus == .completed)
+        #expect(filter.sortType == .title)
     }
 }
 

@@ -28,6 +28,7 @@ struct UserLibraryV2Query: QueryItemConvertible {
     public let unratedOnly: Bool?
     public let attractivePoints: [String]?
     public let keywords: [String]?
+    public let contentType: String?
 
     public init(
         cursor: String?,
@@ -41,7 +42,8 @@ struct UserLibraryV2Query: QueryItemConvertible {
         ratingMax: Float?,
         unratedOnly: Bool?,
         attractivePoints: [String]?,
-        keywords: [String]?
+        keywords: [String]?,
+        contentType: String?
     ) {
         self.cursor = cursor
         self.size = size
@@ -55,5 +57,6 @@ struct UserLibraryV2Query: QueryItemConvertible {
         self.unratedOnly = unratedOnly
         self.attractivePoints = attractivePoints
         self.keywords = keywords
+        self.contentType = contentType
     }
 }

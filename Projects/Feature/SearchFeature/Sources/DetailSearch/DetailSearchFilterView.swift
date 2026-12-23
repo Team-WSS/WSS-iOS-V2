@@ -47,6 +47,7 @@ struct DetailSearchFilterView: View {
     private let keywordTabContent: KeywordTabContentBuilder
     private let onSearch: (SearchFilter) -> Void
 
+    private static let novelFormatOrder = NovelFormat.allCases
     private static let genreOrder = NovelGenre.detailSearchGenre
     private static let platformOrder = NovelPlatform.allCases
     private static let publicationStatusOrder: [NovelPublicationStatus] = [.onGoing, .completed]
@@ -89,6 +90,8 @@ private extension DetailSearchFilterView {
         case .info:
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    novelFormatSection
+                    Spacer().frame(height: 32)
                     genreSection
                     Spacer().frame(height: 40)
                     platformSection
@@ -224,6 +227,32 @@ private extension DetailSearchFilterView {
                     }
                 }
             }
+            .padding(.horizontal, 20)
+        }
+    }
+
+    var novelFormatSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            sectionTitle("작품 유형")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+
+            Spacer().frame(height: 16)
+
+            HStack(spacing: 0) {
+                ForEach(Array(Self.novelFormatOrder.enumerated()), id: \.element) { index, format in
+                    if index > 0 {
+                        Spacer().frame(width: 11)
+                    }
+                    RectangleSelectableKeywordChip(
+                        keyword: format.displayName,
+                        isSelected: viewModel.state.filter.novelFormat == format
+                    ) {
+                        viewModel.handle(.selectNovelFormat(format))
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
         }
     }

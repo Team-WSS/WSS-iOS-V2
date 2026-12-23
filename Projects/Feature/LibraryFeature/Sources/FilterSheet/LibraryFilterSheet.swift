@@ -29,6 +29,7 @@ struct LibraryFilterSheet: View {
 
     static let sheetHeight: CGFloat = 516
 
+    private static let novelFormatOrder = NovelFormat.allCases
     private static let genreOrder = NovelGenre.libraryFilterGenre
 
     init(
@@ -83,7 +84,7 @@ private extension LibraryFilterSheet {
     }
 
     /// 탭 라벨 + 밑줄(선택) + 보라 점(그 탭에 활성 필터 있음).
-    /// 6탭이 화면 폭보다 넓어 가로 스크롤(디자인도 우측 탭이 잘려 있음).
+    /// 7탭이 화면 폭보다 넓어 가로 스크롤(디자인도 우측 탭이 잘려 있음).
     var tabSection: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: 12) {
@@ -160,6 +161,7 @@ private extension LibraryFilterSheet {
     @ViewBuilder
     var tabContent: some View {
         switch viewModel.state.selectedTab {
+        case .novelFormat:       novelFormatContent
         case .readingStatus:     readingStatusContent
         case .genre:             genreContent
         case .publicationStatus: publicationStatusContent
@@ -230,6 +232,23 @@ private extension LibraryFilterSheet {
                     isSelected: viewModel.state.filter.genres.contains(genre)
                 ) {
                     viewModel.handle(.toggleGenre(genre))
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    var novelFormatContent: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(Self.novelFormatOrder.enumerated()), id: \.element) { index, format in
+                if index > 0 {
+                    Spacer().frame(width: 11)
+                }
+                RectangleSelectableKeywordChip(
+                    keyword: format.displayName,
+                    isSelected: viewModel.state.filter.novelFormat == format
+                ) {
+                    viewModel.handle(.selectNovelFormat(format))
                 }
             }
         }
@@ -389,6 +408,7 @@ private extension LibraryFilterSheet {
 
     func tabTitle(_ tab: LibraryFilterTab) -> String {
         switch tab {
+        case .novelFormat:       "유형"
         case .readingStatus:     "읽기상태"
         case .genre:             "장르"
         case .publicationStatus: "연재 상태"
@@ -400,6 +420,8 @@ private extension LibraryFilterSheet {
 
     func chipTitle(_ chip: LibraryFilterSheetViewModel.Chip) -> String {
         switch chip {
+        case .novelFormat(let format):
+            return format.displayName
         case .readingStatus(let status):
             return status.statusName
         case .genre(let genre):

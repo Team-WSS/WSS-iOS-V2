@@ -20,6 +20,8 @@ import BaseDomain
 ///    안정 토큰을 코덱이 명시해야 한다.
 struct MyLibraryFilterSnapshot: Codable {
     var isInterest: Bool
+    /// 유형 필터 이전 저장값엔 키가 없다 — Optional이라 그대로 nil(전체)로 읽힌다.
+    var novelFormat: String?
     var readingStatus: [String]
     var genres: [String]
     var publicationStatus: String?
@@ -52,6 +54,7 @@ enum MyLibraryFilterSnapshotMapper {
     static func snapshot(from filter: MyLibraryFilter) -> MyLibraryFilterSnapshot {
         MyLibraryFilterSnapshot(
             isInterest: filter.isInterest,
+            novelFormat: filter.novelFormat.map(novelFormatToken(_:)),
             readingStatus: filter.readingStatus.map(\.rawValue),
             genres: filter.genres.map(genreToken(_:)),
             publicationStatus: filter.publicationStatus?.rawValue,
@@ -67,6 +70,7 @@ enum MyLibraryFilterSnapshotMapper {
     static func filter(from snapshot: MyLibraryFilterSnapshot) -> MyLibraryFilter {
         MyLibraryFilter(
             isInterest: snapshot.isInterest,
+            novelFormat: snapshot.novelFormat.flatMap(novelFormat(fromToken:)),
             readingStatus: snapshot.readingStatus.compactMap(ReadingStatus.init(rawValue:)),
             genres: snapshot.genres.compactMap(genre(fromToken:)),
             publicationStatus: snapshot.publicationStatus.flatMap(NovelPublicationStatus.init(rawValue:)),
@@ -104,6 +108,21 @@ private extension MyLibraryFilterSnapshotMapper {
 // MARK: - 안정 토큰 (rawValue 없는 enum — 서버 문자열과 분리)
 
 private extension MyLibraryFilterSnapshotMapper {
+
+    static func novelFormatToken(_ format: NovelFormat) -> String {
+        switch format {
+        case .webnovel: "webnovel"
+        case .webtoon:  "webtoon"
+        }
+    }
+
+    static func novelFormat(fromToken token: String) -> NovelFormat? {
+        switch token {
+        case "webnovel": .webnovel
+        case "webtoon":  .webtoon
+        default:         nil
+        }
+    }
 
     static func genreToken(_ genre: NovelGenre) -> String {
         switch genre {

@@ -15,6 +15,7 @@ import NovelDomain
 /// 필터 탭 식별 — 메인 화면 칩에서 특정 탭으로 바로 진입할 때도 쓴다.
 /// `Identifiable`은 진입 탭을 `.sheet(item:)`으로 넘기기 위한 것(`.sheet(isPresented:)`는 첫 진입 탭을 놓친다 — LibraryView 참고).
 enum LibraryFilterTab: CaseIterable, Equatable, Identifiable {
+    case novelFormat
     case readingStatus
     case genre
     case publicationStatus
@@ -50,6 +51,7 @@ final class LibraryFilterSheetViewModel {
     /// 탭별 활성 필터 여부(탭 라벨 옆 보라 점 표시용).
     func hasActiveFilter(in tab: LibraryFilterTab) -> Bool {
         switch tab {
+        case .novelFormat:       state.filter.novelFormat != nil
         case .readingStatus:     !state.filter.readingStatus.isEmpty
         case .genre:             !state.filter.genres.isEmpty
         case .publicationStatus: state.filter.publicationStatus != nil
@@ -66,6 +68,7 @@ final class LibraryFilterSheetViewModel {
 
     enum Action {
         case selectTab(LibraryFilterTab)
+        case selectNovelFormat(NovelFormat)
         case toggleReadingStatus(ReadingStatus)
         case toggleGenre(NovelGenre)
         case togglePublicationStatus(NovelPublicationStatus)
@@ -81,6 +84,7 @@ final class LibraryFilterSheetViewModel {
     /// 별점만 **연관값 없이 하나**다 — 구간이든 "별점 없음"이든 칩은 하나뿐이고,
     /// 값이 바뀔 때마다 다른 케이스가 되면 선택 순서 추적이 끊긴다(슬라이더를 움직일 때마다 칩이 맨 앞으로 튐).
     enum Chip: Equatable, Hashable {
+        case novelFormat(NovelFormat)
         case readingStatus(ReadingStatus)
         case genre(NovelGenre)
         case publicationStatus(NovelPublicationStatus)
@@ -124,6 +128,8 @@ final class LibraryFilterSheetViewModel {
         switch action {
         case .selectTab(let tab):
             state.selectedTab = tab
+        case .selectNovelFormat(let format):
+            selectNovelFormat(format)
         case .toggleReadingStatus(let status):
             toggleReadingStatus(status)
         case .toggleGenre(let genre):
@@ -149,6 +155,16 @@ final class LibraryFilterSheetViewModel {
 // MARK: - Action Handling
 
 private extension LibraryFilterSheetViewModel {
+
+    func selectNovelFormat(_ format: NovelFormat) {
+        if let previous = state.filter.novelFormat {
+            removeFromOrder(.novelFormat(previous))
+        }
+        state.filter.selectNovelFormat(format)
+        if let current = state.filter.novelFormat {
+            appendToOrder(.novelFormat(current))
+        }
+    }
 
     func toggleReadingStatus(_ status: ReadingStatus) {
         if state.filter.readingStatus.contains(status) {
@@ -225,6 +241,8 @@ private extension LibraryFilterSheetViewModel {
 
     func removeChip(_ chip: Chip) {
         switch chip {
+        case .novelFormat:
+            state.filter.clearNovelFormat()
         case .readingStatus(let status):
             state.filter.removeReadingStatus(status)
         case .genre(let genre):
@@ -243,7 +261,7 @@ private extension LibraryFilterSheetViewModel {
         removeFromOrder(chip)
     }
 
-    /// 시트 "초기화" — 시트 필터 6종만 리셋(관심·정렬 유지, 도메인 clearAll 규칙).
+    /// 시트 "초기화" — 시트 필터 7종만 리셋(관심·정렬 유지, 도메인 clearAll 규칙).
     func clearAll() {
         state.filter.clearAll()
         state.ratingMin = MyLibraryFilter.ratingRangeBounds.lowerBound
@@ -273,6 +291,7 @@ private extension LibraryFilterSheetViewModel {
 
     static func initialChipOrder(from filter: MyLibraryFilter) -> [Chip] {
         var order: [Chip] = []
+        if let format = filter.novelFormat { order.append(.novelFormat(format)) }
         order += filter.readingStatus.map { .readingStatus($0) }
         order += filter.genres.map { .genre($0) }
         if let status = filter.publicationStatus { order.append(.publicationStatus(status)) }
