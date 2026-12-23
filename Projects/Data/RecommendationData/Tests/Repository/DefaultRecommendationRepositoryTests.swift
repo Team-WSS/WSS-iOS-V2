@@ -156,7 +156,7 @@ private final class MockRecommendationService: RecommendationService, @unchecked
     private(set) var getTrendingFeedsCallCount = 0
     private(set) var getPreferenceGenreNovelsCallCount = 0
 
-    func getTodayDiscovery() async throws -> TodayDiscoveryNovelsResponse {
+    func getTodayDiscovery(query: RecommendationQuery) async throws -> TodayDiscoveryNovelsResponse {
         getTodayDiscoveryCallCount += 1
         return TodayDiscoveryNovelsResponse(popularNovels: [
             TodayDiscoveryNovelResponse(
@@ -197,12 +197,12 @@ private final class MockRecommendationService: RecommendationService, @unchecked
         fatalError("이 테스트에서 호출되면 안 된다")
     }
 
-    func getPreferenceGenreNovels() async throws -> PreferenceGenreNovelsResponse {
+    func getPreferenceGenreNovels(query: RecommendationQuery) async throws -> PreferenceGenreNovelsResponse {
         getPreferenceGenreNovelsCallCount += 1
         return PreferenceGenreNovelsResponse(tasteNovels: [])
     }
 
-    func getSosopickNovels() async throws -> SosopickNovelsResponse {
+    func getSosopickNovels(query: RecommendationQuery) async throws -> SosopickNovelsResponse {
         fatalError("이 테스트에서 호출되면 안 된다")
     }
 }

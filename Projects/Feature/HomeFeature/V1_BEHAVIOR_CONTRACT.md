@@ -139,7 +139,7 @@
   - V2: 키워드 칩 표시 전용(노드명 `tagLink`지만 탭 안 함 — 카드 전체 탭과 경합 방지).
   - 근거: V1 `HomeTodayPopularCollectionViewCell.swift:296-305`(`keywordStackView.isHidden = keywords.isEmpty`) · V2 `CLAUDE.md`(키워드 칩 표시 전용)
 - 🔧 **Improve** (2026-08-28: 의도적 변경 #179 — 고정폭 대신 fixedSize+말줄임) — V1 카드는 **작가명 5자·제목 17자에서 하드 절단**(`truncateText`)한다.
-  - V2: 폭 제한 대신 `fixedSize`+`layoutPriority`+말줄임으로 실데이터 폭에 맞춘다(#179 — 시안 고정폭이 샘플 문구 결과였음). 관찰 결과(길면 말줄임)는 비슷하나 **자릿수 하드컷은 안 함**.
+  - V2: 폭 제한 대신 말줄임으로 실데이터 폭에 맞춘다(#179 — 시안 고정폭이 샘플 문구 결과였음). 작가 아랫줄에 "작품 유형 · 연재상태"를 보여준다(#329). 관찰 결과(길면 말줄임)는 비슷하나 **자릿수 하드컷은 안 함**.
   - 근거: V1 `HomeTodayPopularCollectionViewCell.swift:285`,`291` · V2 `CLAUDE.md`(시안 텍스트 프레임 폭 함정)
 
 ### 2.2 추천글 / 지금 뜨는 글 (`/feeds/popular`)
@@ -288,9 +288,9 @@ V1 홈은 **쿼리 파라미터 없는 단순 GET 4종**(accessTokenHeader만)�
 
 | 용도 | V1 엔드포인트 | V1 파라미터 | V2 대응 | 상태 |
 |---|---|---|---|---|
-| 오늘의 발견 | `GET /novels/popular` | 없음 | `fetchTodayDiscoveries()` | ✅ Keep |
+| 오늘의 발견 | `GET /novels/popular` | 없음 | `fetchTodayDiscoveries()` — `contentType=ALL` | 🔧 Improve (웹툰 확장, #329) |
 | 추천글(지금 뜨는 글) | `GET /feeds/popular` | 없음 | `fetchTrendingFeeds()` | ✅ Keep |
-| 선호장르 작품(취향추천) | `GET /novels/taste` | 없음 | `fetchPreferenceGenreNovels()` | ✅ Keep |
+| 선호장르 작품(취향추천) | `GET /novels/taste` | 없음 | `fetchPreferenceGenreNovels()` — `contentType=ALL` | 🔧 Improve (웹툰 확장, #329) |
 | 관심글 | `GET /feeds/interest` | 없음 | *(홈 미호출)* | 🗑 Delete (1.3) |
 | 알림 미확인 여부 | *(NotificationRepository)* | 없음 | `LoadUnreadNotificationStatusUseCase` | ✅ Keep (결합 로드로 이동 — 4.1) |
 

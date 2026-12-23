@@ -11,9 +11,11 @@ import Networking
 struct SearchAutoCompletionQuery: QueryItemConvertible {
     public let query: String
     public let size: Int
+    public let contentType: String
 
-    public init(query: String, size: Int) {
+    public init(query: String, size: Int, contentType: String) {
         self.query = query
         self.size = size
+        self.contentType = contentType
     }
 }

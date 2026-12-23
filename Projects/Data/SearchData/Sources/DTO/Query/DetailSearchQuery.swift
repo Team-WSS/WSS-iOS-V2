@@ -18,6 +18,7 @@ struct DetailSearchQuery: QueryItemConvertible {
     let novelRatingStart: Float
     let novelRatingEnd: Float
     let keywordIds: [Int]
+    let contentType: String
     let page: Int
     let size: Int
 }

@@ -6,10 +6,12 @@
 //
 
 import Foundation
+import BaseDomain
+import BaseData
 import Networking
 
 struct GenrePreferencesQuery: QueryItemConvertible {
     let contentType: String
 
-    static let allContentTypes = GenrePreferencesQuery(contentType: "ALL")
+    static let allContentTypes = GenrePreferencesQuery(contentType: NovelFormat.allServerKey)
 }

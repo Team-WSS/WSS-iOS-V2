@@ -63,10 +63,15 @@ struct LibraryListCell: View {
             Spacer().frame(width: 16)
             VStack(alignment: .leading, spacing: 0) {
                 Spacer().frame(height: 5)
-                Text(novel.title)
-                    .applyWSSFont(.title2, color: .wssBlack, alignment: .leading)
-                    .lineLimit(1)
-                    .multilineTextAlignment(.leading)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(novel.title)
+                        .applyWSSFont(.title2, color: .wssBlack, alignment: .leading)
+                        .lineLimit(1)
+                        .multilineTextAlignment(.leading)
+                    Text(novel.novelFormat.displayName)
+                        .applyWSSFont(.body5, color: .wssGray200)
+                        .fixedSize()
+                }
                 Spacer().frame(height: 2)
                 ratingRow
                 if let points = novel.userReview?.attractivePoint, !points.isEmpty {
@@ -196,8 +201,9 @@ struct LibraryListCell: View {
     VStack(spacing: 28) {
         LibraryListCell(
             novel: LibraryNovel(
+                novelFormat: .webtoon,
                 id: NovelID(1),
-                title: "당신의 이해를 돕기 위하여",
+                title: "전생했더니 슬라임이었던 건에 대하여",
                 thumbnailImage: nil,
                 rating: 4.2,
                 isInterested: true,

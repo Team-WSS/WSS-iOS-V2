@@ -141,6 +141,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 
 - ✅ **Keep** — 브라우즈 상태에서 소소픽("다른 독자들이 최근에 찾아본 웹소설") 가로 리스트를 노출.
   - 근거: V1 `NormalSearchViewModel.swift:160-166`, `NormalSearchViewController.swift:254-261` · V2 `NormalSearchView.swift:289-327`
+- 🔧 **Improve** — 소소픽 요청에 `contentType=ALL`을 보내 웹툰도 섞어 보여준다. 카드에 유형 표시는 없다. 웹툰 확장, #329.
 - ✅ **Keep** — 브라우즈 콘텐츠 스왑 규칙: 검색어가 비어 결과가 없으면 브라우즈(최근/장르/키워드/소소픽) 노출.
   - V2: `isSearchExecuted` → 결과 / `isFocused && !searchText.isEmpty` → 자동완성 / 그 외 → 브라우즈, 로 우선순위화(`State`가 소유).
   - 근거: V1 `NormalSearchViewController.swift:165-187`(searchTextField 비었으면 소소픽/결과/빈뷰 분기) · V2 `NormalSearchView.swift:57-96`, `CLAUDE.md`(스왑 우선순위)
@@ -277,6 +278,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 | `query` | 검색어 문자열 | `query` 동일 | ✅ Keep |
 | `page` | 0부터 정수 | 동일 | ✅ Keep |
 | `size` | `20`(고정) | `20` 계열 | ✅ Keep (V2 실측값 확인 권장) |
+| `contentType` | 미전송 | `ALL`(웹툰 포함) | 🔧 Improve (웹툰 확장, #329) |
 | 인가 | `accessTokenHeader` | `.usesTokenIfAvailable`(#165 — 토큰 있으면 최근검색어 기록) | ✅ Keep (이유는 `SearchData/CLAUDE.md`) |
 
 - 근거: V1 `SearchService.swift:95-119`, `SearchRepository.swift:39-43` · V2 `SearchMapper.swift:35-57`, `NormalSearchQuery.swift`, `SearchData/CLAUDE.md`
@@ -290,6 +292,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 | `keywordIds` | `KeywordData.keywordId` 콤마조인 | `keyword.id.value` 배열 | ✅ Keep |
 | `novelRatingStart`/`End` | `lower`/`upper`(**항상** 전송, 기본 0.0~5.0) | `ratingRange?.min ?? 0.0` / `?? 5.0`(항상 전송) | ✅ Keep |
 | `isCompleted` | **nil이면 생략**, 아니면 `true`/`false` | (수정 전) 항상 `Bool` → **(수정 후) `Bool?` = `publicationStatus.map { $0 == .completed }`, nil이면 생략** | 🔨 회귀 확정→수정 완료 (4.2 · [C2 3-1](../../../docs/V1_PARAM_MAPPING_C2.md)) |
+| `contentType` | 미전송 | `ALL`(웹툰 포함) | 🔧 Improve (웹툰 확장, #329) |
 | `page` | 0부터 정수 | 동일 | ✅ Keep |
 | `size` | `20` | `20` | ✅ Keep |
 | 인가 | `accessTokenHeader` | `.requireToken` | ✅ Keep (`SearchData/CLAUDE.md`) |

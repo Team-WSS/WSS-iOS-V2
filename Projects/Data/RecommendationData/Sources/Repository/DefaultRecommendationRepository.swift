@@ -40,7 +40,7 @@ struct DefaultRecommendationRepository: RecommendationRepository {
         let action = RecommendationAction.fetchTodayDiscoveries
 
         do {
-            let response = try await service.getTodayDiscovery()
+            let response = try await service.getTodayDiscovery(query: RecommendationQuery(contentType: NovelFormat.allServerKey))
             return try RecommendationMapper.todayDiscoveryNovels(from: response)
         } catch let error as NetworkingError {
             logger?.logNetworkError(action: action.name, error: error)
@@ -104,7 +104,7 @@ struct DefaultRecommendationRepository: RecommendationRepository {
         let action = RecommendationAction.fetchPreferenceGenreNovels
 
         do {
-            let response = try await service.getPreferenceGenreNovels()
+            let response = try await service.getPreferenceGenreNovels(query: RecommendationQuery(contentType: NovelFormat.allServerKey))
             return RecommendationMapper.preferenceGenreNovels(from: response)
         } catch let error as NetworkingError {
             logger?.logNetworkError(action: action.name, error: error)
@@ -122,7 +122,7 @@ struct DefaultRecommendationRepository: RecommendationRepository {
         let action = RecommendationAction.fetchSosoPick
         
         do {
-            let response = try await service.getSosopickNovels()
+            let response = try await service.getSosopickNovels(query: RecommendationQuery(contentType: NovelFormat.allServerKey))
             return RecommendationMapper.sosopickNovels(from: response)
         } catch let error as NetworkingError {
             logger?.logNetworkError(action: action.name, error: error)

@@ -191,6 +191,7 @@ struct FeedDetailView: View {
                             title: novel.basicInfo.title,
                             novelDescription: novel.descirption,
                             genre: genre,
+                            novelFormat: novel.novelFormat,
                             feedWriteUsername: header.nickname,
                             feedWriteUserRating: novel.feedWriterRating ?? 0,
                             totalRating: novel.basicInfo.rating ?? 0

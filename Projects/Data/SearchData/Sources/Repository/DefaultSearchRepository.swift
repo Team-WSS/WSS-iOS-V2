@@ -81,7 +81,11 @@ struct DefaultSearchRepository: RecentSearchRepository, SearchAutoCompletionRepo
         let action = SearchAction.searchAutoCompletionWords
 
         do {
-            let query = SearchAutoCompletionQuery(query: searchText, size: Self.autoCompletionSize)
+            let query = SearchAutoCompletionQuery(
+                query: searchText,
+                size: Self.autoCompletionSize,
+                contentType: NovelFormat.allServerKey
+            )
             let response = try await service.getAutoCompletionWords(query: query)
             let result = SearchMapper.searchAutoCompletionWords(from: response)
             logger?.logSuccess(action: action.name)
@@ -104,7 +108,13 @@ struct DefaultSearchRepository: RecentSearchRepository, SearchAutoCompletionRepo
         recordRecentSearch: Bool
     ) async throws(RepositoryError) -> (Paginated<Novel>, Int) {
         let action = SearchAction.searchNovelByText(query: text)
-        let query = NormalSearchQuery(query: text, page: page, size: 20, recordRecentSearch: recordRecentSearch)
+        let query = NormalSearchQuery(
+            query: text,
+            page: page,
+            size: 20,
+            recordRecentSearch: recordRecentSearch,
+            contentType: NovelFormat.allServerKey
+        )
 
         do {
             let response = try await service.getNormalSearchNovels(query: query)
