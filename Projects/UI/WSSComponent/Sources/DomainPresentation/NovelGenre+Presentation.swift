@@ -118,13 +118,13 @@ public extension NovelGenre {
         .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL
     ]
 
-    /// 프로필 편집 화면(마이페이지) 장르 선택 전용 순서 — 다른 목록들과 의도적으로 다른 별개 목록.
+    /// 프로필 편집 화면(마이페이지) 장르 선택 전용 순서 — 화면별로 따로 정하는 별개 목록.
     static let profileEditGenre: [NovelGenre] = [
         .fantasy, .modernFantasy, .wuxia, .romance, .romanceFantasy, .BL,
         .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL
     ]
 
-    /// 온보딩 장르 선택 화면(3열 배지 그리드) 전용 순서 — 다른 목록들과 의도적으로 다른 별개 목록.
+    /// 온보딩 장르 선택 화면(3열 배지 그리드) 전용 순서 — 화면별로 따로 정하는 별개 목록.
     static let onboardingGenre: [NovelGenre] = [
         .fantasy, .modernFantasy, .wuxia, .romance, .romanceFantasy, .BL,
         .daily, .drama, .action, .sports, .comedy, .lightNovel, .mystery, .GL

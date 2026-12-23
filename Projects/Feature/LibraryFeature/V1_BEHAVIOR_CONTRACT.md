@@ -171,7 +171,7 @@
   - 근거: V1 `LibraryFilterViewModel.swift:172-182` · V2 `CLAUDE.md`(필터 시트 순수 입력 VM)
 - ✅ **Keep** — 탭 라벨 옆 활성 점 인디케이터(어떤 탭에 선택이 걸렸는지).
   - 근거: V1 `LibraryFilterViewModel.swift:319-321` · V2 `LibraryFilterSheetViewModel.swift:51-60`(`hasActiveFilter`)
-- ✅ **Keep** — 장르의 시트 표시 순서는 서재 전용 목록(`WSSComponent.NovelGenre.libraryFilterGenre`, `allCases` 순서와 다름), 매력포인트는 `AttractivePoint.allCases` 선언 순서(디자인 정본).
+- ✅ **Keep** — 장르의 시트 표시 순서는 서재 전용 목록(`WSSComponent.NovelGenre.libraryFilterGenre`, `allCases` 순서와 다름. V1 9종, V2는 웹툰 확장 장르까지 14종 — #329), 매력포인트는 `AttractivePoint.allCases` 선언 순서(디자인 정본).
   - 근거: V1 `LibraryFilterViewModel.swift:127`(`detailSearchGenres`) · V2 `CLAUDE.md`(장르 시트 표시 순서)
 
 ---
