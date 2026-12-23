@@ -51,7 +51,7 @@
 - **작품 제목/필터 검색(`SearchNovelUseCase`, `SearchFilter`)은 `SearchDomain` 소유**다 — 예전엔 이 모듈이 갖고 있었으나 계약과 구현(엔드포인트·매퍼) 전부 `SearchDomain`/`SearchData`로 이동했다. 이 모듈의 `NovelRepository`/`NovelData`는 더 이상 검색을 모른다.
 - **서재 별점 필터(`LibraryRatingFilter`)는 검색의 `NovelRatingRange`(min~max)와 다른 타입**(범위에 더해 별점없음 모드까지 지원). 혼용 금지.
   전체 범위(0.0~5.0)는 `setRatingRange`가 **nil로 정규화**한다("필터 없음"의 표현을 하나로 유지) — UI는 `rating != nil`로 칩 유무를 판단하면 된다.
-- **`MyLibraryFilter.clearAll()`(시트 "초기화")은 시트 필터 6종만 리셋** — 관심(isInterest)·정렬(sortType)은 시트 소속이 아니라 유지된다.
+- **`MyLibraryFilter.clearAll()`(시트 "초기화")은 시트 필터 7종만 리셋** — 관심(isInterest)·정렬(sortType)은 시트 소속이 아니라 유지된다.
 - **연재상태(`publicationStatus`)가 단일 선택인 건 의도된 설계** — 서버 쿼리가 `isCompleted: Bool?` **하나뿐**이라 애초에 "연재중+완결작"을 표현할 수단이 없다. 구 WSSiOS는 이걸 배열로 들고 UI에서 둘 다 켤 수 있게 해뒀지만, Repository가 `count == 1`일 때만 파라미터를 실어서 **둘 다 고르면 필터가 통째로 무시**됐다(칩은 2개인데 결과는 전체). V1이 다중이라는 이유로 배열로 되돌리지 말 것.
 - 서재 정렬은 공용 `SortType`(2종)이 아니라 **서재 전용 `LibrarySortType`(6종)** — 내 서재·타유저 서재 **둘 다** 이걸 쓴다(같은 V2 엔드포인트라 서버가 받는 정렬 문자열이 같다). 공용 `SortType`을 쓰던 구 `LibraryFilter`는 #166에서 `LibrarySortType`으로 전환했다.
 - **`MockNovelRepository`는 "넘겨받은 키워드 캐시마다" 답을 정해 둔다**(#308) — 작품 상세·서재 조회는 `Set<Keyword>`를 키로 답을 찾고, 없으면 `.notFound`를 던진다. 그래서 "모든 그룹의 키워드를 넘긴다"·"키워드를 못 불러오면 빈 키워드로"를 호출 기록 없이 결과로 확인한다. 키워드 쪽은 BaseDomain의 `MockLoadTotalKeywordsUseCase`를 쓴다(동기화·재조회는 그 UseCase의 일이라 여기서 다시 보지 않는다).

@@ -190,7 +190,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
 
 - ✅ **Keep** — 장르(다중 선택)·플랫폼(다중 선택)·연재상태(단일, 다시 누르면 해제)·별점 범위(min~max 슬라이더).
   - V2: `SearchFilter`가 `genres[]`/`platforms[]`/`publicationStatus?`/`ratingRange?` 보유. 연재상태 토글 해제·별점 슬라이더 동일.
-  - 근거: V1 `DetailSearchViewModel.swift:212-266` · V2 `SearchFilter.swift:42-101`, `CLAUDE.md`(정보 탭 4종)
+  - 근거: V1 `DetailSearchViewModel.swift:212-266` · V2 `SearchFilter.swift:42-101`, `CLAUDE.md`(정보 탭 5종)
 - ✅ **Keep** — 플랫폼 라벨 옆 툴팁을 탭으로 열고 닫는다(베타 안내).
   - V2: `icToolTip` 탭 토글, `WSSImage.icPlatformTooltip` 배경(`CLAUDE.md`). V1은 `showPlatformTooltip` 토글.
   - 근거: V1 `DetailSearchViewModel.swift:244-248` · V2 `CLAUDE.md`(플랫폼 툴팁)
@@ -203,7 +203,7 @@ V1은 검색 **탭의 랜딩 화면**이 따로 있었다: 비편집 검색바(�
   - 근거: V1 `DetailSearchViewModel.swift:188-208` · V2 `CLAUDE.md`(onSearch 콜백)
 - 🔧 **Improve 확정** (2026-08-28, 사용자) — **정보 탭 활성 점(`new` 인디케이터)이 플랫폼 선택을 반영**: V1 `showInfoNewImageView`는 장르·연재상태·별점만 OR로 계산하고 **플랫폼을 빠뜨렸다**(플랫폼만 골라도 점이 안 켜짐 = 버그).
   - V2: `hasActiveInfoFilter`가 유형·장르·플랫폼·연재상태·별점 5종을 모두 본다(`DetailSearchFilterViewModel`의 `Derived`). 유형은 웹툰 확장(#329)에서 추가.
-  - 근거: V1 `DetailSearchViewModel.swift:386-392`(platform 누락) · V2 `CLAUDE.md`(hasActiveInfoFilter 4종)
+  - 근거: V1 `DetailSearchViewModel.swift:386-392`(platform 누락) · V2 `CLAUDE.md`(hasActiveInfoFilter 5종)
 - ✅ **Keep (순서 출처 상이)** — 정보 탭 장르 그리드는 V1 `NovelGenre.detailSearchGenres`, V2 `WSSComponent.NovelGenre.detailSearchGenre`(디자인 확정 순서, 웹툰 확장 장르까지 14종 — V1은 9종). `searchGenre`(브라우즈용)와는 별개 목록.
   - 근거: V1 `NovelGenre.swift:217`(detailSearchGenres) · V2 `SearchDomain/CLAUDE.md`(detailSearchGenre)
 

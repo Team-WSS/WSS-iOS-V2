@@ -164,7 +164,7 @@
   - 근거: V1 `LibraryFilterViewModel.swift:234-264` · V2 `LibraryFilterSheetViewModel.swift:188-204`, `NovelDomain/CLAUDE.md`(별점 필터)
 - ✅ **Keep** — 칩 탭 시 해당 필터 해제(칩 = 필터 제거 버튼).
   - 근거: V1 `LibraryFilterViewModel.swift:266-284` · V2 `LibraryFilterSheetViewModel.swift:226-244`
-- ✅ **Keep** — "초기화" 버튼은 **시트 필터 6종만** 리셋(관심·정렬은 시트 소속 아님 → 유지).
+- ✅ **Keep** — "초기화" 버튼은 **시트 필터 7종만** 리셋(관심·정렬은 시트 소속 아님 → 유지).
   - 근거: V1 `LibraryFilterViewModel.swift:286-296`(+`makeResultOption`이 `initialFilterOption.interestedOption` 보존) · V2 `LibraryFilterSheetViewModel.swift:247-252`, `NovelDomain/CLAUDE.md`(clearAll)
 - ✅ **Keep** — 닫기(X)는 편집을 버리고 원래 필터를 반환(취소). "작품 찾기"만 편집본을 적용.
   - V2: 시트가 필터 **복사본**을 편집, "작품 찾기"에서 View가 `onApply`로 올림(ReadingPeriodSheet 패턴).
