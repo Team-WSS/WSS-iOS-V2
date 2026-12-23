@@ -69,7 +69,6 @@
 
 ## 주의사항 (작업 중 발견 시 누적)
 
-- **`GenreSelectionAnalyticsEvent(genre:)`는 failable이다** — 웹툰 확장 장르(액션·일상·개그·스포츠·GL)는 이벤트 이름이 아직 없어 nil을 돌려주고 트래킹을 건너뛴다. ⚠️ 이 장르들은 이미 그리드에 있으므로 **지금은 골라도 이벤트가 안 남는다** — 기획에 이벤트 이름을 받으면 케이스를 추가할 것(`docs/PENDING_DECISIONS.md` 12번).
 - **`OnboardingStepFlowView.genderBirthYearViewModel`은 더 이상 프로퍼티 기본값(`= GenderBirthYearViewModel()`)으로
   만들지 않는다**(#249) — `analyticsTracker`를 컨테이너 `init`에서 받아 넘겨야 해서 `_genderBirthYearViewModel
   = State(initialValue:)`로 `init` 안에서 조립한다(`nicknameViewModel`과 동일 패턴). 다른 단계 VM에 새

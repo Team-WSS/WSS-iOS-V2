@@ -61,7 +61,7 @@ struct MyFeedFilterSheet: View {
         }
         .interactiveDismissDisabled()
         .presentationBackgroundInteraction(.disabled)
-        .presentationDetents([.height(460)])
+        .presentationDetents([.height(514)])
         .presentationBackground(WSSColor.wssWhite.swiftUIColor)
     }
 

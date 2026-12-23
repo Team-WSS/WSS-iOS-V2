@@ -178,7 +178,7 @@
 ### 2.4 선호장르
 
 - ✅ **Keep** — 편집 전용 장르 목록을 칩으로 토글(다중 선택). 선택은 영어 rawValue로 관리.
-  - **값 동일성 확인 권장**: V1 목록 `NovelGenre.myPageEditGenres`, V2 `NovelGenre.profileEditGenre` — 이름이 다르니 구성이 같은지 확인.
+  - **목록은 의도적으로 다르다**: V1 `NovelGenre.myPageEditGenres`는 9종, V2 `NovelGenre.profileEditGenre`는 웹툰 확장 장르까지 14종(상세탐색과 같은 순서를 임시 적용 — #329).
   - 근거: V1 `MyPageEditProfileViewModel.swift:29`,`293-308` · V2 `MyPageEditView.swift:280-292`, `MyPageEditViewModel.swift:126-132`
 
 ### 2.5 저장

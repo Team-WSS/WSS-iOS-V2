@@ -175,6 +175,7 @@
 
 ### 2.5 선호장르 (이 웹소설은 어때요, `/novels/taste`)
 
+- 🔧 **Improve** — 섹션 제목과 미설정 안내 문구의 "웹소설"을 "작품"으로 바꾼다("이 작품은 어때요?"). 웹툰 확장, #329.
 - ✅ **Keep** — 2열 그리드로 취향 추천 작품을 보여준다. 셀 탭 → 작품 상세.
   - V2: `WSSNovelGridCell` 2열. `onNovelSelected` 위임.
   - 근거: V1 `HomeTasteRecommendView.swift:63-69`,`142-154`, `HomeViewModel.swift:243-249` · V2 `PreferenceGenreSection.swift:78-94`

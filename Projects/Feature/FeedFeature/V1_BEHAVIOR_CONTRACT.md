@@ -202,7 +202,7 @@
 - ✅ **Keep** — 필터 장르 다중선택, 선택한 장르만 서버로 전송.
   - V2: 장르 칩 토글 → `genres` 배열. **빈 배열 = 무필터(전체)**로 서버가 해석(V2가 이를 의도된 동작으로 명문화).
   - 근거: V1 `FeedFilterViewController.swift:106-118` · V2 `SosoFeedViewModel.swift:359-371`, `FeedData/CLAUDE.md`(genres.isEmpty=무필터)
-- ✅ **Keep** — 장르 필터의 시트 표시 순서·목록은 **디자인 전용 로컬 배열**(`feedFilterGenres`: 판타지·현판·로맨스·로판…etc 순).
+- ✅ **Keep** — 장르 필터의 시트 표시 순서·목록은 **디자인 전용 로컬 배열**(V1 `feedFilterGenres`: 판타지·현판·로맨스·로판…etc 순 9종, V2 `NovelGenre.myFeedFilter`: 웹툰 확장 장르까지 14종, 상세탐색과 같은 순서를 임시 적용 — #329).
   - 근거: V1 `NovelGenre.swift:216`(`feedFilterGenres`) · V2 `MyFeedFilterSheet`(장르 나열)
 
 ---

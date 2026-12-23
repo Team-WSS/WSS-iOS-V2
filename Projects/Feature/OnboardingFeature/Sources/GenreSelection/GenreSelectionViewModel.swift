@@ -111,9 +111,7 @@ private extension GenreSelectionViewModel {
         if state.selectedGenres.contains(genre) {
             state.selectedGenres.remove(genre)
         } else {
-            if let event = GenreSelectionAnalyticsEvent(genre: genre) {
-                track(event)
-            }
+            track(GenreSelectionAnalyticsEvent(genre: genre))
             state.selectedGenres.insert(genre)
         }
     }
