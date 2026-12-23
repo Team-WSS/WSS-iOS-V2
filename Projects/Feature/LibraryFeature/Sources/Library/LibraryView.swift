@@ -502,7 +502,7 @@ private extension LibraryView {
         let filter = viewModel.state.filter
         switch tab {
         case .novelFormat:
-            return filter.novelFormat?.displayName ?? "작품 유형"
+            return filter.novelFormat?.displayName ?? "유형"
         case .readingStatus:
             return summary(values: filter.readingStatus.map(\.statusName), fallback: "읽기상태")
         case .genre:
