@@ -92,6 +92,7 @@ struct FeedDetailLinkNovelBlock: View {
                         Text(novelFormat.displayName)
                             .applyWSSFont(.body5)
                             .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
+                            .fixedSize()
                     }
                 }
                 
