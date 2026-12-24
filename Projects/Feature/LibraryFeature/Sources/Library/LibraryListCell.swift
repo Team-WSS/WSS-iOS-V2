@@ -63,7 +63,7 @@ struct LibraryListCell: View {
             Spacer().frame(width: 16)
             VStack(alignment: .leading, spacing: 0) {
                 Spacer().frame(height: 5)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(novel.title)
                         .applyWSSFont(.title2, color: .wssBlack, alignment: .leading)
                         .lineLimit(1)

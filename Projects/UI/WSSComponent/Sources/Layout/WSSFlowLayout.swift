@@ -81,7 +81,7 @@ public struct WSSFlowLayout: Layout {
 
 #Preview {
     WSSFlowLayout(horizontalSpacing: 6, verticalSpacing: 12) {
-        ForEach(["판타지", "현판", "로맨스", "로판", "무협", "미스터리", "드라마", "라노벨", "BL"], id: \.self) { genre in
+        ForEach(["판타지", "현판", "로맨스", "로판", "무협", "미스터리", "드라마", "라이트노벨", "BL"], id: \.self) { genre in
             Text(genre)
                 .padding(.horizontal, 13)
                 .padding(.vertical, 7)

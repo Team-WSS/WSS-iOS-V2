@@ -18,7 +18,7 @@ public extension NovelGenre {
         case .wuxia:            "무협"
         case .drama:            "드라마"
         case .mystery:          "미스터리"
-        case .lightNovel:       "라노벨"
+        case .lightNovel:       "라이트노벨"
         case .romance:          "로맨스"
         case .romanceFantasy:   "로판"
         case .BL:               "BL"
