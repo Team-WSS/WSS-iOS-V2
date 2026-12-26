@@ -8,9 +8,10 @@
 
 import Foundation
 import Testing
-@testable import FeedData
-import FeedDomain
+
 import BaseDomain
+import FeedDomain
+import FeedData
 import Networking
 
 /// 글 저장 요청이 서버로 나가는 모양(#318).
@@ -44,7 +45,7 @@ struct SubmitFeedMultipartTests {
     func feedPartOmitsKeysOfMissingConnections(saving: FeedSaving) async throws {
         let client = MockNetworkingClient()
 
-        try await saving.save(makeDraft(novelID: nil, collectionID: nil), imageDatas: [], through: client)
+        try await saving.save(makeDraft(), imageDatas: [], through: client)
 
         // 서버는 키 생략을 "연결 안 함"(수정이면 연결 해제)으로 본다.
         let feedJSON = try client.sentFeedJSON()
@@ -55,13 +56,35 @@ struct SubmitFeedMultipartTests {
         ] as NSDictionary)
     }
 
+    @Test(
+        "스포일러와 공개 여부는 글에서 고른 대로 실린다",
+        arguments: FeedSaving.allCases,
+        [
+            (isSpoiler: false, isPrivate: false),
+            (isSpoiler: false, isPrivate: true),
+            (isSpoiler: true, isPrivate: false),
+            (isSpoiler: true, isPrivate: true)
+        ]
+    )
+    func feedPartKeepsChosenFlags(saving: FeedSaving, choice: (isSpoiler: Bool, isPrivate: Bool)) async throws {
+        let client = MockNetworkingClient()
+        let draft = makeDraft(isSpoiler: choice.isSpoiler, isPrivate: choice.isPrivate)
+
+        try await saving.save(draft, imageDatas: [], through: client)
+
+        let feedJSON = try client.sentFeedJSON()
+        #expect(feedJSON["isSpoiler"] as? Bool == choice.isSpoiler)
+        // 글은 "나만 보기"로 고르지만 서버는 반대 뜻인 "공개"로 받는다.
+        #expect(feedJSON["isPublic"] as? Bool == !choice.isPrivate)
+    }
+
     @Test("첨부 이미지는 이미지 파트에 첨부한 순서대로 한 번씩 실린다", arguments: FeedSaving.allCases)
     func imagePartsKeepAttachedOrder(saving: FeedSaving) async throws {
         let client = MockNetworkingClient()
         // 이미지로 디코딩되지 않는 데이터는 압축기가 원본을 그대로 돌려줘, 보낸 값을 그대로 비교할 수 있다.
         let imageDatas = [Data("첫 장".utf8), Data("둘째 장".utf8), Data("셋째 장".utf8)]
 
-        try await saving.save(makeDraft(novelID: nil, collectionID: nil), imageDatas: imageDatas, through: client)
+        try await saving.save(makeDraft(), imageDatas: imageDatas, through: client)
 
         // 서버는 첫 번째 이미지를 썸네일로 쓴다.
         #expect(try client.sentImages() == imageDatas)
@@ -87,7 +110,7 @@ enum FeedSaving: CaseIterable, CustomTestStringConvertible {
         imageDatas: [Data],
         through client: MockNetworkingClient
     ) async throws {
-        let repository = DefaultFeedRepository(service: DefaultFeedService(client: client))
+        let repository = FeedDataFactory.makeFeedRepository(client: client)
         switch self {
         case .submit: try await repository.submitFeed(draft, imageDatas: imageDatas)
         case .edit: try await repository.editFeed(id: FeedID(10), draft: draft, imageDatas: imageDatas)
@@ -132,11 +155,16 @@ private final class MockNetworkingClient: NetworkingRequestable, @unchecked Send
     }
 }
 
-private func makeDraft(novelID: Int?, collectionID: Int?) -> FeedDraft {
+private func makeDraft(
+    novelID: Int? = nil,
+    collectionID: Int? = nil,
+    isSpoiler: Bool = true,
+    isPrivate: Bool = true
+) -> FeedDraft {
     FeedDraft(
         content: "피드 본문",
-        isSpoiler: true,
-        isPrivate: true,
+        isSpoiler: isSpoiler,
+        isPrivate: isPrivate,
         connectedNovel: novelID.map { ConnectedNovel(id: NovelID($0), title: "연결 작품") },
         connectedCollection: collectionID.map {
             ConnectedCollection(id: CollectionID($0), name: "취향 저격 로판", novelCount: 12)
