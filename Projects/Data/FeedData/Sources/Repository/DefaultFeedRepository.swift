@@ -36,11 +36,13 @@ struct DefaultFeedRepository: FeedRepository {
 
         let compressedImageDatas = await imageCompressor.compress(imageDatas)
         let request = SubmitFeedRequest(
-            feedContent: draft.content,
-            novelId: draft.connectedNovel?.id.value,
-            collectionId: draft.connectedCollection?.id.value,
-            isSpoiler: draft.isSpoiler,
-            isPublic: !draft.isPrivate,
+            feed: SubmitFeedPayload(
+                feedContent: draft.content,
+                novelId: draft.connectedNovel?.id.value,
+                collectionId: draft.connectedCollection?.id.value,
+                isSpoiler: draft.isSpoiler,
+                isPublic: !draft.isPrivate
+            ),
             imageDatas: compressedImageDatas
         )
         do {
@@ -60,11 +62,13 @@ struct DefaultFeedRepository: FeedRepository {
 
         let compressedImageDatas = await imageCompressor.compress(imageDatas)
         let request = SubmitFeedRequest(
-            feedContent: draft.content,
-            novelId: draft.connectedNovel?.id.value,
-            collectionId: draft.connectedCollection?.id.value,
-            isSpoiler: draft.isSpoiler,
-            isPublic: !draft.isPrivate,
+            feed: SubmitFeedPayload(
+                feedContent: draft.content,
+                novelId: draft.connectedNovel?.id.value,
+                collectionId: draft.connectedCollection?.id.value,
+                isSpoiler: draft.isSpoiler,
+                isPublic: !draft.isPrivate
+            ),
             imageDatas: compressedImageDatas
         )
         do {
