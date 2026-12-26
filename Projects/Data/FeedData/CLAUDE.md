@@ -9,7 +9,7 @@
 ## 핵심 시나리오
 
 - 목록 응답 DTO가 소스별로 나뉨 (`TotalFeedResponse`, `UserFeedListResponse`, `NovelFeedListResponse` 등) → `FeedMapper`가 도메인 `Paginated<TotalFeed>`로 통일.
-- 작성/수정 입력은 `SubmitFeedRequest` (content/novelId?/collectionId?/isSpoiler/isPublic).
+- 작성/수정 입력은 `SubmitFeedRequest` — `feed` 파트 JSON인 `SubmitFeedPayload`(feedContent/novelId?/collectionId?/isSpoiler/isPublic)와 `images` 파트로 가는 이미지 `Data`의 묶음.
 
 ## 주의사항 (작업 중 발견 시 누적)
 
