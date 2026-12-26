@@ -27,7 +27,7 @@ struct DefaultFeedRepositoryTests {
         try await sut.submitFeed(draft, imageDatas: [])
 
         #expect(service.postFeedCallCount == 1)
-        #expect(service.postedRequests[0].feedContent == "테스트 피드")
+        #expect(service.postedRequests[0].feed.feedContent == "테스트 피드")
         #expect(service.postedRequests[0].imageDatas == [])
     }
 
@@ -64,7 +64,7 @@ struct DefaultFeedRepositoryTests {
 
         #expect(service.patchFeedCallCount == 1)
         #expect(service.patchedFeedIDs == [10])
-        #expect(service.patchedRequests[0].feedContent == "수정된 피드")
+        #expect(service.patchedRequests[0].feed.feedContent == "수정된 피드")
         #expect(service.patchedRequests[0].imageDatas == imageDatas)
     }
 
