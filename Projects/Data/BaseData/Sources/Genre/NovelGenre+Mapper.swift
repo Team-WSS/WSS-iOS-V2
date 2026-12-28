@@ -54,7 +54,7 @@ public extension NovelGenre {
         }
     }
 
-    /// 서버 한글 이름. ⚠️ 화면 표기(`WSSComponent`의 `displayName`)와 같은 글자지만 **용도가 다르다** —
+    /// 서버 한글 이름. ⚠️ 화면 표기(`WSSComponent`의 `displayName`)와 **용도가 다르다**(`lightNovel`은 화면이 "라이트노벨", 서버가 "라노벨") —
     /// 이건 서버 계약이라 화면 문구가 바뀌어도 그대로 둔다.
     private var koreanName: String {
         switch self {

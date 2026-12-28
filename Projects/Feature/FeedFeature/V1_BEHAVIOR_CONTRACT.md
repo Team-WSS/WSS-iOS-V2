@@ -202,7 +202,7 @@
 - ✅ **Keep** — 필터 장르 다중선택, 선택한 장르만 서버로 전송.
   - V2: 장르 칩 토글 → `genres` 배열. **빈 배열 = 무필터(전체)**로 서버가 해석(V2가 이를 의도된 동작으로 명문화).
   - 근거: V1 `FeedFilterViewController.swift:106-118` · V2 `SosoFeedViewModel.swift:359-371`, `FeedData/CLAUDE.md`(genres.isEmpty=무필터)
-- ✅ **Keep** — 장르 필터의 시트 표시 순서·목록은 **디자인 전용 로컬 배열**(V1 `feedFilterGenres`: 판타지·현판·로맨스·로판…etc 순 9종, V2 `NovelGenre.myFeedFilter`: 웹툰 확장 장르까지 14종, 상세탐색과 같은 순서를 임시 적용 — #329).
+- ✅ **Keep** — 장르 필터의 시트 표시 순서·목록은 **디자인 전용 로컬 배열**(V1 `feedFilterGenres`: 판타지·현판·로맨스·로판…etc 순 9종, V2 `NovelGenre.myFeedFilter`: 웹툰 확장 장르까지 14종, 상세탐색과 같은 순서로 확정 — #329).
   - 근거: V1 `NovelGenre.swift:216`(`feedFilterGenres`) · V2 `MyFeedFilterSheet`(장르 나열)
 
 ---
@@ -230,7 +230,7 @@
 - ✅ **Keep** — 연결 작품 블록 탭 → 작품 상세로 이동.
   - V2: `onNovelTapped(novel.basicInfo.id)` 콜백 위임(연결 작품이 있고 장르가 있을 때만 블록 표시).
   - 근거: V1 `FeedDetailViewModel.swift:291-297` · V2 `FeedDetailView.swift:144-162`
-- 🔧 **Improve** — 연결 작품 블록의 전체 별점 뒤에 작품 유형을 붙인다(`전체 ★4.3 · 웹툰`, 회색). 웹툰 확장, #329.
+- 🔧 **Improve** — 연결 작품 블록의 전체 별점 오른쪽 끝에 작품 유형을 붙인다(`전체 ★4.3 · 웹툰`, 회색, 별점·점·유형 사이 간격 2). 작성자 별점이 있어도 유형은 항상 맨 오른쪽이다. 웹툰 확장, #329.
 - ✅ **Keep** — 좋아요 토글은 **낙관 반영 + 실패 롤백**.
   - V2: `FeedDetail.toggleLike()` 낙관 → 실패 시 재토글. (V1은 좋아요에 `debounce(200ms)` + 햅틱; V2는 디바운스·햅틱 없음.)
   - 근거: V1 `FeedDetailViewModel.swift:242-270` · V2 `FeedDetailViewModel.swift:341-358`

@@ -58,6 +58,7 @@ struct FeedDetailLinkNovelBlock: View {
                             Text(feedWriteUsername)
                                 .applyWSSFont(.body5)
                                 .foregroundStyle(WSSColor.wssGray300.swiftUIColor)
+                                .lineLimit(1)
                             
                             WSSImage.icSmallStarEmpty.swiftUIImage
                                 .renderingMode(.template)
@@ -81,9 +82,18 @@ struct FeedDetailLinkNovelBlock: View {
                             .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
                             .frame(width: 12, height: 12)
                         
-                        Text("\(String(totalRating)) · \(novelFormat.displayName)")
+                        Text(String(totalRating))
                             .applyWSSFont(.body5)
                             .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
+
+                        Text("·")
+                            .applyWSSFont(.body5)
+                            .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
+
+                        Text(novelFormat.displayName)
+                            .applyWSSFont(.body5)
+                            .foregroundStyle(WSSColor.wssGray200.swiftUIColor)
+                            .fixedSize()
                     }
                 }
                 
