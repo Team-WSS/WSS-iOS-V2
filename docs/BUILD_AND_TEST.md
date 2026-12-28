@@ -45,3 +45,35 @@
 11. ⚠️ **`ready-merge.sh build-all`(= `tuist build`)은 첫 실패에서 멈추고, 그 실패가 내 변경과 무관할 수 있다** — 지금은 `Logger` 스킴이 항상 실패한다(`Demo/Demo.swift`가 헤더 주석만 있는 빈 스텁이라 `LoggerDemo` 앱에 `@main`이 없어 `Undefined symbols: _main`으로 링크가 깨진다). 그 뒤 scheme들은 **검증되지 않은 채 남으므로**, "전체 통과"로 읽지 말고 **변경한 모듈 스킴을 직접 지정해** 확인할 것(`tuist build <모듈> --platform ios -d "<시뮬레이터>"`). #195 rebase 검증에서 실제로 걸렸다.
     - 기본 시뮬레이터 이름(`iPhone 17`)이 그 머신에 없으면 코드와 무관하게 즉시 FAIL한다 — 출력의 `Did find` 목록에서 골라 인자로 넘긴다(`build-all "iPhone 17 Pro"`).
 12. ⚠️ **rebase·브랜치 전환으로 파일이 새로 들어오면 빌드 전에 `tuist generate`를 다시 돌린다** — 생성된 프로젝트가 낡으면 그 파일이 **컴파일 대상에서 통째로 빠지고**, 에러는 엉뚱하게 그 타입을 쓰는 다른 모듈에서 `cannot find 'X' in scope`로 뜬다(#195 rebase에서 `LibraryPageSizePolicy`가 이렇게 걸렸다). "왜 방금 만든 타입을 못 찾지"가 신호다 — 그 모듈이 해당 `.swift`를 컴파일했는지 빌드 로그에서 먼저 확인할 것. **generate를 다시 돌렸으면 `Scripts/patch-spm-deployment-target.sh`도 다시 돌린다**(generate가 SPM 번들 타깃의 deployment target을 되돌려 놔서 — 위 명령표. Xcode IDE 빌드용, CLI엔 무관). post-checkout 훅의 자동 generate는 patch까지 알아서 붙는다.
+
+## 처음 셋업
+
+```bash
+# Tuist 설치
+mise install
+
+# 의존성 설치 + 프로젝트 생성
+tuist install
+tuist generate
+
+# git 훅 활성화 (클론 후 1회)
+git config core.hooksPath .githooks
+```
+
+> 위 `git config`를 한 번 실행해두면 두 가지가 자동화된다:
+> ① 브랜치 전환 시 프로젝트 구조(매니페스트·파일 추가/삭제)가 바뀐 경우에만 `tuist generate`가
+> 자동 실행되어 Xcode 프로젝트가 항상 최신으로 유지된다. (`.githooks/post-checkout`)
+> ② 커밋할 때 커밋 메시지 양식 `[Type] #이슈 - 내용`이 자동 검증된다 — Xcode/터미널 직접 커밋 포함. (`.githooks/commit-msg`)
+
+추가로 — **Config 비밀값**(`Config/*.xcconfig`)은 `.gitignore`되어 있어 팀 내부 배포로 받아 `Config/`에 둔다.
+빌드·테스트·UI 자동화(**XcodeBuildMCP**)를 쓰려면 **Node/npx**가 필요하고, 첫 Claude Code 세션에서 `.mcp.json`
+**신뢰 승인**을 1회 해야 한다. (셋업 도구 상세·함정 → 이 문서의 위 섹션)
+
+**실기기**에 빌드·설치하려면(시뮬레이터만 쓴다면 불필요) `bundle install` 후 `fastlane/.env`(`APP_IDENTIFIER_*`·
+`TEAM_ID`, `APPLE_ID`는 `match`/`upload_to_testflight`가 App Store Connect API 키로만 인증해 실제로는
+안 채워도 됨)와 `MATCH_PASSWORD`(macOS Keychain 등록을 권장 — `MATCH_PASSWORD` 환경변수 대신 안전)를
+팀 내부 배포로 채우고, `Team-WSS/WSS-iOS-Certificates`
+(match 인증서 저장소) 협업자 초대를 받은 뒤 `bundle exec fastlane sync_dev_certificates`로 서명 프로파일을
+받는다. 처음 쓰는 기기라면 Apple Developer 포털에 UDID 등록이 추가로 필요할 수 있다.
+
+> **Claude Code 사용자**는 위 셋업 과정을 `/setup` 으로 한 번에 점검·안내받을 수 있다.
