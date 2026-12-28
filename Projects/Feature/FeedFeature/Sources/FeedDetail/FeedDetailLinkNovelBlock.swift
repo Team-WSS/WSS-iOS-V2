@@ -58,6 +58,7 @@ struct FeedDetailLinkNovelBlock: View {
                             Text(feedWriteUsername)
                                 .applyWSSFont(.body5)
                                 .foregroundStyle(WSSColor.wssGray300.swiftUIColor)
+                                .lineLimit(1)
                             
                             WSSImage.icSmallStarEmpty.swiftUIImage
                                 .renderingMode(.template)
