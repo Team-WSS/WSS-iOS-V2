@@ -37,6 +37,8 @@
      AmplitudeEventTracker.swift`). **Release 스킴에서만 초기화**한다 — Debug 이벤트가 운영 데이터와
      섞이면 안 돼 `Config_Debug.xcconfig`엔 API 키 자체를 안 둔다(`AppDependencies`/`WSSIOSV2App`이
      `#if RELEASE`로 가드).)
+   - (예외: `GoogleMobileAds`(SPM) — AdMob 광고는 Google SDK 없이는 불가. #367에서 사용자 승인 하에
+     도입, **App 레이어에만 격리**(→ `Projects/App/CLAUDE.md` 광고 배선).)
 6. **작업 방식**: 브랜치 `Type/#이슈` (예: `Docs/#130`), 커밋 `[Type] #이슈 - 한글 설명`, 머지는 PR 경유(브랜치 보호). → [docs/WORKFLOW.md](docs/WORKFLOW.md)
 
 ---

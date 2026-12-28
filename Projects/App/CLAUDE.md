@@ -292,6 +292,15 @@ Core/Analytics는 `AnalyticsTracker` 프로토콜만 알고 이 SDK들을 모른
 - **Amplitude는 이벤트를 콘솔에 미리 등록할 필요가 없다** — SDK가 보내는 이벤트명을 첫 발생 시점에 자동
   수집하는 구조라, 이벤트명·프로퍼티만 코드에서 정하면 된다(Amplitude 자체 특성, 콘솔 작업 불필요).
 
+## 광고(AdMob) 배선 (#367)
+
+- **앱 ID·광고 단위 ID는 `Project.swift`의 configuration에 둔다**(xcconfig·CI 시크릿 아님) — 앱에 그대로 담겨
+  배포되는 공개 값이고, xcconfig에 두면 키를 안 넣은 팀원·CI 빌드가 실행 직후 종료된다. Debug는 항상 Google 테스트 ID.
+- **`ADMOB_FEED_BANNER_UNIT_ID`가 비어 있으면 SDK를 초기화하지 않는다** — Release는 실제 ID 발급 전까지 비워 둔다.
+- ⚠️ `ADMOB_APP_ID`(→ `GADApplicationIdentifier`)는 광고를 끈 상태에서도 **비우면 안 된다**. 실제 ID로 바꿀 땐
+  앱 ID(`~`)와 광고 단위 ID(`/`)를 함께 바꿀 것.
+- ⚠️ SDK 13.4.0부터 **Xcode 26.2 이상**이 필요하다 — App 타깃을 빌드하는 CI 러너의 기본 Xcode를 확인할 것.
+
 ## 주의사항 (작업 중 발견 시 누적)
 
 - ⚠️ **`RELEASE` 컴파일 조건은 `Project.swift`의 Release configuration(`SWIFT_ACTIVE_COMPILATION_CONDITIONS`)에서만
