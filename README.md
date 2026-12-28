@@ -113,7 +113,7 @@ Domain 모듈부터 이 방식으로 차례로 다시 쓰고 있습니다. 기�
 | **Language / UI** | Swift, SwiftUI (iOS 17.0+) |
 | **Architecture** | Clean Architecture, Tuist 멀티 모듈 |
 | **Test / CI·CD** | Swift Testing, GitHub Actions, fastlane |
-| **Library** | KakaoSDK, Firebase Messaging, Amplitude, Clarity, Lottie |
+| **Library** | KakaoSDK, Firebase Messaging, Amplitude, Clarity, Google Mobile Ads, Lottie |
 
 <br/>
 

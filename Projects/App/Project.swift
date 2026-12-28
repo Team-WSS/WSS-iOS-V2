@@ -29,6 +29,8 @@ let appSigningConfigurations: [Configuration] = [
                // 홈 화면 표시 이름(Info.plist의 CFBundleDisplayName이 참조) — 운영 앱과 구분되도록 별도
                // 문구. PRODUCT_NAME(내부 CFBundleName·실행파일명)은 그대로 두고 이 키만 Debug/Release로 나눈다.
                "APP_DISPLAY_NAME": "웹소소 개발용",
+               "ADMOB_APP_ID": "ca-app-pub-3940256099942544~1458002511",
+               "ADMOB_FEED_BANNER_UNIT_ID": "ca-app-pub-3940256099942544/2435281174",
            ],
            xcconfig: .relativeToXCConfig(type: .dev, name: env.targetName)),
     .release(name: .release,
@@ -47,6 +49,9 @@ let appSigningConfigurations: [Configuration] = [
                "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
                // 홈 화면 표시 이름(Info.plist의 CFBundleDisplayName이 참조) — 운영 앱 정식 이름.
                "APP_DISPLAY_NAME": "웹소소",
+               // 실제 ID 발급 전까지 Google 샘플 앱 ID를 둔다. 앱 ID가 비면 SDK가 실행 직후 앱을 종료시킨다.
+               "ADMOB_APP_ID": "ca-app-pub-3940256099942544~1458002511",
+               "ADMOB_FEED_BANNER_UNIT_ID": "",
                // `#if RELEASE`(Amplitude·Clarity 초기화 가드, #249)가 켜지도록 컴파일 조건을 여기서 직접 정의한다.
                // 이전엔 release.yml이 xcconfig에 `OTHER_SWIFT_FLAGS[config=RELEASE]`로 주입했는데, Tuist가 만드는
                // configuration 이름은 `Release`라 조건이 매칭되지 않아 배포 빌드에서 두 SDK가 모두 초기화되지 않았다.
@@ -122,6 +127,7 @@ let targets: [Target] = [
             // AnalyticsTracker 프로토콜만 노출하고 이 SDK들을 모른다(`Sources/Analytics/AmplitudeEventTracker.swift`).
             .external(name: "AmplitudeSwift"),
             .external(name: "Clarity"),
+            .external(name: "GoogleMobileAds"),
             .module(.core(.analytics)),
             // 온보딩 플로우 조립(App이 유일한 DI 지점) — Feature + Domain(UseCase 타입) + Data(Factory 구현체) + Core.
             .module(.feature(.onboarding)),

@@ -21,6 +21,7 @@ enum Config {
             static let appStoreID = "APPSTORE_ID"
             static let amplitudeAPIKey = "AMPLITUDE_API_KEY"
             static let clarityProjectID = "CLARITY_PROJECT_ID"
+            static let adMobFeedBannerUnitID = "ADMOB_FEED_BANNER_UNIT_ID"
         }
     }
 }
@@ -51,4 +52,5 @@ public enum NetworkingConfig {
     // 가드해 초기화 자체를 건너뛴다(빈 키로 SDK를 초기화하지 않는다).
     public static let amplitudeAPIKey: String = Bundle.main.object(forInfoDictionaryKey: Config.Keys.Plist.amplitudeAPIKey) as? String ?? ""
     public static let clarityProjectID: String = Bundle.main.object(forInfoDictionaryKey: Config.Keys.Plist.clarityProjectID) as? String ?? ""
+    public static let adMobFeedBannerUnitID: String = Bundle.main.object(forInfoDictionaryKey: Config.Keys.Plist.adMobFeedBannerUnitID) as? String ?? ""
 }

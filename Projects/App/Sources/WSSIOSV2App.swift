@@ -1,6 +1,7 @@
 import SwiftUI
 
 import Clarity
+import GoogleMobileAds
 import KakaoSDKAuth
 import KakaoSDKCommon
 
@@ -45,6 +46,10 @@ struct WSSIOSV2App: App {
             ClaritySDK.initialize(config: ClarityConfig(projectId: NetworkingConfig.clarityProjectID))
         }
         #endif
+
+        if !NetworkingConfig.adMobFeedBannerUnitID.isEmpty {
+            MobileAds.shared.start()
+        }
     }
 
     var body: some Scene {

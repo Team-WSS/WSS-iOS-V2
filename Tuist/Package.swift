@@ -53,6 +53,7 @@ let package = Package(
         // (Core/Analytics는 AnalyticsTracker 프로토콜만 노출, 이 SDK들을 모른다). Release 스킴에서만
         // 실제로 초기화한다(Debug는 이벤트를 안 쏨, `AppDependencies` 참고).
         .package(url: "https://github.com/amplitude/Amplitude-Swift.git", exact: "1.18.8"),
-        .package(url: "https://github.com/microsoft/clarity-apps.git", exact: "4.0.0")
+        .package(url: "https://github.com/microsoft/clarity-apps.git", exact: "4.0.0"),
+        .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", exact: "13.13.0")
     ]
 )
