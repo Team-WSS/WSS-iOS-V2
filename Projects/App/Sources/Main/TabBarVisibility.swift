@@ -26,7 +26,7 @@ extension View {
     }
 
     /// iOS 26에서 '투명도 줄이기'를 켜면 숨긴 탭바의 배경과 하단 safe area가 남아 화면 아래를 가린다(FB22913365).
-    /// push된 화면이 나타날 때마다 UIKit으로 숨김을 다시 걸어 바로잡는다. 다시 보이는 건 `hidesTabBar(when:)`가 맡는다.
+    /// push된 화면이 붙거나 갱신될 때마다 UIKit으로 숨김을 다시 걸어 바로잡는다. 다시 보이는 건 `hidesTabBar(when:)`가 맡는다.
     func reassertsHiddenTabBar() -> some View {
         background(HiddenTabBarReasserter())
     }
@@ -38,9 +38,17 @@ private struct HiddenTabBarReasserter: UIViewControllerRepresentable {
         Controller()
     }
 
-    func updateUIViewController(_ uiViewController: Controller, context: Context) {}
+    func updateUIViewController(_ uiViewController: Controller, context: Context) {
+        uiViewController.reassert()
+    }
+
+    static func dismantleUIViewController(_ uiViewController: Controller, coordinator: ()) {
+        uiViewController.isDismantled = true
+    }
 
     final class Controller: UIViewController {
+
+        fileprivate var isDismantled = false
 
         override func loadView() {
             let view = UIView()
@@ -48,15 +56,50 @@ private struct HiddenTabBarReasserter: UIViewControllerRepresentable {
             self.view = view
         }
 
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            reassert()
+        }
+
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
+            reassert()
+        }
+
+        func reassert() {
             guard #available(iOS 26.0, *) else { return }
             if #available(iOS 27.0, *) { return }
             guard UIAccessibility.isReduceTransparencyEnabled,
-                  let navigationController,
-                  navigationController.viewControllers.count > 1,
-                  let tabBarController else { return }
+                  !isDismantled,
+                  parent != nil,
+                  !isLeavingNavigationStack,
+                  let tabBarController = resolvedTabBarController else { return }
             tabBarController.setTabBarHidden(true, animated: false)
+        }
+
+        private var isLeavingNavigationStack: Bool {
+            var page: UIViewController = self
+            while let parent = page.parent, !(parent is UINavigationController) {
+                page = parent
+            }
+            guard let navigationController = page.parent as? UINavigationController else { return false }
+            return page.isMovingFromParent
+                || navigationController.viewControllers.count <= 1
+                || !navigationController.viewControllers.contains(page)
+        }
+
+        private var resolvedTabBarController: UITabBarController? {
+            if let tabBarController {
+                return tabBarController
+            }
+            var responder: UIResponder? = viewIfLoaded
+            while let current = responder {
+                if let tabBarController = current as? UITabBarController {
+                    return tabBarController
+                }
+                responder = current.next
+            }
+            return nil
         }
     }
 }
