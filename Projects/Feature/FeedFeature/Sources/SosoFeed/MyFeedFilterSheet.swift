@@ -48,6 +48,7 @@ struct MyFeedFilterSheet: View {
                 .frame(height: 33)
 
             WSSCTAButton(title: "해당하는 글 보기",
+                         titleSize: .medium,
                          action: {
                              viewModel.handle(.applyMyFeedFilter)
                              dismiss()

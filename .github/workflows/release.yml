@@ -10,9 +10,11 @@ name: Submit to App Store Review
 #      실제 실행 전 GitHub에서 수동 승인해야 한다.
 # 추가로 fastlane Fastfile의 release lane 자체에도 같은 CUTOVER_READY 가드가 있다(로컬 수동
 # 실행 방어선) — 이 워크플로우가 우회돼도 거기서 한 번 더 막힌다.
+# 수동 실행(workflow_dispatch)은 심사 제출 없이 TestFlight 업로드까지만 한다(fastlane release_beta lane).
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,10 +25,10 @@ concurrency:
 
 jobs:
   submit:
-    name: Build & Submit for Review
-    runs-on: macos-15
-    timeout-minutes: 60
-    if: vars.CUTOVER_READY == 'true' && vars.AUTO_SUBMIT_ENABLED == 'true'
+    name: ${{ github.event_name == 'push' && 'Build & Submit for Review' || 'Build & Upload to TestFlight' }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    if: github.event_name == 'workflow_dispatch' || (vars.CUTOVER_READY == 'true' && vars.AUTO_SUBMIT_ENABLED == 'true')
     environment: app-store-release
     steps:
       - name: Checkout
@@ -82,12 +84,27 @@ jobs:
           KAKAO_COLLECTION_SHARE_TEMPLATE_ID_3 = ${KAKAO_COLLECTION_SHARE_TEMPLATE_ID_3}
           EOF
 
+      # 이 파일 없이도 빌드는 되지만 푸시 알림이 꺼진 앱이 나가므로, 시크릿이 비었으면 여기서 멈춘다.
+      - name: GoogleService-Info.plist 복원
+        env:
+          GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          set -euo pipefail
+          PLIST=Projects/App/Resources/GoogleService-Info.plist
+          printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" > "$PLIST"
+          BUNDLE_ID="$(plutil -extract BUNDLE_ID raw "$PLIST" 2>/dev/null || true)"
+          if [ "$BUNDLE_ID" != "kr.websoso" ]; then
+            echo "::error::GOOGLE_SERVICE_INFO_PLIST 시크릿이 비었거나 운영 앱(kr.websoso)용 파일이 아닙니다."
+            exit 1
+          fi
+
       - name: Setup mise & install tools
         uses: jdx/mise-action@v2
 
       - name: Setup Ruby & bundler (fastlane)
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: '3.4'
           bundler-cache: true
 
       # match(readonly: true)가 Team-WSS/WSS-iOS-Certificates(private)를 git으로 clone한다.
@@ -105,7 +122,7 @@ jobs:
           echo "$ASC_KEY_P8_BASE64" | base64 --decode > "${RUNNER_TEMP}/AuthKey.p8"
           echo "ASC_KEY_PATH=${RUNNER_TEMP}/AuthKey.p8" >> "$GITHUB_ENV"
 
-      - name: Run fastlane release lane (App Store 심사 제출)
+      - name: Run fastlane (${{ github.event_name == 'push' && 'App Store 심사 제출' || 'TestFlight 업로드' }})
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -118,7 +135,7 @@ jobs:
           TEAM_ID: ${{ secrets.TEAM_ID }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           CUTOVER_READY: ${{ vars.CUTOVER_READY }}
-        run: bundle exec fastlane ios release
+        run: bundle exec fastlane ios ${{ github.event_name == 'push' && 'release' || 'release_beta' }}
 
       - name: Upload build logs (실패 시)
         if: failure()
@@ -137,6 +154,7 @@ jobs:
   # 최대 60분 대기) — 그래서 이 job만 커밋 단위로 별도 concurrency group을 준다.
   tag_release:
     name: GitHub Release 태그 생성
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:

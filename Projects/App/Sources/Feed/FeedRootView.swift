@@ -146,6 +146,8 @@ struct FeedRootView: View {
                         path.append(Destination.userPage(userID))
                     case .novelDetail(let novelID):
                         path.append(Destination.novel(novelID))
+                    case .collectionDetail(let collectionID):
+                        path.append(Destination.collectionDetail(collectionID))
                     }
                 }
             )
@@ -200,7 +202,8 @@ struct FeedRootView: View {
                             profileImage: profileImage,
                             dependencies: dependencies,
                             onFeedTapped: { path.append(Destination.feed($0)) },
-                            onNovelTapped: { path.append(Destination.novel($0)) }
+                            onNovelTapped: { path.append(Destination.novel($0)) },
+                            onCollectionTapped: { path.append(Destination.collectionDetail($0)) }
                         )
                     case .collectionDetail(let id):
                         CollectionDetailAssembly.makeView(
@@ -368,6 +371,8 @@ private extension FeedRootView {
                     // 피드 탭 셀의 프로필 탭과 같은 이중 가드(#196) — 내 프로필로는 절대 안 간다.
                     guard userID != currentUserID else { return }
                     path.append(Destination.userPage(userID))
+                case .collectionDetail(let collectionID):
+                    path.append(Destination.collectionDetail(collectionID))
                 }
             },
             onAuthenticationRequired: onAuthenticationRequired
@@ -397,6 +402,8 @@ private extension FeedRootView {
                     path.append(Destination.userPage(userID))
                 case .novelDetail(let novelID):
                     path.append(Destination.novel(novelID))
+                case .collectionDetail(let collectionID):
+                    path.append(Destination.collectionDetail(collectionID))
                 case .editFeed(let feedID):
                     path.append(Destination.editFeed(feedID))
                 case .authorSearch(let name):
@@ -475,6 +482,10 @@ private extension FeedRootView {
             createFeedUseCase: DefaultCreateFeedUseCase(repository: dependencies.feedRepository),
             searchNovelUseCase: DefaultSearchNovelUseCase(searchNovelRepository: dependencies.searchRepository),
             appReviewUseCase: DefaultAppReviewRequestUseCase(repository: dependencies.appReviewRequestRepository),
+            currentUserID: FeedDetailAssembly.currentUserID.map { UserID($0) },
+            loadCollectionsUseCase: DefaultLoadCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
+            loadLikedCollectionsUseCase: DefaultLoadLikedCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
+            loadPublicCollectionsUseCase: DefaultLoadPublicCollectionsUseCase(collectionRepository: dependencies.collectionRepository),
             connectedNovel: connectedNovel,
             analyticsTracker: dependencies.analyticsTracker,
             onSubmitted: {

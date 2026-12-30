@@ -29,6 +29,8 @@ public enum NovelDetailRoute {
     case userProfile(UserID)
     /// 작품 상세 — 피드 셀 연결 작품 배너 탭.
     case novelDetail(NovelID)
+    /// 컬렉션 상세 — 피드 셀 연결 컬렉션 행 탭(#317).
+    case collectionDetail(CollectionID)
     /// 피드 수정 — 내 글 threedots 드롭다운의 "수정하기". 대상 `FeedID`만 넘긴다 —
     /// 실제 데이터 로드는 수정 화면 자신이 한다.
     case editFeed(FeedID)

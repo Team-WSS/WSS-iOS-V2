@@ -370,7 +370,7 @@ private extension LibraryFilterSheet {
 
             Spacer().frame(width: 10)
 
-            WSSCTAButton(title: "작품 찾기") {
+            WSSCTAButton(title: "작품 찾기", titleSize: .medium) {
                 onApply(viewModel.state.filter)
                 dismiss()
             }

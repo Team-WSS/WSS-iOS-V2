@@ -78,6 +78,7 @@
 - **View→VM 입력은 오직 `viewModel.handle(.xxx)`** (생명주기도 액션: `onAppear → .load`). `state`는 `private(set)` → 직접 변경 ❌.
   - **예외: `viewModel.track(.xxx)`(애널리틱스, #249)** — `state`를 건드리지 않는 순수 pass-through라 `handle(_:)`을 거치지 않고 View가 직접 호출한다(정본: `Projects/Core/Analytics/CLAUDE.md`).
 - **표시 상태 소유 구분**: VM 처리가 필요 없는 순수 표시 상태(시트 bool 등)는 View가 `@State`로. **VM이 판단을 소유한 표시 상태(alert/toast)는 `Binding(get:set:)`** 으로 만들고 set을 `handle` 경유.
+  - ⚠️ **"열지 말지"가 상태에 달린 시트·push는 "순수 표시 상태"가 아니다** — 예: 이미 연결돼 있으면 시트 대신 토스트. 이때 View가 `if 상태 { 시트 bool = true } else { handle(.토스트) }`로 분기하면 판단이 View로 샌다. **View는 탭만 액션으로 알리고(`handle(.xxxTapped)`), VM이 열기/막기를 정하고 열림 bool도 VM State가 든다** — View는 `Binding(get:set:)`으로 읽고 닫힘만 액션으로 알린다. 확정 액션은 스스로 닫는다. 실제 사례: 피드 작성의 작품 연결 칸이 View에서 분기하며 `//TODO: ViewModel로 로직빼기`로 남아 있다가 #317에서 옮겨졌다(→ [FeedFeature](FeedFeature/CLAUDE.md) 컬렉션 연결 항목).
   - ⚠️ **시트에 "진입 파라미터"를 넘길 땐 `isPresented:` + 별도 State 조합을 쓰지 말고 `.sheet(item:)`으로 그 값을 넘긴다.** `bool = true`와 파라미터 State를 같이 세팅하면 **앱 실행 후 첫 표시에서만** 파라미터가 무시된다 — SwiftUI가 시트 콘텐츠를 미리 평가하면서 시트 뷰의 `@State`(VM 등) 저장소를 그때의 값으로 굳혀, 나중에 바뀐 값이 반영되지 않는다. 두 번째부터는 이전 값이 맞아떨어져 정상처럼 보이니 **재현이 "첫 진입"에만 걸린다**(서재 필터 시트에서 실제 발생 — 어느 칩을 눌러도 첫 번엔 읽기상태 탭). `item:`은 값이 확정된 뒤 그것을 인자로 받아 콘텐츠를 만들어 이 틈이 없다(파라미터 타입에 `Identifiable` 필요).
 - **표현은 View가**: 의미값(VM enum) → 컴포넌트 타입/카피/색 매핑은 View. 날짜 포맷·"평점 없음" 등 표기도 View(얇은 VM).
 - **간격**: stack `spacing: 0` 고정, **모든 고정 간격은 `Spacer().frame(height:/width:)` 빈 뷰로**(ScrollView 안에서도 동작). 예외: `ForEach` + `.frame(maxWidth:.infinity)` 균등 분배 행, 그리고 별점 같은 **leaf 컴포넌트의 고정 간격 행**은 spacing 0만/leaf-local로 둔다.
@@ -147,6 +148,7 @@ public enum XxxFeatureFactory {         // 유일한 public 진입점. opaque �
 - **Demo `Mock` 모드는 일부 화면 미연결**(예: 키워드 입력) — 네트워크 의존 플로우는 `실서버` 토글이 필요.
 - **`build_run_sim`은 이 스킴에서 install이 framework를 잡아 실패**할 수 있다("installable app 없음") → `build_sim`(컴파일) 후 `install_app_sim`+`launch_app_sim`(bundleId `...XxxFeatureDemo`)이 안정적.
 - ⚠️ **install할 `.app`은 `get_sim_app_path`가 알려주는 Products 디렉토리에서 고른다**(그 안의 `XxxFeatureDemo.app`). XcodeBuildMCP는 Xcode의 `~/Library/Developer/Xcode/DerivedData`가 **아니라 자체 `~/Library/Developer/XcodeBuildMCP/workspaces/<repo>/DerivedData/`** 에 빌드한다 — `find`로 Xcode DerivedData의 `.app`을 잡아 설치하면 **며칠 전 빌드가 조용히 올라가** 방금 고친 게 반영 안 된 화면을 보고 오진한다(실제 발생). 의심되면 `.app`의 mtime을 빌드 시각과 대조할 것.
+- ⚠️ **터치 영역을 좌표로 재려면 XcodeBuildMCP에 번들된 `axe`의 `touch --down --up --delay 0.15`를 쓴다** — 같은 바이너리의 `axe tap -x -y`는 "성공"을 출력하는데도 시트 안 SwiftUI `Button`(X 아이콘 정중앙)이 눌리지 않았다(#328 실측). 누름이 무시된 걸 "그 좌표는 터치 영역 밖"으로 오판하기 쉬우니, 경계 측정 전에 정중앙 탭으로 반응부터 확인할 것. 프레임은 `axe describe-ui`의 `frame`(pt)으로 잰다.
 
 ## 주의사항 (작업 중 발견 시 누적)
 

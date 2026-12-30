@@ -39,6 +39,13 @@ final class CreateFeedViewModel {
 
         // 토스트
         var showToast: Bool = false
+        /// 저장 시 서버가 연결 컬렉션을 거부해 자동 해제했을 때의 안내 토스트(#317). 검증 토스트(`showToast`)는
+        /// `validationError`에서 파생되는 값이라 섞지 않고 따로 든다.
+        var isUnavailableCollectionToastPresented: Bool = false
+
+        /// 작품 연결 시트·컬렉션 불러오기 화면이 떠 있는지 — 열지(1개 제한 토스트로 막을지)는 VM이 정한다.
+        var isLinkNovelSheetPresented: Bool = false
+        var isCollectionPickerPresented: Bool = false
 
         // 작품 연결 시트
         var connectedNovelSearchText: String = ""
@@ -62,11 +69,11 @@ final class CreateFeedViewModel {
         && hasChanges
     }
 
-    /// 수정 모드 진입 시 불러온(또는 작성 모드의 빈) 초기 draft와 지금 draft가 다른지 — 수정 모드에서
-    /// 아무것도 안 바꾼 채로는 "완료"가 활성화되면 안 된다(사용자 확정). 작성 모드는 `originalDraft`가
-    /// 빈 draft라 내용을 입력하는 순간 자연히 true가 되므로 별도 분기가 필요 없다.
+    /// 저장할 변경이 있는지 — 수정 모드에서 아무것도 안 바꾼 채로는 "완료"가 활성화되면 안 된다(사용자 확정).
+    /// 판단은 도메인(`FeedDraftBaseline`)이 한다 — 사용 불가 컬렉션을 비우고 시작한 수정은 화면상 그대로여도
+    /// 변경으로 치는 규칙까지 거기 있고 테스트로 지켜진다(#317).
     private var hasChanges: Bool {
-        state.draft != originalDraft
+        baseline.hasChanges(state.draft)
     }
 
     public var isSubmitting: Bool {
@@ -93,7 +100,16 @@ final class CreateFeedViewModel {
 
         case setConnectedNovel(ConnectedNovel)
         case removeConnectedNovel
-        case alreadyLinkedNovel
+        /// '작품 연결' 칸을 눌렀을 때 — 이미 연결돼 있으면 1개 제한 토스트, 아니면 검색 시트를 연다.
+        case connectNovelTapped
+
+        /// 컬렉션 불러오기 화면에서 고른 컬렉션을 연결한다(#317).
+        case setConnectedCollection(ConnectedCollection)
+        case removeConnectedCollection
+        /// '컬렉션 불러오기'를 눌렀을 때 — 이미 연결돼 있으면 작품과 같은 1개 제한 토스트, 아니면 불러오기 화면을 연다.
+        case loadCollectionTapped
+        /// 불러오기 화면이 완료 없이 닫혔을 때(뒤로 가기).
+        case dismissCollectionPicker
 
         case addImage(id: AttachedImageID, data: Data)
         case removeImage(AttachedImageID)
@@ -101,6 +117,7 @@ final class CreateFeedViewModel {
         case submitFeed
 
         case dismissToast
+        case dismissUnavailableCollectionToast
 
         // 작품 연결 시트
         case updateConnectedNovelSearchText(String)
@@ -116,6 +133,11 @@ final class CreateFeedViewModel {
     public private(set) var state: State
 
     // MARK: - Property
+
+    /// "저장할 변경" 판단 기준 — 작성 모드는 빈 draft로 고정, 수정 모드는 `loadForEdit` 완료 시 갱신된다
+    /// (그 전까진 placeholder 빈 draft라 `state.draft`와 항상 같음 → 로드 중엔 자연히 `hasChanges == false`).
+    /// View가 읽는 `canSubmit`이 이 값에 의존하므로 `@ObservationIgnored`를 붙이지 말 것.
+    private var baseline: FeedDraftBaseline
 
     @ObservationIgnored private var searchNovelTask: Task<Void, Never>?
     @ObservationIgnored private var loadMoreNovelsTask: Task<Void, Never>?
@@ -138,10 +160,6 @@ final class CreateFeedViewModel {
     /// 수정 모드 로드는 한 번만 — `.onAppear`가 재진입마다 불려도 재요청하지 않는다.
     private var hasLoadedForEdit = false
 
-    /// "변경 없음" 판단 기준 — 작성 모드는 빈 draft로 고정, 수정 모드는 `loadForEdit` 완료 시 갱신된다
-    /// (그 전까진 placeholder 빈 draft라 `state.draft`와 항상 같음 → 로드 중엔 자연히 `hasChanges == false`).
-    private var originalDraft: FeedDraft
-
     // MARK: - Init
 
     public init(
@@ -160,7 +178,7 @@ final class CreateFeedViewModel {
         self.searchNovelUseCase = searchNovelUseCase
         self.loadFeedDetailUseCase = loadFeedDetailUseCase
         self.appReviewUseCase = appReviewUseCase
-        self.originalDraft = initialDraft
+        self.baseline = FeedDraftBaseline(original: initialDraft)
         self.state = State(draft: initialDraft)
         self.analyticsTracker = analyticsTracker
     }
@@ -212,8 +230,30 @@ final class CreateFeedViewModel {
             newState.draft.removeConnectedNovel()
             track(.novelDisconnected)
 
-        case .alreadyLinkedNovel:
-            newState.validationError = .connectedNovelOverLimit
+        case .connectNovelTapped:
+            if newState.draft.connectedNovel == nil {
+                newState.isLinkNovelSheetPresented = true
+                track(.connectNovelSheetOpened)
+            } else {
+                newState.validationError = .connectedNovelOverLimit
+            }
+
+        case .setConnectedCollection(let collection):
+            newState.isCollectionPickerPresented = false
+            mutate(&newState) { try $0.setConnectedCollection(collection) }
+
+        case .removeConnectedCollection:
+            newState.draft.removeConnectedCollection()
+
+        case .loadCollectionTapped:
+            if newState.draft.connectedCollection == nil {
+                newState.isCollectionPickerPresented = true
+            } else {
+                newState.validationError = .connectedCollectionOverLimit
+            }
+
+        case .dismissCollectionPicker:
+            newState.isCollectionPickerPresented = false
 
         case .addImage(let id, let data):
             mutate(&newState) { try $0.addImage(id) }
@@ -232,6 +272,9 @@ final class CreateFeedViewModel {
 
         case .dismissToast:
             newState.showToast = false
+
+        case .dismissUnavailableCollectionToast:
+            newState.isUnavailableCollectionToastPresented = false
 
         case .updateConnectedNovelSearchText(let text):
             newState.connectedNovelSearchText = text
@@ -265,6 +308,7 @@ final class CreateFeedViewModel {
             newState.selectedSearchedNovelID = id
 
         case .confirmSelectedNovel:
+            newState.isLinkNovelSheetPresented = false
             guard let id = newState.selectedSearchedNovelID,
                   let selected = newState.searchedNovels.first(where: { $0.id == id }) else { break }
 
@@ -286,6 +330,7 @@ final class CreateFeedViewModel {
             newState.isLoadingMoreNovels = false
 
         case .dismissLinkNovelSheet:
+            newState.isLinkNovelSheetPresented = false
             searchNovelTask?.cancel()
             loadMoreNovelsTask?.cancel()
             newState.selectedSearchedNovelID = nil
@@ -338,8 +383,17 @@ private extension CreateFeedViewModel {
             if case .create = mode { track(.submitted) }
             state.submitState = .submitted
             recordEngagementAndGateReview()
-        } catch let error {
-            state.submitState = .failed(error)
+        } catch {
+            switch error {
+            case .unavailableCollection:
+                // 고른 컬렉션이 저장 전에 비공개·차단·삭제로 쓸 수 없게 됐다 — 연결을 풀고 알린 뒤, 바로 다시
+                // 저장할 수 있게 대기로 되돌린다(기획 확정, #317).
+                state.draft.removeConnectedCollection()
+                state.isUnavailableCollectionToastPresented = true
+                state.submitState = .idle
+            case .repository(let error):
+                state.submitState = .failed(error)
+            }
         }
     }
 
@@ -367,6 +421,9 @@ private extension CreateFeedViewModel {
             isSpoiler: detail.isSpoiler,
             isPrivate: !detail.isPublic,
             connectedNovel: detail.connectedNovel?.basicInfo,
+            // 사용 불가(삭제·비공개·차단) 컬렉션은 연결 해제된 채로 시작한다 — 저장하면 서버도 해제된다
+            // (사용자 확정 #317, `FeedDomain/CLAUDE.md`). `connectedCollection`을 직접 풀지 말 것.
+            connectedCollection: detail.reconnectableCollection,
             attachedImages: []
         )
 
@@ -380,7 +437,7 @@ private extension CreateFeedViewModel {
 
         state.draft = draft
         state.attachedImageDatas = attachedImageDatas
-        originalDraft = draft
+        baseline = FeedDraftBaseline(editing: detail, original: draft)
     }
 
     func fetchSearchedNovels(_ query: String) async {
@@ -469,7 +526,7 @@ private extension CreateFeedViewModel {
         switch error {
         case .contentOverLimit, .emptyContent:
             state.showToast = false
-        case .imageOverLimit, .connectedNovelOverLimit:
+        case .imageOverLimit, .connectedNovelOverLimit, .connectedCollectionOverLimit:
             state.showToast = true
         }
     }

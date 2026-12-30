@@ -46,6 +46,7 @@ tools: Bash, Read, Grep, Glob
 - View는 `@State private var viewModel`로 VM 보유(`@StateObject` ❌). `init`에서 `_viewModel = State(initialValue:)`.
 - **View→VM 입력은 오직 `viewModel.handle(.action)`** (생명주기도 액션: `onAppear → .load`). View가 `state`를 읽어 분기·가공해 흐름을 만들면 의심(표시 분기는 OK, 비즈니스 흐름 결정은 ❌).
 - VM이 판단을 소유한 표시 상태(alert/toast)는 **`Binding(get:set:)` + set은 `handle` 경유**. VM이 처리할 필요 없는 순수 표시 상태(시트 bool)만 View `@State`.
+  - ⚠️ **"열지 말지"가 상태에 달린 시트·push를 View가 분기하면 위반**(`if 상태 { bool = true } else { handle(...) }` 형태) — 탭은 액션으로 알리고 VM이 열기/막기와 열림 bool을 소유해야 한다(`Feature/CLAUDE.md` 표시 상태 소유 구분, #317).
 - **얇은 VM**: 카피·날짜 포맷("yyyy.MM.dd"·"~")·색·"평점 없음" 등 표기는 **View가** 한다. VM은 의미값(enum/도메인 값)만 노출. VM 안에 표시 문자열/색 계산이 있으면 위반. (반대로 도메인 정책을 View가 재구현해도 위반.)
 - `// MARK:` 섹션 순서·역할이 템플릿과 일치하는지:
   - VM: `State → Derived → Action → Output → Property → Dependency → Init → handle → Action Handling → UseCase Handling → Error Mapping` (UseCase 없는 순수 입력 VM은 Derived/Action Handling만, UseCase Handling·Error Mapping 생략 가능)

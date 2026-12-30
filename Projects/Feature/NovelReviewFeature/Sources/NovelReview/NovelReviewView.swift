@@ -388,7 +388,7 @@ private extension NovelReviewView {
 
                 Spacer().frame(width: 10)
 
-                WSSCTAButton(title: "\(viewModel.state.draft.keywords.count)개 선택") {
+                WSSCTAButton(title: "\(viewModel.state.draft.keywords.count)개 선택", titleSize: .medium) {
                     isKeywordSheetPresented = false
                 }
             }

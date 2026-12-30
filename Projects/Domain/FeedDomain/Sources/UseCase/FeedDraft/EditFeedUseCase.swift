@@ -11,7 +11,7 @@ import Foundation
 import BaseDomain
 
 public protocol EditFeedUseCase: Sendable {
-    func execute(feedID: FeedID, editedFeed: FeedDraft, imageDatas: [Data]) async throws(RepositoryError)
+    func execute(feedID: FeedID, editedFeed: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError)
 }
 
 public final class DefaultEditFeedUseCase: EditFeedUseCase {
@@ -22,7 +22,7 @@ public final class DefaultEditFeedUseCase: EditFeedUseCase {
         self.repository = repository
     }
 
-    public func execute(feedID: FeedID, editedFeed: FeedDraft, imageDatas: [Data]) async throws(RepositoryError) {
+    public func execute(feedID: FeedID, editedFeed: FeedDraft, imageDatas: [Data]) async throws(SubmitFeedError) {
         try await repository.editFeed(id: feedID, draft: editedFeed, imageDatas: imageDatas)
     }
 }
