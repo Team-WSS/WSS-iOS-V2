@@ -82,7 +82,7 @@ enum FeedEndpoint: Endpoint {
              let .patchFeed(_, request):
             return .multipart(
                 MultipartFormData(parts: [
-                    .json(keyName: "feed", value: request)
+                    .json(keyName: "feed", value: request.feed)
                 ] + request.imageDatas.map {
                     .imageData(keyName: "images", data: $0)
                 })

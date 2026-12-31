@@ -382,6 +382,6 @@ V1 `UserInfoRepository.getUserFeed` → `UserFeedListQuery`. V2 `DefaultFeedRepo
 
 ### 작성/수정 (`postFeed`/`putFeed` → `POST/PUT /feeds`)
 
-- V1은 `FeedContentRequest`(feedContent/novelId?/isSpoiler/isPublic) + 멀티파트 이미지(`compressImages`). V2는 `SubmitFeedRequest`(content/categories/novelId?/isSpoiler/isPublic) + 이미지 Data.
+- V1은 `FeedContentRequest`(feedContent/novelId?/isSpoiler/isPublic) + 멀티파트 이미지(`compressImages`). V2는 `SubmitFeedRequest` = `SubmitFeedPayload`(feedContent/novelId?/collectionId?/isSpoiler/isPublic) + 이미지 Data.
 - 본문 2000자·이미지 5장 상한은 양쪽 동일(4.2). ✅ Keep. 이미지 압축·멀티파트 조립은 Data 레이어(범위 밖).
 - 근거: V1 `FeedService.swift:50-129` · V2 `FeedData/CLAUDE.md`(SubmitFeedRequest·멀티파트)

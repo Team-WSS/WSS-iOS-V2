@@ -28,7 +28,7 @@ struct FeedCollectionConnectionTests {
 
         try await sut.submitFeed(makeDraft(collectionID: 31), imageDatas: [])
 
-        #expect(service.postedRequests.first?.collectionId == 31)
+        #expect(service.postedRequests.first?.feed.collectionId == 31)
     }
 
     @Test("컬렉션을 연결하지 않은 글은 컬렉션 id 없이 보낸다")
@@ -37,7 +37,7 @@ struct FeedCollectionConnectionTests {
 
         try await sut.submitFeed(makeDraft(collectionID: nil), imageDatas: [])
 
-        #expect(service.postedRequests.first?.collectionId == nil)
+        #expect(service.postedRequests.first?.feed.collectionId == nil)
     }
 
     @Test("글을 수정할 때 연결한 컬렉션 id를 함께 보낸다")
@@ -46,7 +46,7 @@ struct FeedCollectionConnectionTests {
 
         try await sut.editFeed(id: FeedID(10), draft: makeDraft(collectionID: 31), imageDatas: [])
 
-        #expect(service.patchedRequests.first?.collectionId == 31)
+        #expect(service.patchedRequests.first?.feed.collectionId == 31)
     }
 
     @Test("수정에서 컬렉션을 해제한 글은 컬렉션 id 없이 보내 서버가 연결을 끊게 한다")
@@ -55,7 +55,7 @@ struct FeedCollectionConnectionTests {
 
         try await sut.editFeed(id: FeedID(10), draft: makeDraft(collectionID: nil), imageDatas: [])
 
-        #expect(service.patchedRequests.first?.collectionId == nil)
+        #expect(service.patchedRequests.first?.feed.collectionId == nil)
     }
 
     // MARK: - 저장 거부
@@ -112,24 +112,24 @@ struct FeedCollectionConnectionTests {
 
     @Test("서버로 가는 글 본문 JSON에 컬렉션 id가 collectionId 키로 실린다")
     func requestJSON_usesServerKeyForCollectionID() throws {
-        let request = SubmitFeedRequest(
+        let payload = SubmitFeedPayload(
             feedContent: "피드 본문", novelId: nil, collectionId: 31,
-            isSpoiler: false, isPublic: true, imageDatas: []
+            isSpoiler: false, isPublic: true
         )
 
-        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any]
+        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(payload)) as? [String: Any]
 
         #expect(json?["collectionId"] as? Int == 31)
     }
 
     @Test("연결 컬렉션이 없으면 글 본문 JSON에 collectionId 키를 아예 싣지 않는다")
     func requestJSON_omitsCollectionIDKeyWhenNotConnected() throws {
-        let request = SubmitFeedRequest(
+        let payload = SubmitFeedPayload(
             feedContent: "피드 본문", novelId: nil, collectionId: nil,
-            isSpoiler: false, isPublic: true, imageDatas: []
+            isSpoiler: false, isPublic: true
         )
 
-        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any]
+        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(payload)) as? [String: Any]
 
         // 서버는 키 생략을 "연결 안 함"(수정이면 연결 해제)으로 본다 — `null`을 싣는 구현으로 바뀌어도 이 계약은 지켜야 한다.
         #expect(json?.keys.contains("collectionId") == false)
