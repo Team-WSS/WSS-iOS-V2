@@ -313,6 +313,7 @@ struct MypageRootView: View {
                         detailSearchResultView(filter)
                     }
                 }
+                .reassertsHiddenTabBar()
             }
         }
         .hidesTabBar(when: !path.isEmpty)
